@@ -1,4 +1,4 @@
-        <div id="form-page" class="page active">
+<div id="form-page" class="page active">
             <div class="page-header">
                 <h2>Catálogo y Registro</h2>
             </div>
@@ -9,10 +9,13 @@
                         <label for="selectorCarrera">1. Tu carrera</label>
                         <select id="selectorCarrera" onchange="cambiarCatalogoCarrera()">
                             <option value="INQU">Ingeniería Química (INQU)</option>
-                            <option value="INCO">Ingeniería en Computación (INCO)</option>
+                            <option value="INME">Ingeniería Mecánica (INME)</option>
                             <option value="INDU">Ingeniería Industrial (INDU)</option>
                             <option value="CUSTOM">Otra / Personalizado (Pegar JSON)</option>
                         </select>
+                        <button type="button" class="btn-submit" onclick="cargarMallaDeCarrera(document.getElementById('selectorCarrera').value)" style="margin-top: 8px; padding: 8px; font-size: 12px; background: rgba(191, 90, 242, 0.2) !important; color: #BF5AF2 !important; border: 1px solid rgba(191, 90, 242, 0.4);">
+                            🔄 Restaurar Malla Oficial de esta Carrera
+                        </button>
                     </div>
                     <div class="field">
                         <label for="buscadorCatalogo">2. Buscar materia en el catálogo</label>
@@ -110,4 +113,8 @@
                     <button id="btnCancelar" class="btn-submit" onclick="cancelarEdicion()" style="display: none;">Cancelar edición</button>
                 </div>
             </div>
+<<<<<<< HEAD
         </div>
+=======
+        </div>
+>>>>>>> 3ae328de549bc005410742b2454bd3cc14e62a51
