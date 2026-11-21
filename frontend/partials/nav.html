@@ -1,39 +1,56 @@
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-coin" data-pxi="coin"></span>
+        <div class="brand-text">
+            <span class="brand-title">Horario QCI</span>
+            <span class="brand-sub">Malla · Horarios · Cupos</span>
+        </div>
+    </div>
+</header>
+
 <nav class="navbar" id="mainNav">
-        <button class="nav-btn mobile-hidden" onclick="cambiarPagina('form-page')"><span class="nav-text">Registro</span></button>
-        <button class="nav-btn mobile-hidden" onclick="cambiarPagina('list-page')"><span class="nav-text">Semestres</span></button>
-        
-        <button class="nav-btn" onclick="cambiarPagina('grid-page')" title="Malla Visual">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
-            <span class="nav-text">Malla Visual</span>
+    <!-- Fondo oscuro que cierra el menú al tocarlo (solo móvil) -->
+    <div class="nav-backdrop" onclick="toggleMobileMenu()"></div>
+
+    <!-- En móvil esto es una hoja que sube desde la barra inferior; en escritorio se ve en línea -->
+    <div class="nav-sheet">
+        <button class="nav-btn" onclick="cambiarPagina('form-page')">
+            <span class="nav-icon" data-pxi="plus"></span><span class="nav-text">Registro</span>
         </button>
-        <button class="nav-btn" onclick="cambiarPagina('horario-page')" title="Calendario">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-            <span class="nav-text">Calendario</span>
-        </button>
-        <button class="nav-btn" style="background: rgba(10, 132, 255, 0.15); color: #64D2FF; border: 1px solid rgba(10, 132, 255, 0.3);" onclick="cambiarPagina('generador-page')" title="Auto Generador">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-            <span class="nav-text">Auto Generador</span>
-        </button>
-        <button class="nav-btn" onclick="cambiarPagina('comparador-page')" title="Comparador de Horarios">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3v18M15 3v18M4 8h5M15 8h5M4 16h5M15 16h5"></path></svg>
-            <span class="nav-text">Comparador</span>
-        </button>
-        <!--<button class="nav-btn" onclick="cambiarPagina('dashboard-page')" title="Analítica">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 20V10M12 20V4M6 20v-6"></path></svg>
-            <span class="nav-text">Analítica</span>
+        <button class="nav-btn" onclick="cambiarPagina('list-page')">
+            <span class="nav-icon" data-pxi="list"></span><span class="nav-text">Semestres</span>
         </button>
 
-        <button class="nav-btn mobile-hidden" onclick="cambiarPagina('social-page')"><span class="nav-text">Servicio Social</span></button>
-        <button class="nav-btn mobile-hidden" onclick="cambiarPagina('practicas-page')"><span class="nav-text">Prácticas Prof.</span></button>
-    -->
         <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="procesarArchivoCargado(event)">
-        
-        <div class="acciones-respaldo mobile-hidden">
-            <button class="btn-respaldo btn-cargar" onclick="document.getElementById('fileInput').click()">Cargar Respaldo</button>
+
+        <div class="acciones-respaldo">
+            <button class="btn-respaldo btn-cargar" onclick="document.getElementById('fileInput').click()">Cargar respaldo</button>
             <button class="btn-respaldo btn-descargar" onclick="descargarRespaldo()">Descargar</button>
         </div>
+    </div>
 
-        <button class="hamburger-btn" onclick="toggleMobileMenu()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+    <div class="nav-main">
+        <button class="nav-btn" onclick="cambiarPagina('grid-page')" title="Malla Visual">
+            <span class="nav-icon" data-pxi="grid"></span><span class="nav-text">Malla Visual</span><span class="nav-short">Malla</span>
         </button>
-    </nav>
+        <button class="nav-btn" onclick="cambiarPagina('horario-page')" title="Calendario">
+            <span class="nav-icon" data-pxi="calendar"></span><span class="nav-text">Calendario</span><span class="nav-short">Horario</span>
+        </button>
+        <button class="nav-btn nav-accent" onclick="cambiarPagina('generador-page')" title="Auto Generador">
+            <span class="nav-icon" data-pxi="bolt"></span><span class="nav-text">Auto Generador</span><span class="nav-short">Auto</span>
+        </button>
+        <button class="nav-btn" onclick="cambiarPagina('comparador-page')" title="Comparador de Horarios">
+            <span class="nav-icon" data-pxi="compare"></span><span class="nav-text">Comparador</span><span class="nav-short">Comparar</span>
+        </button>
+        <!--<button class="nav-btn" onclick="cambiarPagina('dashboard-page')" title="Analítica">
+            <span class="nav-icon" data-pxi="grid"></span><span class="nav-text">Analítica</span>
+        </button>
+        <button class="nav-btn" onclick="cambiarPagina('social-page')"><span class="nav-text">Servicio Social</span></button>
+        <button class="nav-btn" onclick="cambiarPagina('practicas-page')"><span class="nav-text">Prácticas Prof.</span></button>
+        -->
+
+        <button class="hamburger-btn" onclick="toggleMobileMenu()" aria-label="Abrir menú">
+            <span class="nav-icon" data-pxi="menu"></span><span class="nav-short">Menú</span>
+        </button>
+    </div>
+</nav>

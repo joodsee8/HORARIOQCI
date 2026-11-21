@@ -3,8 +3,13 @@
 // =================================================================
 function actualizarVistas() {
     const creditosTotales = obtenerCreditosAprobados();
-    document.getElementById('indicadorCreditosListas').innerText = `Obtenidos: ${creditosTotales} / ${CREDITOS_TOTALES}`;
-    document.getElementById('indicadorCreditosMalla').innerText = `Obtenidos: ${creditosTotales} / ${CREDITOS_TOTALES}`;
+    const pct = Math.min(100, Math.round((creditosTotales / CREDITOS_TOTALES) * 100)) + '%';
+    ['indicadorCreditosListas', 'indicadorCreditosMalla'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerText = `Obtenidos: ${creditosTotales} / ${CREDITOS_TOTALES}`;
+        el.style.setProperty('--pct', pct);   // llena la barra de XP del chip
+    });
     renderizarListas(); renderizarMalla(); renderizarSeccionesBloqueadas(creditosTotales); 
     actualizarDropdownSemestresGenerador();
 }
@@ -19,16 +24,14 @@ function actualizarDropdownSemestresGenerador() {
 }
 
 function getEstadoHtml(m) {
-    if (m.estado === 'aprobada') return `<span class="badge-estado" style="background:rgba(48, 209, 88, 0.5);">Aprobada</span>`;
-    if (m.estado === 'convalidada') return `<span class="badge-estado" style="background:rgba(191, 90, 242, 0.5);">Convalidada</span>`;
-    if (m.estado === 'reprobada') return `<span class="badge-estado" style="background:rgba(255, 69, 58, 0.5);">Reprobada</span>`;
-    if (m.estado === 'cursando') return `<span class="badge-estado" style="background:rgba(10, 132, 255, 0.5);">Cursando</span>`;
-    return `<span class="badge-estado" style="background:rgba(142, 142, 147, 0.4);">Pendiente</span>`;
+    const etiquetas = { aprobada: 'Aprobada', convalidada: 'Convalidada', reprobada: 'Reprobada', cursando: 'Cursando' };
+    const est = etiquetas[m.estado] ? m.estado : 'pendiente';
+    return `<span class="badge-estado st-${est}">${etiquetas[est] || 'Pendiente'}</span>`;
 }
 
 function renderizarListas() {
     const contenedor = document.getElementById('contenedorListas'); contenedor.innerHTML = '';
-    if(materias.length === 0) { contenedor.innerHTML = '<p style="color:var(--text-muted);">No hay materias registradas.</p>'; return; }
+    if(materias.length === 0) { contenedor.innerHTML = '<p class="hint">No hay materias registradas.</p>'; return; }
 
     const materiasPorSemestre = {};
     materias.forEach(m => { if(!materiasPorSemestre[m.semestre]) materiasPorSemestre[m.semestre] = []; materiasPorSemestre[m.semestre].push(m); });
@@ -39,35 +42,36 @@ function renderizarListas() {
         const credObtenidos = matSem.filter(m => m.estado === 'aprobada' || m.estado === 'convalidada').reduce((sum, m) => sum + m.creditos, 0);
         
         let tienePracticas = matSem.some(m => m.nrc === 'IA896');
-        let alertaHtml = ((credProyectados > 45 && !tienePracticas) || matSem.length > 8) ? `<div class="alerta-sobrecarga">Semestre Sobrecargado</div>` : '';
+        let alertaHtml = ((credProyectados > 45 && !tienePracticas) || matSem.length > 8) ? `<span class="alerta-sobrecarga">${pxIcon('warn')} Sobrecargado</span>` : '';
 
         const details = document.createElement('details'); details.className = 'semestre-block';
-        details.innerHTML = `
+        let html = `
             <summary class="semestre-summary">
-                <div style="display:flex; align-items:center;">Semestre ${semestre} &nbsp; ${alertaHtml}</div>
-                <div style="display:flex; align-items:center; gap: 15px;">
-                    <span style="color: var(--text-muted); font-size: 0.85em;">Proyectados: <strong style="color:#fff;">${credProyectados}</strong></span>
-                    <span style="color: #30D158; font-size: 0.9em;">Obtenidos: <strong>${credObtenidos}</strong></span>
-                    <select class="batch-select" onclick="event.stopPropagation()" onchange="cambiarEstadoSemestre(${semestre}, this.value); this.value='';">
+                <div class="sem-title">Semestre ${semestre} ${alertaHtml}</div>
+                <div class="sem-stats">
+                    <span>Proyectados: <strong>${credProyectados}</strong></span>
+                    <span class="ok">Obtenidos: <strong>${credObtenidos}</strong></span>
+                    <select class="batch-select" aria-label="Cambiar estado de todo el semestre" onclick="event.stopPropagation()" onchange="cambiarEstadoSemestre(${semestre}, this.value); this.value='';">
                         <option value="">Lote...</option>
                         <option value="pendiente">Pendiente</option>
                         <option value="cursando">Cursando</option>
                         <option value="aprobada">Aprobada</option>
                     </select>
                 </div>
-            </summary>`;
+            </summary>
+            <div class="sem-body">`;
 
         matSem.forEach(m => {
             let badgeNormativo = m.esArt34 ? '<span class="badge-estado badge-art34">Art. 34</span>' : '';
             if (m.esArt34 && m.estado === 'reprobada') badgeNormativo = '<span class="badge-estado badge-art35">ART. 35</span>';
             let gradeText = (m.estado === 'aprobada' || m.estado === 'reprobada' || m.estado === 'convalidada') ? `Nota: ${m.calificacion}` : '';
 
-            details.innerHTML += `
-                <div class="materia-item" style="border-left: 6px solid ${m.color};">
+            html += `
+                <div class="materia-item" style="--color:${m.color};">
                     <div class="materia-info">
-                        <strong>${m.nombre}</strong> (Columna ${m.letra}) ${badgeNormativo}<br>
-                        <span style="font-size: 0.85em; color: var(--text-muted); font-family:monospace;">NRC: ${m.nrc} | Créditos: ${m.creditos}</span>
-                        <div style="margin-top:5px;">${getEstadoHtml(m)} <span style="font-weight:bold; font-size: 13px; margin-left: 8px; color: var(--text-main);">${gradeText}</span></div>
+                        <div class="materia-nombre">${m.nombre} <span class="materia-col">(Columna ${m.letra})</span> ${badgeNormativo}</div>
+                        <div class="materia-meta">NRC: ${m.nrc} · Créditos: ${m.creditos}</div>
+                        <div>${getEstadoHtml(m)}<span class="materia-nota">${gradeText}</span></div>
                     </div>
                     <div class="materia-acciones">
                         <button class="btn-editar" onclick="editarMateria('${m.nrc}')">Editar</button>
@@ -75,6 +79,8 @@ function renderizarListas() {
                     </div>
                 </div>`;
         });
+        html += `</div>`;
+        details.innerHTML = html;
         contenedor.appendChild(details);
     });
 }
@@ -86,15 +92,15 @@ function renderizarMalla() {
     let maxLetraCode = 72; materias.forEach(m => { if(m.letra) { let code = m.letra.charCodeAt(0); if(code > maxLetraCode) maxLetraCode = code; } });
     let letrasDinamicas = []; for(let i = 65; i <= maxLetraCode; i++) { letrasDinamicas.push(String.fromCharCode(i)); }
 
-    let gridTemplate = `80px repeat(${letrasDinamicas.length}, 1fr) 100px`;
-    let htmlMalla = `<div class="malla-grid" style="grid-template-columns: ${gridTemplate};"><div class="malla-header" style="background:transparent; border:none;">Semestre</div>`;
+    // El ancho de columnas vive en el CSS (.malla-grid); aquí solo se indica cuántas son.
+    let htmlMalla = `<div class="malla-grid" style="--cols:${letrasDinamicas.length};"><div class="malla-header malla-corner">Sem.</div>`;
     
-    letrasDinamicas.forEach(l => htmlMalla += `<div class="malla-header" style="background:transparent; border:none; color:var(--text-muted);">${l}</div>`);
-    htmlMalla += `<div class="malla-header total-creditos" style="background:transparent; border:none; color:var(--text-muted);">Total</div>`;
+    letrasDinamicas.forEach(l => htmlMalla += `<div class="malla-header malla-letra">${l}</div>`);
+    htmlMalla += `<div class="malla-header">Total</div>`;
 
     for(let s = 1; s <= maxSemestre; s++) {
         let creditosTotales = 0;
-        htmlMalla += `<div class="malla-header" style="display:flex; align-items:center; justify-content:center; font-size:18px;">${s}</div>`;
+        htmlMalla += `<div class="malla-header malla-sem">${s}</div>`;
         
         let materiasEspecialesSemestre = materias.filter(m => m.semestre === s && (m.nrc === 'SSINQU' || m.nrc === 'IA896'));
         
@@ -104,43 +110,40 @@ function renderizarMalla() {
                 if (materia.estado !== 'reprobada') { creditosTotales += materia.creditos; }
                 let prHtml = ''; if (materia.prerequisito) { let prMat = materias.find(x => x.nrc === materia.prerequisito); if (prMat) prHtml = `<div class="badge-pr">PR: ${prMat.semestre}${prMat.letra}</div>`; }
                 let crHtml = ''; if (materia.correquisito) { let crMat = materias.find(x => x.nrc === materia.correquisito); if (crMat) crHtml = `<div class="badge-sm">SM: ${crMat.semestre}${crMat.letra}</div>`; }
-                let gradeHtml = (materia.estado === 'aprobada' || materia.estado === 'reprobada' || materia.estado === 'convalidada') ? `<span class="materia-nota" style="font-size: 11px; margin-top: 2px;">Nota: <strong>${materia.calificacion}</strong></span>` : '';
-                let rgbaBg = hexToRgba(materia.color, 0.15); 
+                let gradeHtml = (materia.estado === 'aprobada' || materia.estado === 'reprobada' || materia.estado === 'convalidada') ? `<span class="materia-nota m-cred">Nota: <strong>${materia.calificacion}</strong></span>` : '';
+                let rgbaBg = hexToRgba(materia.color, 0.2); 
                 let isReprobadaClass = (materia.estado === 'reprobada') ? 'is-reprobada' : '';
 
                 htmlMalla += `
-                    <div class="malla-cell" style="background: transparent !important; border:none !important;">
-                        <div class="malla-materia ${isReprobadaClass}" style="--color:${materia.color}; border-left: 4px solid ${materia.color}; background: ${rgbaBg};">
+                    <div class="malla-cell">
+                        <div class="malla-materia ${isReprobadaClass}" style="--color:${materia.color}; --tint:${rgbaBg};">
                             <div class="etiquetas-coord">${prHtml} ${crHtml}</div>
                             <span class="materia-nrc">${materia.nrc}</span>
-                            <span style="line-height: 1.1; text-align:center;">${materia.nombre}</span>
-                            <span style="font-size: 10px; margin-top: 4px; color: rgba(255,255,255,0.7);">Créditos: ${materia.creditos}</span>
+                            <span class="m-nombre">${materia.nombre}</span>
+                            <span class="m-cred">Créditos: ${materia.creditos}</span>
                             ${gradeHtml}
                             ${getEstadoHtml(materia)}
                         </div>
                     </div>`;
-            } else { htmlMalla += `<div class="malla-cell" style="background:transparent !important; border:none !important;"></div>`; }
+            } else { htmlMalla += `<div class="malla-cell"></div>`; }
         });
 
         materiasEspecialesSemestre.forEach(m => { if (m.estado !== 'reprobada') creditosTotales += m.creditos; });
         let tienePracticas = materiasEspecialesSemestre.some(m => m.nrc === 'IA896');
-        let colorFila = (creditosTotales > 45 && !tienePracticas) ? 'rgba(255, 69, 58, 0.3)' : (creditosTotales >= 30 ? 'rgba(48, 209, 88, 0.3)' : 'rgba(255, 159, 10, 0.3)');
-        let fontColor = (creditosTotales > 45 && !tienePracticas) ? '#FF453A' : (creditosTotales >= 30 ? '#30D158' : '#FF9F0A');
+        let claseTotal = (creditosTotales > 45 && !tienePracticas) ? 'tot-over' : (creditosTotales >= 30 ? 'tot-ok' : 'tot-warn');
 
-        htmlMalla += `<div class="malla-header total-creditos" style="background: ${colorFila}; color: ${fontColor}; display:flex; align-items:center; justify-content:center; flex-direction:column; border:none;">
-            <span style="font-size: 1.4em;">${creditosTotales}</span>
-        </div>`;
+        htmlMalla += `<div class="malla-header total-creditos ${claseTotal}"><span>${creditosTotales}</span></div>`;
 
         materiasEspecialesSemestre.forEach(materia => {
-            let gradeHtml = (materia.estado === 'aprobada' || materia.estado === 'reprobada' || materia.estado === 'convalidada') ? `<span class="materia-nota" style="margin-right:15px;">Nota: <strong>${materia.calificacion}</strong></span>` : '';
+            let gradeHtml = (materia.estado === 'aprobada' || materia.estado === 'reprobada' || materia.estado === 'convalidada') ? `<span class="materia-nota">Nota: <strong>${materia.calificacion}</strong></span>` : '';
             let isReprobadaClass = (materia.estado === 'reprobada') ? 'is-reprobada' : '';
             htmlMalla += `
-                <div class="malla-bar-especial ${isReprobadaClass}" style="--color:#30D158;">
-                    <div style="display:flex; align-items:center; gap: 10px;">
-                        <strong style="font-size: 1.1em;">${materia.nombre}</strong><span class="materia-nrc" style="opacity: 0.8;">(${materia.nrc})</span>
+                <div class="malla-bar-especial ${isReprobadaClass}" style="--color:#6fdc6e;">
+                    <div class="barra-nombre">
+                        <strong>${materia.nombre}</strong><span class="materia-nrc">(${materia.nrc})</span>
                     </div>
-                    <div style="display:flex; align-items:center; gap: 15px;">
-                        <span style="font-size: 0.9em;">Créditos: ${materia.creditos}</span>${gradeHtml}${getEstadoHtml(materia)}
+                    <div class="barra-datos">
+                        <span>Créditos: ${materia.creditos}</span>${gradeHtml}${getEstadoHtml(materia)}
                     </div>
                 </div>`;
         });

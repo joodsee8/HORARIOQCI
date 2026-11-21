@@ -2,8 +2,18 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#14122b">
+    <meta name="color-scheme" content="dark">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Horario QCI</title>
+
+    <!-- Tipografías pixel: Press Start 2P (títulos/botones) + Pixelify Sans (texto).
+         Si no cargan (sin internet) el diseño cae a una fuente monoespaciada. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@9/dist/mermaid.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -29,10 +39,17 @@
     <script src="js/10-dashboard.js" defer></script>
     <script src="js/11-sync-mongodb.js" defer></script>
     <script src="js/12-ux.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
-<script>
-  eruda.init();
-</script>
+
+    <!-- Consola de depuración (Eruda) solo bajo demanda: abre la página con ?debug
+         (ej. http://localhost:8000/?debug). Así no tapa la pantalla en el celular. -->
+    <script>
+        if (/[?&]debug\b/.test(location.search)) {
+            var _e = document.createElement('script');
+            _e.src = 'https://cdn.jsdelivr.net/npm/eruda';
+            _e.onload = function () { eruda.init(); };
+            document.head.appendChild(_e);
+        }
+    </script>
 </head>
 <body>
 

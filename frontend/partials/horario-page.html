@@ -1,54 +1,62 @@
 <div id="horario-page" class="page">
             <div class="page-header">
-                <h2>Armador de Horarios por Semestre</h2>
-            </div>
-            <div class="buscador-container">
-                <h3 style="margin-top: 0;">Descargar Oferta Académica</h3>
-                <p style="font-size:13px; color:var(--text-muted);">Conecta con el servidor backend para extraer los horarios más recientes en tiempo real.</p>
-                
-              <div class="formulario-dinamico">
-                    <!-- 1. Ciclo Totalmente Libre -->
-                    <input type="text" id="apiCiclo" value="202620" placeholder="Ciclo (Ej: 202610)" title="Ingresa el ciclo. Ej: 202610 (Calendario A), 202620 (Calendario B)">
-                    
-                    <!-- 2. Todos los Centros Universitarios de la Red UdeG -->
-                    <select id="apiCentro" >
-                        <option value="D">CUCEI (D)</option>
-                        <option value="C">CUCEA (C)</option>
-                        <option value="E">CUCS (E)</option>
-                        <option value="A">CUAAD (A)</option>
-                        <option value="B">CUCBA (B)</option>
-                        <option value="F">CUCSH (F)</option>
-                        <option value="H">CUTONALÁ (H)</option>
-                        <option value="Q">UDGVirtual (Q)</option>
-                        <option value="I">CUALTOS (I)</option>
-                        <option value="J">CULAGOS (J)</option>
-                        <option value="K">CUSUR (K)</option>
-                        <option value="L">CUCIÉNEGA (L)</option>
-                        <option value="M">CUCOSTA (M)</option>
-                        <option value="N">CUNORTE (N)</option>
-                        <option value="O">CUVALLES (O)</option>
-                    </select>
-                    
-                    <!-- 3. Carrera Libre -->
-                    <input type="text" id="apiCarrera" value="" placeholder="Carrera">
-                    
-                    <button class="btn-submit" onclick="descargarOfertaAPI()">Extraer Oferta</button>
-                </div>
-                
-                <div id="estadoOferta" style="font-size: 13px; margin-top: 12px; color: #30D158; font-weight: 600;"></div>
+                <h2>Armador de Horarios</h2>
             </div>
 
             <div class="buscador-container">
-                <label>Agregar NRC al Horario</label>
-                <div style="display: flex; gap: 10px; margin-top: 10px;">
-                    <input type="text" id="nrcHorario" class="buscador-input" placeholder="Ej. 65187" style="margin-top:0;">
-                    <button class="btn-submit" onclick="agregarAlHorario()" style="max-width: 150px;">Agregar</button>
+                <h3>Descargar oferta académica</h3>
+                <p class="hint">Conecta con el servidor para extraer los horarios más recientes del SIIAU en tiempo real.</p>
+
+                <div class="formulario-dinamico">
+                    <div class="field">
+                        <label for="apiCiclo">Ciclo</label>
+                        <input type="text" id="apiCiclo" value="202620" placeholder="Ej: 202610" inputmode="numeric" title="Ej: 202610 (Calendario A), 202620 (Calendario B)">
+                    </div>
+                    <div class="field">
+                        <label for="apiCentro">Centro</label>
+                        <select id="apiCentro">
+                            <option value="D">CUCEI (D)</option>
+                            <option value="C">CUCEA (C)</option>
+                            <option value="E">CUCS (E)</option>
+                            <option value="A">CUAAD (A)</option>
+                            <option value="B">CUCBA (B)</option>
+                            <option value="F">CUCSH (F)</option>
+                            <option value="H">CUTONALÁ (H)</option>
+                            <option value="Q">UDGVirtual (Q)</option>
+                            <option value="I">CUALTOS (I)</option>
+                            <option value="J">CULAGOS (J)</option>
+                            <option value="K">CUSUR (K)</option>
+                            <option value="L">CUCIÉNEGA (L)</option>
+                            <option value="M">CUCOSTA (M)</option>
+                            <option value="N">CUNORTE (N)</option>
+                            <option value="O">CUVALLES (O)</option>
+                        </select>
+                    </div>
+                    <div class="field span-m">
+                        <label for="apiCarrera">Carrera</label>
+                        <input type="text" id="apiCarrera" value="" placeholder="Ej: INQU" autocapitalize="characters" autocomplete="off">
+                    </div>
+                    <button class="btn-submit" onclick="descargarOfertaAPI()">Extraer oferta</button>
+                </div>
+
+                <div id="estadoOferta" class="estado-msg"></div>
+            </div>
+
+            <div class="buscador-container">
+                <label for="nrcHorario">Agregar NRC al horario</label>
+                <div class="fila-agregar">
+                    <input type="text" id="nrcHorario" placeholder="Ej. 65187" inputmode="numeric" autocomplete="off">
+                    <button class="btn-submit" onclick="agregarAlHorario()">Agregar</button>
                 </div>
             </div>
 
-            <div class="calendario-container" id="gridCalendario"></div>
-            <div style="display:flex; gap:10px; margin-top:15px; flex-wrap:wrap;">
-                <button class="btn-submit" onclick="exportarNrcTxt()" style="background:rgba(10,132,255,0.2) !important; color:#0A84FF !important; border:1px solid rgba(10,132,255,0.4); max-width:220px;">📥 Exportar NRC a TXT</button>
-                <button class="btn-pdf" onclick="limpiarHorario()" style="background: rgba(255, 69, 58, 0.2); color: #FF453A; border: 1px solid rgba(255, 69, 58, 0.4);">Borrar Horario Actual</button>
+            <p class="hint swipe-hint"><span data-pxi="chev"></span> Desliza para ver toda la semana</p>
+            <div class="cal-scroll">
+                <div class="calendario-container" id="gridCalendario"></div>
+            </div>
+
+            <div class="acciones-horario">
+                <button class="btn-pdf" onclick="exportarNrcTxt()"><span data-pxi="download"></span> Exportar NRC a TXT</button>
+                <button class="btn-danger" onclick="limpiarHorario()"><span data-pxi="x"></span> Borrar horario actual</button>
             </div>
         </div>

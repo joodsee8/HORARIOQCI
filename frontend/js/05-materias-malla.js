@@ -105,16 +105,16 @@ function editarMateria(nrc) {
     document.getElementById('prerequisito').value = m.prerequisito || ''; document.getElementById('correquisito').value = m.correquisito || ''; document.getElementById('colorMateria').value = m.color;
     actualizarColorPreview(); gestionarEstado(); editandoNRC = m.nrc;
     document.getElementById('tituloFormulario').innerText = `Editando: ${m.nombre}`;
-    const btnGuardar = document.getElementById('btnSubmit'); btnGuardar.innerText = "Actualizar Materia"; btnGuardar.style.background = "rgba(255, 159, 10, 0.4)";
+    const btnGuardar = document.getElementById('btnSubmit'); btnGuardar.innerText = "Actualizar Materia"; btnGuardar.classList.add('btn-warn');
     document.getElementById('btnCancelar').style.display = "block"; document.getElementById('buscadorCatalogo').value = ''; cambiarPagina('form-page');
 }
 
 function cancelarEdicion() {
     editandoNRC = null; document.getElementById('tituloFormulario').innerText = "Registrar Nueva Materia";
-    const btn = document.getElementById('btnSubmit'); btn.innerText = "Guardar en el Sistema"; btn.style.background = "linear-gradient(135deg, var(--accent-blue), var(--accent-purple))";
+    const btn = document.getElementById('btnSubmit'); btn.innerText = "Guardar en el Sistema"; btn.classList.remove('btn-warn');
     document.getElementById('btnCancelar').style.display = "none";
     document.getElementById('nrc').value = ''; document.getElementById('nombre').value = ''; document.getElementById('calificacion').value = '';
-    document.getElementById('estado').value = 'pendiente'; document.getElementById('prerequisito').value = ''; document.getElementById('correquisito').value = ''; document.getElementById('nrc').style.borderColor = "rgba(255,255,255,0.15)"; gestionarEstado();
+    document.getElementById('estado').value = 'pendiente'; document.getElementById('prerequisito').value = ''; document.getElementById('correquisito').value = ''; document.getElementById('nrc').classList.remove('campo-ok'); gestionarEstado();
     actualizarColumnaAutomatica();
 }
 

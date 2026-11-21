@@ -157,7 +157,7 @@ async function ejecutarComparador() {
     try {
         mapaCupos = await consultarCuposEnVivo(nrcsEnOferta);
     } catch (e) {
-        contenedor.innerHTML = `<div class="locked-screen"><h3>⚠️ Error al consultar cupos</h3><p>No se pudo conectar con el backend del SIIAU. Intenta de nuevo.</p></div>`;
+        contenedor.innerHTML = `<div class="locked-screen"><h3>Error al consultar cupos</h3><p>No se pudo conectar con el backend del SIIAU. Intenta de nuevo.</p></div>`;
         if (btn) { btn.disabled = false; btn.innerHTML = 'Comparar Horario'; }
         return;
     }
@@ -276,27 +276,27 @@ async function ejecutarComparador() {
 function renderizarComparadorIdentico(nrcsOriginales, mapaCupos, minCupos) {
     const contenedor = document.getElementById('resultadosComparador');
     contenedor.innerHTML = `
-        <div class="locked-screen" style="background:rgba(48,209,88,0.08); border:1px solid rgba(48,209,88,0.3);">
-            <h3 style="color:#30D158; margin-top:0;">✅ Puedes registrar exactamente este horario</h3>
-            <p style="color:var(--text-muted); font-size:13px; margin-bottom:0;">Los ${nrcsOriginales.length} NRC cumplen con el mínimo de ${minCupos} cupo(s) que pediste.</p>
+        <div class="locked-screen is-ok">
+            <h3>${pxIcon('check')} Puedes registrar exactamente este horario</h3>
+            <p>Los ${nrcsOriginales.length} NRC cumplen con el mínimo de ${minCupos} cupo(s) que pediste.</p>
         </div>
-        <div style="margin-top:15px;">${armarTarjetaHorario(nrcsOriginales, 0, 'CMP', mapaCupos)}</div>`;
+        <div style="margin-top:24px;">${armarTarjetaHorario(nrcsOriginales, 0, 'CMP', mapaCupos)}</div>`;
 }
 
 // --- Render: hay una o más materias sin ninguna alternativa viable ---
 
 function renderizarComparadorSinSolucion(sinSolucion, nrcsNoEncontrados) {
     const contenedor = document.getElementById('resultadosComparador');
-    let html = `<div class="locked-screen" style="background:rgba(255,69,58,0.08); border:1px solid rgba(255,69,58,0.3);">
-        <h3 style="color:#FF453A; margin-top:0;">No se pudo armar ninguna alternativa completa</h3>
-        <p style="color:var(--text-muted); font-size:13px;">Al menos una materia no tiene ningún grupo disponible que cumpla tus cupos, tus vetos y tus horarios permitidos a la vez:</p>
-        <ul style="list-style:none; padding:0; margin:10px 0 0;">`;
+    let html = `<div class="locked-screen">
+        <h3>No se pudo armar ninguna alternativa completa</h3>
+        <p>Al menos una materia no tiene ningún grupo disponible que cumpla tus cupos, tus vetos y tus horarios permitidos a la vez:</p>
+        <ul style="list-style:none; padding:0; margin:16px 0 0;">`;
 
     sinSolucion.forEach(f => {
-        html += `<li style="padding:10px; margin-bottom:8px; border-radius:10px; background:rgba(255,69,58,0.08); border:1px solid rgba(255,69,58,0.25);">
-            <div><span style="color:var(--accent-blue);">NRC ${f.nrc}</span> · <strong style="color:#fff;">${f.materia}</strong></div>
-            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Cupos: ${f.disponibles} · Necesarios: ${f.necesarios}</div>
-            <div style="font-size:11px; color:#FF453A; margin-top:2px;">Motivo: no cumple el mínimo solicitado, y ningún otro grupo de esa materia cumple tus restricciones (veto/turno) con cupo suficiente.</div>
+        html += `<li class="fallo">
+            <div><span class="nrc">NRC ${f.nrc}</span> · <strong>${f.materia}</strong></div>
+            <small>Cupos: ${f.disponibles} · Necesarios: ${f.necesarios}</small>
+            <small class="motivo">Motivo: no cumple el mínimo solicitado, y ningún otro grupo de esa materia cumple tus restricciones (veto/turno) con cupo suficiente.</small>
         </li>`;
     });
 
@@ -311,7 +311,7 @@ function renderizarComparadorSinCombinacion(fallas, nrcsNoEncontrados) {
     const contenedor = document.getElementById('resultadosComparador');
     let html = `<div class="locked-screen">
         <h3>Sin combinaciones posibles</h3>
-        <p style="color:var(--text-muted); font-size:13px;">Hay alternativas para las materias con problema de cupo, pero todas terminan chocando con el resto del horario.</p>
+        <p>Hay alternativas para las materias con problema de cupo, pero todas terminan chocando con el resto del horario.</p>
     </div>`;
     html += avisoNoEncontrados(nrcsNoEncontrados);
     contenedor.innerHTML = html;
@@ -319,8 +319,8 @@ function renderizarComparadorSinCombinacion(fallas, nrcsNoEncontrados) {
 
 function avisoNoEncontrados(nrcsNoEncontrados) {
     if (!nrcsNoEncontrados || nrcsNoEncontrados.length === 0) return '';
-    return `<div style="margin-top:12px; font-size:12px; color:#FF9F0A; background:rgba(255,159,10,0.1); border:1px solid rgba(255,159,10,0.3); border-radius:10px; padding:10px;">
-        ⚠️ Estos NRC no aparecen en la oferta académica que ya descargaste, así que no se pudieron evaluar: ${nrcsNoEncontrados.join(', ')}.
+    return `<div class="aviso">
+        ${pxIcon('warn')} Estos NRC no aparecen en la oferta académica que ya descargaste, así que no se pudieron evaluar: ${nrcsNoEncontrados.join(', ')}.
     </div>`;
 }
 
@@ -330,7 +330,7 @@ function renderizarComparadorOpciones(top, nrcsOriginales, mapaCupos, nrcsNoEnco
     const contenedor = document.getElementById('resultadosComparador');
     const totalMaterias = nrcsOriginales.length;
 
-    let html = `<p style="font-size:13px; color:var(--text-muted); margin-bottom:15px;">No puedes registrar el horario exacto, pero encontramos ${top.length} alternativa(s) parecida(s), de la más a la menos parecida:</p>`;
+    let html = `<p class="hint">No puedes registrar el horario exacto, pero encontramos ${top.length} alternativa(s) parecida(s), de la más a la menos parecida:</p>`;
     html += avisoNoEncontrados(nrcsNoEncontrados);
 
     top.forEach((opcion, idx) => {
@@ -342,22 +342,22 @@ function renderizarComparadorOpciones(top, nrcsOriginales, mapaCupos, nrcsNoEnco
 
         let htmlCambios = '';
         if (cambios.length > 0) {
-            htmlCambios = '<div style="margin-bottom:12px;">' + cambios.map(c => {
+            htmlCambios = '<div>' + cambios.map(c => {
                 const original = ofertaAcademica[c.nrcOriginal];
                 const nuevo = ofertaAcademica[c.nrcNuevo];
                 const disOriginal = (mapaCupos[c.nrcOriginal] && mapaCupos[c.nrcOriginal].disponibles) || 0;
-                return `<div style="font-size:12px; padding:8px 10px; margin-bottom:6px; border-radius:8px; background:rgba(255,159,10,0.08); border:1px solid rgba(255,159,10,0.25);">
-                    <strong style="color:#fff;">${original.materia}</strong><br>
-                    Reemplaza <span style="color:#FF453A;">NRC ${c.nrcOriginal}</span> (${original.profesor || 'Por definir'}) por <span style="color:#30D158;">NRC ${c.nrcNuevo}</span> (${nuevo.profesor || 'Por definir'})<br>
-                    <span style="color:var(--text-muted); font-size:11px;">Motivo: el NRC original ya solo tiene ${disOriginal} cupo(s) (necesitas ${minCupos}); el nuevo sí cumple.</span>
+                return `<div class="cambio">
+                    <strong>${original.materia}</strong><br>
+                    Reemplaza <span class="viejo">NRC ${c.nrcOriginal}</span> (${original.profesor || 'Por definir'}) por <span class="nuevo">NRC ${c.nrcNuevo}</span> (${nuevo.profesor || 'Por definir'})<br>
+                    <small>Motivo: el NRC original ya solo tiene ${disOriginal} cupo(s) (necesitas ${minCupos}); el nuevo sí cumple.</small>
                 </div>`;
             }).join('') + '</div>';
         }
 
-        html += `<div class="comparador-opcion" style="margin-bottom:22px; padding-bottom:22px; border-bottom:1px solid var(--glass-border);">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
-                <h3 style="margin:0; font-size:15px;">Opción ${idx + 1} <span style="color:#30D158; font-size:13px;">· ${similitud}% similar</span></h3>
-                <span style="font-size:11px; color:var(--text-muted); background:rgba(255,255,255,0.06); padding:4px 10px; border-radius:999px;">${cambios.length} cambio${cambios.length === 1 ? '' : 's'}</span>
+        html += `<div class="comparador-opcion">
+            <div class="opcion-head">
+                <h3 style="margin:0;">Opción ${idx + 1} <span class="pct">· ${similitud}% similar</span></h3>
+                <span class="chip">${cambios.length} cambio${cambios.length === 1 ? '' : 's'}</span>
             </div>
             ${htmlCambios}
             ${armarTarjetaHorario(opcion.nrcs, idx, 'CMP', mapaCupos)}

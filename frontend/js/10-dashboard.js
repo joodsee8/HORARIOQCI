@@ -27,7 +27,7 @@ function renderizarDashboard() {
     const topCuellos = impactos.slice(0, 5); 
     
     const ulCuellos = document.getElementById('listaCuellosBotella'); ulCuellos.innerHTML = '';
-    topCuellos.forEach((c, idx) => { if(c.impacto > 0) { ulCuellos.innerHTML += `<li style="background:rgba(0,0,0,0.2); border:none;"><span>${idx+1}. ${c.nombre}</span> <strong style="color:#FF453A;">Desbloquea ${c.impacto} materias</strong></li>`; } });
+    topCuellos.forEach((c, idx) => { if(c.impacto > 0) { ulCuellos.innerHTML += `<li><span>${idx+1}. ${c.nombre}</span> <strong>Desbloquea ${c.impacto} materias</strong></li>`; } });
 
     let adj = {}; materias.forEach(m => adj[m.nrc] = []);
     materias.forEach(m => {
@@ -63,9 +63,9 @@ function renderizarDashboard() {
                 if (m.prerequisito) { let idPadre = m.prerequisito.replace(/[^a-zA-Z0-9]/g, ''); let idNodo = m.nrc.replace(/[^a-zA-Z0-9]/g, ''); if (matComp.some(x => x.nrc === m.prerequisito)) { def += `  ${idPadre} --> ${idNodo}\n`; } }
                 if (m.correquisito) { let idCorreq = m.correquisito.replace(/[^a-zA-Z0-9]/g, ''); let idNodo = m.nrc.replace(/[^a-zA-Z0-9]/g, ''); if (matComp.some(x => x.nrc === m.correquisito)) { def += `  ${idCorreq} -.-> ${idNodo}\n`; } }
             });
-            matComp.forEach(m => { let idNodo = m.nrc.replace(/[^a-zA-Z0-9]/g, ''); let colorHex = m.color || '#3498db'; def += `  style ${idNodo} fill:#1e1e24,stroke:${colorHex},stroke-width:2px,color:#fff;\n`; });
+            matComp.forEach(m => { let idNodo = m.nrc.replace(/[^a-zA-Z0-9]/g, ''); let colorHex = m.color || '#3498db'; def += `  style ${idNodo} fill:#221f45,stroke:${colorHex},stroke-width:2px,color:#fff;\n`; });
 
-            grafosHTML += `<div class="ruta-grafo"><h4 style="border:none;">Ruta: ${nombrePrincipal}</h4><div class="mermaid" style="background:transparent; border:1px solid rgba(255,255,255,0.1);">${def}</div></div>`;
+            grafosHTML += `<div class="ruta-grafo"><h4>Ruta: ${nombrePrincipal}</h4><div class="mermaid">${def}</div></div>`;
         }
     });
 
@@ -80,7 +80,7 @@ function renderizarDashboard() {
             } catch(e) { console.error("Error al dibujar el grafo:", e); }
         }, 100);
     } else {
-        grafoContainer.innerHTML = "<p style='color:var(--text-muted); margin-top:10px;'>Añade materias con dependencias para visualizar los grafos.</p>";
+        grafoContainer.innerHTML = "<p class='hint'>Añade materias con dependencias para visualizar los grafos.</p>";
     }
 }
 

@@ -24,3 +24,273 @@ let editandoNRC = null;
 
 function guardarDatos() { localStorage.setItem('malla_udeg', JSON.stringify(materias)); }
 function guardarHorario() { localStorage.setItem('horario_udeg', JSON.stringify(horarioActual)); }
+
+// =================================================================
+// ICONOS PIXEL ART
+// Cada icono es una cuadrícula de texto (X = píxel). pxIcon() la convierte en un
+// <svg> con bordes nítidos y color = currentColor, así que hereda el color del texto.
+//   - En JS:   pxIcon('star')
+//   - En HTML: <span data-pxi="star"></span>  (se rellena solo al cargar la página)
+// =================================================================
+const PX_ICONS = {
+ "grid": [
+  "XXXXX..XXXXX",
+  "X...X..X...X",
+  "X.X.X..X.X.X",
+  "X...X..X...X",
+  "XXXXX..XXXXX",
+  "............",
+  "............",
+  "XXXXX..XXXXX",
+  "X...X..X...X",
+  "X.X.X..X.X.X",
+  "X...X..X...X",
+  "XXXXX..XXXXX"
+ ],
+ "calendar": [
+  "..XX....XX..",
+  "XXXXXXXXXXXX",
+  "X..........X",
+  "XXXXXXXXXXXX",
+  "X.XX.XX.XX.X",
+  "X.XX.XX.XX.X",
+  "X..........X",
+  "X.XX.XX.XX.X",
+  "X.XX.XX.XX.X",
+  "X..........X",
+  "XXXXXXXXXXXX"
+ ],
+ "bolt": [
+  ".....XXXXXX.",
+  "....XXXXXX..",
+  "...XXXXX....",
+  "..XXXXX.....",
+  ".XXXXXXXXX..",
+  "..XXXXXXXX..",
+  ".......XXX..",
+  "......XXX...",
+  ".....XXX....",
+  "....XXX.....",
+  "...XXX......",
+  "...XX......."
+ ],
+ "compare": [
+  "XXXXX..XXXXX",
+  "X...X..X...X",
+  "X.XXX..XXX.X",
+  "X...X..X...X",
+  "X.XXX..XXX.X",
+  "X...X..X...X",
+  "X.XXX..XXX.X",
+  "X...X..X...X",
+  "XXXXX..XXXXX"
+ ],
+ "menu": [
+  "XXXXXXXXXXXX",
+  "XXXXXXXXXXXX",
+  "............",
+  "XXXXXXXXXXXX",
+  "XXXXXXXXXXXX",
+  "............",
+  "XXXXXXXXXXXX",
+  "XXXXXXXXXXXX"
+ ],
+ "plus": [
+  ".....XX.....",
+  ".....XX.....",
+  ".....XX.....",
+  ".....XX.....",
+  ".....XX.....",
+  "XXXXXXXXXXXX",
+  "XXXXXXXXXXXX",
+  ".....XX.....",
+  ".....XX.....",
+  ".....XX.....",
+  ".....XX.....",
+  ".....XX....."
+ ],
+ "list": [
+  "XX.XXXXXXXXX",
+  "XX.XXXXXXXXX",
+  "............",
+  "XX.XXXXXXXXX",
+  "XX.XXXXXXXXX",
+  "............",
+  "XX.XXXXXXXXX",
+  "XX.XXXXXXXXX"
+ ],
+ "star": [
+  "....X....",
+  "....X....",
+  "...XXX...",
+  "XXXXXXXXX",
+  ".XXXXXXX.",
+  "..XXXXX..",
+  ".XXXXXXX.",
+  ".XXX.XXX.",
+  ".XX...XX."
+ ],
+ "check": [
+  "..........XX",
+  ".........XX.",
+  "........XX..",
+  "XX.....XX...",
+  ".XX...XX....",
+  "..XX.XX.....",
+  "...XXX......",
+  "....X......."
+ ],
+ "x": [
+  "XX.....XX",
+  "XXX...XXX",
+  ".XXX.XXX.",
+  "..XXXXX..",
+  "...XXX...",
+  "..XXXXX..",
+  ".XXX.XXX.",
+  "XXX...XXX",
+  "XX.....XX"
+ ],
+ "swap": [
+  "........X...",
+  "........XX..",
+  "XXXXXXXXXXX.",
+  "........XX..",
+  "........X...",
+  "............",
+  "....X.......",
+  "...XX.......",
+  ".XXXXXXXXXXX",
+  "...XX.......",
+  "....X......."
+ ],
+ "download": [
+  "....XX....",
+  "....XX....",
+  "....XX....",
+  "XXX.XX.XXX",
+  ".XXXXXXXX.",
+  "..XXXXXX..",
+  "...XXXX...",
+  "....XX....",
+  "..........",
+  "XXXXXXXXXX"
+ ],
+ "cloud": [
+  "...XXXX.....",
+  "..XXXXXX.XX.",
+  ".XXXXXXXXXXX",
+  "XXXXXXXXXXXX",
+  "XXXXXXXXXXXX",
+  ".XXXXXXXXXX."
+ ],
+ "warn": [
+  ".....X.....",
+  "....XXX....",
+  "...XXXXX...",
+  "...XX.XX...",
+  "..XXX.XXX..",
+  "..XXX.XXX..",
+  ".XXXXXXXXX.",
+  ".XXXX.XXXX.",
+  "XXXXXXXXXXX"
+ ],
+ "key": [
+  ".XXXX.......",
+  "XX..XX......",
+  "XX..XXXXXXXX",
+  "XX..XX..X.XX",
+  ".XXXX...X.X."
+ ],
+ "cap": [
+  ".....XX.....",
+  "...XXXXXX...",
+  ".XXXXXXXXXX.",
+  "XXXXXXXXXXXX",
+  ".XXXXXXXXXX.",
+  "...XX..XX...",
+  "...XXXXXX..."
+ ],
+ "spark": [
+  "....X....",
+  "....X....",
+  "...XXX...",
+  "..XXXXX..",
+  "XXXXXXXXX",
+  "..XXXXX..",
+  "...XXX...",
+  "....X....",
+  "....X...."
+ ],
+ "hourglass": [
+  "XXXXXXX",
+  ".XXXXX.",
+  "..XXX..",
+  "...X...",
+  "...X...",
+  "..X.X..",
+  ".X...X.",
+  "XXXXXXX"
+ ],
+ "coin": [
+  "..XXXXXX..",
+  ".XXXXXXXX.",
+  "XXX....XXX",
+  "XX..XX..XX",
+  "XX.XXXX.XX",
+  "XX.XXXX.XX",
+  "XX..XX..XX",
+  "XXX....XXX",
+  ".XXXXXXXX.",
+  "..XXXXXX.."
+ ],
+ "dropdown": [
+  "XXXXXXX",
+  ".XXXXX.",
+  "..XXX..",
+  "...X..."
+ ],
+ "play": [
+  "XX......",
+  "XXXX....",
+  "XXXXXX..",
+  "XXXXXXXX",
+  "XXXXXX..",
+  "XXXX....",
+  "XX......"
+ ],
+ "chev": [
+  "XX....",
+  "XXXX..",
+  ".XXXX.",
+  "..XXXX",
+  "..XXXX",
+  ".XXXX.",
+  "XXXX..",
+  "XX...."
+ ]
+};
+
+function pxIcon(nombre, clase = '') {
+    const filas = PX_ICONS[nombre];
+    if (!filas) return '';
+    const alto = filas.length;
+    const ancho = Math.max(...filas.map(f => f.length));
+    let d = '';
+    filas.forEach((fila, y) => {
+        let x = 0;
+        while (x < fila.length) {
+            if (fila[x] === 'X') {
+                const ini = x;
+                while (x < fila.length && fila[x] === 'X') x++;
+                d += `M${ini} ${y}h${x - ini}v1h-${x - ini}z`;
+            } else { x++; }
+        }
+    });
+    return `<svg class="pxi ${clase}" width="${ancho}" height="${alto}" viewBox="0 0 ${ancho} ${alto}" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="${d}"/></svg>`;
+}
+
+function hidratarIconosPx(raiz = document) {
+    raiz.querySelectorAll('[data-pxi]').forEach(el => { el.innerHTML = pxIcon(el.dataset.pxi); });
+}
+hidratarIconosPx();

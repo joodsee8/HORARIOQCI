@@ -12,15 +12,17 @@ function toggleGeneradorUI() {
         for(let i=7; i<=21; i++) { let h = i<10?`0${i}`:i; horas+=`<option value="${h}:00">${h}:00</option>`; }
         ['L', 'M', 'I', 'J', 'V', 'S'].forEach(letra => {
             panel.innerHTML += `
-            <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; display:flex; gap:10px; align-items:center;">
-                <strong style="width:15px; font-size:13px; color:var(--accent-blue);">${letra}:</strong>
-                <label style="display:flex; align-items:center; gap:5px; margin:0; cursor:pointer;">
-                    <input type="checkbox" id="desc-${letra}" title="Descanso" onchange="document.getElementById('ini-${letra}').disabled=this.checked; document.getElementById('fin-${letra}').disabled=this.checked;"> 
-                    <span style="font-size:11px; color:#86868B;">Descanso</span>
+            <div class="dia-row">
+                <strong class="dia-letra">${letra}</strong>
+                <label class="chk dia-desc">
+                    <input type="checkbox" id="desc-${letra}" title="Descanso" onchange="document.getElementById('ini-${letra}').disabled=this.checked; document.getElementById('fin-${letra}').disabled=this.checked;">
+                    <span>Descanso</span>
                 </label>
-                <select id="ini-${letra}" style="padding:6px; font-size:11px; flex:1;">${horas}</select>
-                <span style="font-size:11px; color:var(--text-muted);">a</span>
-                <select id="fin-${letra}" style="padding:6px; font-size:11px; flex:1;"><option value="21:55">21:55</option>${horas}</select>
+                <div class="dia-horas">
+                    <select id="ini-${letra}" aria-label="Entrada">${horas}</select>
+                    <span>a</span>
+                    <select id="fin-${letra}" aria-label="Salida"><option value="21:55">21:55</option>${horas}</select>
+                </div>
             </div>`;
         });
     }
@@ -62,14 +64,14 @@ function eliminarCursoGenerador(clave) {
 
 function renderizarListaGenerador() {
     const ul = document.getElementById('listaCursosGenerador'); ul.innerHTML = '';
-    if(cursosGenerador.length === 0) { ul.innerHTML = '<span style="color:var(--text-muted); font-size:12px;">No hay materias seleccionadas.</span>'; }
-    cursosGenerador.forEach(c => { ul.innerHTML += `<li><span><strong style="color:var(--accent-blue);">${c.clave}</strong> - ${c.nombre}</span> <button class="btn-eliminar" style="background:rgba(255, 69, 58, 0.2); color:#FF453A; border:1px solid rgba(255, 69, 58, 0.3);" onclick="eliminarCursoGenerador('${c.clave}')">X</button></li>`; });
+    if(cursosGenerador.length === 0) { ul.innerHTML = '<span class="vacio">No hay materias seleccionadas.</span>'; }
+    cursosGenerador.forEach(c => { ul.innerHTML += `<li><span><strong class="clave">${c.clave}</strong> - ${c.nombre}</span> <button class="btn-eliminar btn-icon-only" aria-label="Quitar materia" onclick="eliminarCursoGenerador('${c.clave}')">${pxIcon('x')}</button></li>`; });
 }
 
 function actualizarListaMaestros() {
     const contenedor = document.getElementById('listaMaestrosVeto');
     if(!contenedor) return;
-    if(cursosGenerador.length === 0) { contenedor.innerHTML = '<span style="font-size:11px; color:var(--text-muted);">Agrega materias primero para ver a los profesores...</span>'; return; }
+    if(cursosGenerador.length === 0) { contenedor.innerHTML = '<span class="vacio">Agrega materias primero para ver a los profesores...</span>'; return; }
 
     contenedor.innerHTML = ''; let hayProfesoresEnTotal = false;
 
@@ -83,26 +85,24 @@ function actualizarListaMaestros() {
             let htmlProfes = '';
             arrProfes.forEach(p => {
                 htmlProfes += `
-                <div style="display:flex; justify-content:space-between; align-items:center; margin: 6px 0 0 10px; font-size:11px; color:#fff; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 4px;">
-                    <span style="flex:1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${p}">${p}</span>
-                    <div style="display:flex; gap: 12px;">
-                        <label style="cursor:pointer; display:flex; align-items:center; gap:4px; color:#FF453A;" title="Vetar"><input type="checkbox" class="chk-veto" value="${p}">🚫</label>
-                        <label style="cursor:pointer; display:flex; align-items:center; gap:4px; color:#FFD60A;" title="Favorito"><input type="checkbox" class="chk-fav" value="${p}">⭐</label>
+                <div class="veto-profe">
+                    <span title="${p}">${p}</span>
+                    <div class="acc">
+                        <label class="vet" title="Vetar"><input type="checkbox" class="chk-veto" value="${p}">${pxIcon('x')}</label>
+                        <label class="fav" title="Favorito"><input type="checkbox" class="chk-fav" value="${p}">${pxIcon('star')}</label>
                     </div>
                 </div>`;
             });
 
             contenedor.innerHTML += `
-            <details style="margin-bottom: 6px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 6px; padding: 6px;">
-                <summary style="font-size:11.5px; color:var(--accent-blue); cursor:pointer; font-weight:600; outline:none; line-height: 1.3;">
-                    ${c.nombre} <span style="color:var(--text-muted); font-size:9.5px; font-weight:normal;">(${arrProfes.length} profes)</span>
-                </summary>
-                <div style="margin-top: 5px; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 5px;">${htmlProfes}</div>
+            <details class="veto-materia">
+                <summary>${c.nombre} <small>(${arrProfes.length} profes)</small></summary>
+                <div class="veto-profes">${htmlProfes}</div>
             </details>`;
         }
     });
 
-    if(!hayProfesoresEnTotal) contenedor.innerHTML = '<span style="font-size:11px; color:var(--text-muted);">No hay profesores definidos.</span>';
+    if(!hayProfesoresEnTotal) contenedor.innerHTML = '<span class="vacio">No hay profesores definidos.</span>';
 }
 
 function obtenerPreferencias() {
@@ -235,7 +235,7 @@ async function ejecutarGenerador() {
 
     const chkCupos = document.getElementById('chkCuposEnVivo');
     if (chkCupos && chkCupos.checked) {
-        if(btn) btn.innerHTML = 'Consultando SIIAU en vivo... ⏳';
+        if(btn) btn.innerHTML = 'Consultando SIIAU en vivo...';
         let minCupos = parseInt(document.getElementById('minCuposVal').value) || 1;
         let nrcsAProbar = gruposMaterias.flat(); 
 
@@ -246,12 +246,12 @@ async function ejecutarGenerador() {
                 gruposMaterias[i] = gruposMaterias[i].filter(nrc => ((dictCupos[nrc] && dictCupos[nrc].disponibles) || 0) >= minCupos);
                 if (gruposMaterias[i].length === 0) {
                     if(btn) { btn.innerHTML = 'Generar Opciones'; btn.disabled = false; }
-                    return alert(`Sold Out 💀:\n"${cursosGenerador[i].nombre}"\nNingún grupo disponible tiene ${minCupos} cupo(s) en este momento.`);
+                    return alert(`Sin cupo:\n"${cursosGenerador[i].nombre}"\nNingún grupo disponible tiene ${minCupos} cupo(s) en este momento.`);
                 }
             }
         } catch (error) {
             if(btn) { btn.innerHTML = 'Generar Opciones'; btn.disabled = false; }
-            return alert("⚠️ Error al conectar con el backend para checar cupos. Revisa tu terminal.");
+            return alert("Error al conectar con el backend para checar cupos. Revisa tu terminal.");
         }
     }
 
@@ -306,7 +306,7 @@ function calcularPuntajeHorario(nrcs) {
 function armarTarjetaHorario(res, index, tag, mapaCuposOpcional = null) {
     const uid = `${tag}-${index}`;
     window.cardState[uid] = { nrcs: [...res], index, tag, mapaCupos: mapaCuposOpcional };
-    return `<div class="gen-opcion" id="card-${uid}" style="margin-bottom:0;">${cuerpoTarjeta(uid)}</div>`;
+    return `<div class="gen-opcion" id="card-${uid}">${cuerpoTarjeta(uid)}</div>`;
 }
 
 // Construye el contenido interno de una tarjeta a partir de su estado actual.
@@ -319,42 +319,41 @@ function cuerpoTarjeta(uid) {
     let scoreEfi = Math.round(calcularPuntajeHorario(res));
     let scoreFav = calcularPuntajeFavoritos(res, window.prefsGeneradorGlobal.favoritos);
 
-    let htmlList = '<ul style="list-style:none; padding:0; margin-top:15px;">';
+    let htmlList = '<ul class="opcion-lista">';
     res.forEach((nrc, posicion) => {
         let m = ofertaAcademica[nrc]; let hrs = m.horarios.map(h => `${h.dia} ${h.inicio}-${h.fin}`).join(' | ');
-        let esFav = window.prefsGeneradorGlobal.favoritos.includes(m.profesor?.trim()) ? '⭐ ' : '';
+        let esFav = window.prefsGeneradorGlobal.favoritos.includes(m.profesor?.trim()) ? pxIcon('star') + ' ' : '';
 
         // Si esta tarjeta trae un mapa de cupos (lo arma el Comparador de Horarios),
         // mostramos el badge; el Generador normal no lo pasa, así que no cambia su vista.
         let badgeCupos = '';
         if (state.mapaCupos && state.mapaCupos[nrc]) {
             const dis = state.mapaCupos[nrc].disponibles;
-            const color = dis > 0 ? '#30D158' : '#FF453A';
-            badgeCupos = ` · <span style="color:${color}; font-weight:bold;">${dis} cupo(s)</span>`;
+            badgeCupos = ` · <span class="${dis > 0 ? 'cupo-ok' : 'cupo-no'}">${dis} cupo(s)</span>`;
         }
 
-        htmlList += `<li style="font-size:12px; margin-bottom:8px; color:var(--text-muted);">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                <div style="flex:1; min-width:0;">
-                    <strong style="color:#fff;">${m.materia}</strong><br>
-                    <span style="color:var(--accent-blue);">NRC: ${nrc}</span> | Prof: <span style="color:#fff">${esFav}${m.profesor || 'Por definir'}</span>${badgeCupos}<br>
+        htmlList += `<li>
+            <div class="opcion-fila">
+                <div>
+                    <strong>${m.materia}</strong><br>
+                    <span class="nrc">NRC: ${nrc}</span> | Prof: <span class="prof">${esFav}${m.profesor || 'Por definir'}</span>${badgeCupos}
                     <i>${hrs}</i>
                 </div>
-                <button type="button" style="flex-shrink:0; background:rgba(10,132,255,0.15); color:#0A84FF; border:1px solid rgba(10,132,255,0.4); border-radius:8px; padding:5px 8px; font-size:11px; cursor:pointer; white-space:nowrap;" onclick="abrirSelectorMaestro('${uid}', ${posicion}, '${m.clave}')">🔄 Cambiar</button>
+                <button type="button" class="btn-blue btn-sm" onclick="abrirSelectorMaestro('${uid}', ${posicion}, '${m.clave}')">${pxIcon('swap')} Cambiar</button>
             </div>
         </li>`;
     });
     htmlList += '</ul>';
 
     let jsonArr = JSON.stringify(res);
-    return `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
-            <h4 style="margin:0; border:none; font-size:14px;">Opción #${index + 1} <span style="font-size:10px; opacity:0.6;">(${tag})</span></h4>
-            <div style="display:flex; gap:6px; flex-shrink:0;">
-                <button type="button" title="Exportar NRC a TXT (para el Registrador)" style="background:rgba(10,132,255,0.15); color:#0A84FF; border:1px solid rgba(10,132,255,0.4); border-radius:8px; padding:6px 10px; font-size:12px; cursor:pointer;" onclick='descargarTxtDeNrcs(${jsonArr}, "NRC_opcion${index + 1}.txt")'>📥 TXT</button>
-                <button class="btn-submit" style="background:rgba(48, 209, 88, 0.2) !important; color:#30D158 !important; border:1px solid rgba(48, 209, 88, 0.4); padding:6px 12px; font-size:12px;" onclick='aplicarHorarioGenerado(${jsonArr})'>Aplicar</button>
+    return `<div class="opcion-head">
+            <h4>Opción #${index + 1} <small>(${tag})</small></h4>
+            <div class="opcion-acciones">
+                <button type="button" class="btn-blue btn-sm" title="Exportar NRC a TXT (para el Registrador)" onclick='descargarTxtDeNrcs(${jsonArr}, "NRC_opcion${index + 1}.txt")'>${pxIcon('download')} TXT</button>
+                <button class="btn-green btn-sm" onclick='aplicarHorarioGenerado(${jsonArr})'>Aplicar</button>
             </div>
         </div>
-        <div style="font-size:11px; margin-bottom:10px;"><span style="color:#FFD60A; margin-right:10px; font-weight:bold;">⭐ Favoritos: ${scoreFav}</span><span style="color:#64D2FF; font-weight:bold;">⚡ Eficiencia: ${scoreEfi}</span></div>
+        <div class="opcion-score"><span class="fav">${pxIcon('star')} Favoritos: ${scoreFav}</span><span class="efi">${pxIcon('bolt')} Eficiencia: ${scoreEfi}</span></div>
         <div class="mini-cal">${dibujarMiniCalendario(res)}</div>${htmlList}`;
 }
 
@@ -375,8 +374,8 @@ function mostrarMasResultados() {
 
     if(resultadosMostrados === 0) {
         let htmlBase = '';
-        if(window.resultadosFav.length > 0) { htmlBase += `<details class="semestre-block" id="detallesFav" open><summary class="semestre-summary" style="color: #FFD60A !important;">⭐ Listado por Favoritos (Prioridad Alta)</summary><div id="gridFav" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:25px; padding: 15px;"></div></details>`; }
-        if(window.resultadosEfi.length > 0) { htmlBase += `<details class="semestre-block" id="detallesEfi" style="margin-top:20px;" open><summary class="semestre-summary" style="color: #64D2FF !important;">⚡ Listado por Eficiencia (Anti-Huecos)</summary><div id="gridEfi" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:25px; padding: 15px;"></div></details>`; }
+        if(window.resultadosFav.length > 0) { htmlBase += `<details class="semestre-block" id="detallesFav" open><summary class="semestre-summary sum-fav"><span class="sem-title">${pxIcon('star')} Favoritos (prioridad alta)</span></summary><div id="gridFav" class="gen-resultados-grid"></div></details>`; }
+        if(window.resultadosEfi.length > 0) { htmlBase += `<details class="semestre-block" id="detallesEfi" open><summary class="semestre-summary sum-efi"><span class="sem-title">${pxIcon('bolt')} Eficiencia (anti-huecos)</span></summary><div id="gridEfi" class="gen-resultados-grid"></div></details>`; }
         container.innerHTML = htmlBase;
     }
 
@@ -400,7 +399,7 @@ function dibujarMiniCalendario(arregloNrcs) {
         for(let j=0; j<6; j++) { html += `<div class="mini-celda" style="grid-row:${row}; grid-column:${j+2};"></div>`; }
     }
     
-    const paletaColores = ['#FF2D55', '#FF9F0A', '#FFD60A', '#30D158', '#64D2FF', '#0A84FF', '#5E5CE6', '#BF5AF2', '#FF375F'];
+    const paletaColores = ['#ff5d64', '#ff9140', '#ffd23f', '#6fdc6e', '#4fd6c9', '#5aaaff', '#ab8cff', '#ff7cc8', '#c7e35a'];
     let colorMap = {}; let colorIndex = 0;
 
     arregloNrcs.forEach(nrc => {
@@ -423,9 +422,7 @@ function dibujarMiniCalendario(arregloNrcs) {
                 nombreMini = palabras[0].charAt(0) + '. ' + palabraClave;
             }
 
-            html += `<div class="mini-bloque" style="grid-column:${gridCol}; grid-row:${gridRowStart} / span ${Math.ceil(duracion/60)}; background:${rgbaBg}; border-left:${borderLeft}; margin-top:${topOffset}px; height:${altura-2}px; overflow:hidden; display:flex; align-items:center; justify-content:center;">
-                <span style="display:block; font-weight:bold; font-size:6px; text-align:center; word-wrap:break-word; line-height:1.1;">${nombreMini}</span>
-            </div>`;
+            html += `<div class="mini-bloque" style="grid-column:${gridCol}; grid-row:${gridRowStart} / span ${Math.ceil(duracion/60)}; --color:${colorClase}; --tint:${rgbaBg}; margin-top:${topOffset}px; height:${altura-2}px;"><span>${nombreMini}</span></div>`;
         });
     });
     return html;
@@ -454,17 +451,17 @@ async function abrirSelectorMaestro(uid, posicion, claveMateria) {
     cerrarModalMaestro();
     const overlay = document.createElement('div');
     overlay.id = 'modalCambiarMaestroOverlay';
-    overlay.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); z-index:9999; display:flex; align-items:flex-end; justify-content:center;';
+    overlay.className = 'modal-overlay sheet';
     overlay.onclick = (e) => { if (e.target === overlay) cerrarModalMaestro(); };
 
     overlay.innerHTML = `
-        <div style="width:100%; max-width:480px; max-height:85vh; background:#1c1c1e; border-radius:20px 20px 0 0; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 -4px 30px rgba(0,0,0,0.5);">
-            <div style="padding:16px 18px; border-bottom:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
-                <h3 style="margin:0; font-size:15px; color:#fff;">Elegir Maestro / Horario</h3>
-                <button type="button" onclick="cerrarModalMaestro()" style="background:rgba(255,255,255,0.1); border:none; color:#fff; width:28px; height:28px; border-radius:50%; font-size:16px; cursor:pointer; flex-shrink:0;">✕</button>
+        <div class="modal">
+            <div class="modal-head">
+                <h3>Elegir maestro / horario</h3>
+                <button type="button" class="btn-icon-only" onclick="cerrarModalMaestro()" aria-label="Cerrar">${pxIcon('x')}</button>
             </div>
-            <div id="listaMaestrosModal" style="overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px 14px calc(14px + env(safe-area-inset-bottom, 0px)); flex:1;">
-                <p style="color:var(--text-muted); font-size:13px; text-align:center; padding:20px 0;">Cargando opciones...</p>
+            <div id="listaMaestrosModal" class="modal-body">
+                <p class="hint" style="text-align:center; padding:20px 0;">Cargando opciones...</p>
             </div>
         </div>`;
     document.body.appendChild(overlay);
@@ -515,7 +512,7 @@ async function abrirSelectorMaestro(uid, posicion, claveMateria) {
             mapaCupos = await consultarCuposEnVivo(Array.from(universoCupos));
         } catch (e) {
             const aviso = document.getElementById('listaMaestrosModal');
-            if (aviso) aviso.innerHTML = `<p style="color:#FF9F0A; font-size:12px; text-align:center; padding:10px 0;">⚠️ No se pudo verificar cupos en vivo. Mostrando todas las opciones.</p>`;
+            if (aviso) aviso.innerHTML = `<p class="aviso">No se pudo verificar cupos en vivo. Mostrando todas las opciones.</p>`;
         }
     }
 
@@ -569,23 +566,23 @@ async function abrirSelectorMaestro(uid, posicion, claveMateria) {
 function construirListaModal(uid, posicion, nrcActual, sinChoque, reacomodos, mapaCupos, usarCuposEnVivo) {
     window.reacomodosTemp = reacomodos; // se lee por índice desde aplicarReacomodo()
 
-    let html = `<div style="font-size:11px; font-weight:bold; color:#30D158; text-transform:uppercase; letter-spacing:0.5px; margin:4px 0 8px;">✅ Disponibles sin mover nada</div>`;
+    let html = `<div class="modal-sec ok">${pxIcon('check')} Disponibles sin mover nada</div>`;
     if (sinChoque.length === 0) {
-        html += `<p style="color:var(--text-muted); font-size:12px; padding:4px 0 14px;">Ninguno sin conflicto${usarCuposEnVivo ? ' (o sin cupo)' : ''}.</p>`;
+        html += `<p class="hint">Ninguno sin conflicto${usarCuposEnVivo ? ' (o sin cupo)' : ''}.</p>`;
     } else {
         sinChoque.forEach(nrc => {
             html += filaMaestro(nrc, nrcActual, mapaCupos, `onclick="seleccionarNuevoMaestro('${uid}', ${posicion}, '${nrc}')"`);
         });
     }
 
-    html += `<div style="font-size:11px; font-weight:bold; color:#FF9F0A; text-transform:uppercase; letter-spacing:0.5px; margin:16px 0 8px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.08);">🔄 Requieren reacomodar otra materia</div>`;
+    html += `<div class="modal-sec warn">${pxIcon('swap')} Requieren reacomodar otra materia</div>`;
     if (reacomodos.length === 0) {
-        html += `<p style="color:var(--text-muted); font-size:12px; padding:4px 0;">No hay forma de reacomodar ningún otro grupo sin chocar (o sus reemplazos están vetados o sin cupo).</p>`;
+        html += `<p class="hint">No hay forma de reacomodar ningún otro grupo sin chocar (o sus reemplazos están vetados o sin cupo).</p>`;
     } else {
         reacomodos.forEach((r, idx) => {
             const detalleCambios = r.cambios.map(c => {
                 const m = ofertaAcademica[c.nrcNuevo];
-                return `<div style="font-size:10.5px; color:#FF9F0A; margin-top:4px;">↳ Mueve <strong>${m.materia}</strong> a Prof: ${m.profesor || 'Por definir'} (${formatearHorariosMaestro(m.horarios)})</div>`;
+                return `<div class="cambio-detalle">→ Mueve <strong>${m.materia}</strong> a Prof: ${m.profesor || 'Por definir'} (${formatearHorariosMaestro(m.horarios)})</div>`;
             }).join('');
             html += filaMaestro(r.nrc, nrcActual, mapaCupos, `onclick="aplicarReacomodo('${uid}', ${posicion}, ${idx})"`, detalleCambios);
         });
@@ -602,17 +599,16 @@ function filaMaestro(nrc, nrcActual, mapaCupos, onclickAttr, extraHtml) {
     let badgeCupos = '';
     if (mapaCupos && mapaCupos[nrc]) {
         const dis = mapaCupos[nrc].disponibles;
-        const color = dis > 0 ? '#30D158' : '#FF453A';
-        badgeCupos = `<div style="margin-top:6px; font-size:11px; font-weight:bold; color:${color};">🟢 ${dis} cupo(s) disponibles</div>`;
+        badgeCupos = `<small class="${dis > 0 ? 'cupo-ok' : 'cupo-no'}">${dis} cupo(s) disponibles</small>`;
     }
-    return `<div ${onclickAttr} style="padding:12px; margin-bottom:8px; border-radius:12px; cursor:pointer; background:${esActual ? 'rgba(10,132,255,0.15)' : 'rgba(255,255,255,0.04)'}; border:1px solid ${esActual ? 'rgba(10,132,255,0.5)' : 'rgba(255,255,255,0.08)'};">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <strong style="font-size:13px; color:#fff;">Maestro: ${curso.profesor || 'Por definir'}</strong>
-            ${esActual ? '<span style="font-size:10px; color:#0A84FF; font-weight:bold; flex-shrink:0;">ACTUAL</span>' : ''}
+    return `<div ${onclickAttr} class="modal-fila${esActual ? ' actual' : ''}">
+        <div style="min-width:0; flex:1;">
+            <strong>Maestro: ${curso.profesor || 'Por definir'}</strong>
+            <small>Días: ${dias}</small>
+            <small>NRC: ${nrc}</small>
+            ${badgeCupos}${extraHtml || ''}
         </div>
-        <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Días: ${dias}</div>
-        <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">NRC: ${nrc}</div>
-        ${badgeCupos}${extraHtml || ''}
+        ${esActual ? '<span class="tag">ACTUAL</span>' : ''}
     </div>`;
 }
 
@@ -630,7 +626,7 @@ function seleccionarNuevoMaestro(uid, posicion, nuevoNrc) {
 
     const otrasMaterias = state.nrcs.filter((_, i) => i !== posicion);
     if (choca(ofertaAcademica[nuevoNrc], otrasMaterias)) {
-        alert('⚠️ Ese horario choca con otra materia de esta misma opción. Elige otro grupo.');
+        alert('Ese horario choca con otra materia de esta misma opción. Elige otro grupo.');
         return;
     }
 

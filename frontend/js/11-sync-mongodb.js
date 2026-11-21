@@ -20,9 +20,9 @@ async function checkBackendStatus() {
     try {
         const res = await fetch(`${API_BASE_URL}/api/status`);
         if (!res.ok) throw new Error();
-        led.style.background = "#30D158"; led.style.boxShadow = "0 0 8px #30D158"; led.title = "Servidor en línea";
+        led.classList.add('on'); led.title = "Servidor en línea";
     } catch (e) {
-        led.style.background = "#FF453A"; led.style.boxShadow = "0 0 8px #FF453A"; led.title = "Servidor fuera de línea";
+        led.classList.remove('on'); led.title = "Servidor fuera de línea";
     }
 }
 setInterval(checkBackendStatus, 10000); checkBackendStatus();
@@ -71,7 +71,7 @@ function pedirCodigoRespaldo() {
 
         const overlay = document.createElement('div');
         overlay.id = 'modalCodigoOverlay';
-        overlay.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); z-index:10000; display:flex; align-items:center; justify-content:center; padding:20px;';
+        overlay.className = 'modal-overlay';
         overlay.onclick = (e) => {
             if (e.target !== overlay) return;
             cerrarModalCodigo();
@@ -79,13 +79,17 @@ function pedirCodigoRespaldo() {
         };
 
         overlay.innerHTML = `
-            <div style="width:100%; max-width:360px; background:#1c1c1e; border-radius:20px; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,0.5);">
-                <div style="padding:20px;">
-                    <h3 style="margin:0 0 4px; font-size:16px; color:#fff;">🔑 Tu código de respaldo</h3>
-                    <p style="margin:0 0 14px; font-size:12px; color:var(--text-muted); line-height:1.4;">Son 9 dígitos. Es tu identificador personal: úsalo para subir tu progreso y para volver a bajarlo (en este equipo o en cualquier otro). Anótalo, lo vas a necesitar.</p>
-                    <input type="text" id="inputCodigoRespaldo" inputmode="numeric" pattern="[0-9]*" maxlength="9" placeholder="000000000" style="width:100%; box-sizing:border-box; padding:12px; font-size:18px; letter-spacing:3px; text-align:center; border-radius:10px; background:rgba(0,0,0,0.3); border:1px solid var(--glass-border); color:#fff;">
-                    <p id="errorCodigoRespaldo" style="display:none; color:#FF453A; font-size:11px; margin:8px 0 0;">Debe ser exactamente 9 dígitos.</p>
-                    <button id="btnConfirmarCodigo" class="btn-submit" style="width:100%; margin-top:14px;">Continuar</button>
+            <div class="modal">
+                <div class="modal-head">
+                    <div>
+                        <h3>${pxIcon('key')} Tu código de respaldo</h3>
+                        <p>Son 9 dígitos. Es tu identificador personal: úsalo para subir tu progreso y para volver a bajarlo (en este equipo o en cualquier otro). Anótalo, lo vas a necesitar.</p>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <input type="text" id="inputCodigoRespaldo" class="modal-input" inputmode="numeric" pattern="[0-9]*" maxlength="9" placeholder="000000000">
+                    <p id="errorCodigoRespaldo" class="modal-err">Debe ser exactamente 9 dígitos.</p>
+                    <button id="btnConfirmarCodigo" class="btn-submit btn-block" style="margin-top:20px;">Continuar</button>
                 </div>
             </div>`;
         document.body.appendChild(overlay);
@@ -122,7 +126,7 @@ async function respaldarEnNube() {
     let codigo;
     try { codigo = await obtenerOPedirCodigo(); } catch (e) { return; } // el usuario cerró el modal sin escribir nada
 
-    btn.disabled = true; btn.style.opacity = "0.7"; btn.innerHTML = "<span>⏳</span> Subiendo...";
+    btn.disabled = true; btn.style.opacity = "0.7"; btn.innerHTML = pxIcon('hourglass') + ' Subiendo...';
 
     const payload = {
         carrera: localStorage.getItem('carreraSeleccionada') || '',
@@ -138,12 +142,12 @@ async function respaldarEnNube() {
         });
         if (!respuesta.ok) throw new Error();
 
-        btn.style.background = "#30D158"; btn.innerHTML = "<span>✅</span> ¡Hecho!";
+        btn.classList.add('btn-green'); btn.innerHTML = pxIcon('check') + ' ¡Hecho!';
         lastSyncTxt.innerText = `Último respaldo: ${new Date().toLocaleTimeString()}`;
-        setTimeout(() => { btn.style.background = "#007AFF"; btn.innerHTML = originalText; btn.disabled = false; btn.style.opacity = "1"; }, 2000);
+        setTimeout(() => { btn.classList.remove('btn-green', 'btn-danger'); btn.innerHTML = originalText; btn.disabled = false; btn.style.opacity = "1"; }, 2000);
     } catch (error) {
-        btn.style.background = "#FF453A"; btn.innerHTML = "<span>❌</span> Error de Red";
-        setTimeout(() => { btn.style.background = "#007AFF"; btn.innerHTML = originalText; btn.disabled = false; btn.style.opacity = "1"; }, 3000);
+        btn.classList.add('btn-danger'); btn.innerHTML = pxIcon('x') + ' Error de red';
+        setTimeout(() => { btn.classList.remove('btn-green', 'btn-danger'); btn.innerHTML = originalText; btn.disabled = false; btn.style.opacity = "1"; }, 3000);
     }
 }
 
@@ -155,7 +159,7 @@ async function restaurarDesdeNube() {
     let codigo;
     try { codigo = await obtenerOPedirCodigo(); } catch (e) { return; }
 
-    btn.disabled = true; btn.style.opacity = "0.7"; btn.innerHTML = "<span>⏳</span> Buscando...";
+    btn.disabled = true; btn.style.opacity = "0.7"; btn.innerHTML = pxIcon('hourglass') + ' Buscando...';
 
     try {
         const respuesta = await fetch(`${API_BASE_URL}/api/respaldo/${codigo}`);
@@ -186,11 +190,11 @@ async function restaurarDesdeNube() {
         renderizarHorario(); // actualizarVistas() no repinta el calendario semanal; hay que forzarlo aparte
         if (document.getElementById('dashboard-page')?.classList.contains('active')) renderizarDashboard();
 
-        btn.style.background = "#30D158"; btn.innerHTML = "<span>✅</span> ¡Listo!";
-        setTimeout(() => { btn.style.background = "rgba(255,255,255,0.08)"; btn.innerHTML = originalText; btn.disabled = false; btn.style.opacity = "1"; }, 2000);
+        btn.classList.add('btn-green'); btn.innerHTML = pxIcon('check') + ' ¡Listo!';
+        setTimeout(() => { btn.classList.remove('btn-green', 'btn-danger'); btn.innerHTML = originalText; btn.disabled = false; btn.style.opacity = "1"; }, 2000);
     } catch (error) {
-        btn.style.background = "#FF453A"; btn.innerHTML = "<span>❌</span> Error de Red";
-        setTimeout(() => { btn.style.background = "rgba(255,255,255,0.08)"; btn.innerHTML = originalText; btn.disabled = false; btn.style.opacity = "1"; }, 3000);
+        btn.classList.add('btn-danger'); btn.innerHTML = pxIcon('x') + ' Error de red';
+        setTimeout(() => { btn.classList.remove('btn-green', 'btn-danger'); btn.innerHTML = originalText; btn.disabled = false; btn.style.opacity = "1"; }, 3000);
     }
 }
 

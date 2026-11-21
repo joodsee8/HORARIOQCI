@@ -26,7 +26,7 @@ async function cambiarCatalogoCarrera() {
 }
 
 function generarCatalogoDesdeOferta() {
-    if(Object.keys(ofertaAcademica).length === 0) { alert("⚠️ Primero extrae la oferta del SIIAU."); return; }
+    if(Object.keys(ofertaAcademica).length === 0) { alert("Primero extrae la oferta del SIIAU."); return; }
     const nuevoCatalogo = {};
     const paleta = ["#58db33", "#b61bee", "#f5950f", "#0ff5f1", "#ff75d3", "#0A84FF"];
     let colorIdx = 0;
@@ -47,7 +47,7 @@ function generarCatalogoDesdeOferta() {
     document.getElementById('jsonCatalogo').value = JSON.stringify(nuevoCatalogo, null, 2);
     document.getElementById('jsonCatalogo').disabled = false;
     cargarDatalist();
-    alert(`¡PUM! 💥 Catálogo auto-generado con ${Object.keys(nuevoCatalogo).length} materias únicas.`);
+    alert(`Catálogo auto-generado con ${Object.keys(nuevoCatalogo).length} materias únicas.`);
 }
 
 function cargarDatalist() {
@@ -88,10 +88,10 @@ function autocompletarFormulario(nrc) {
                 document.getElementById('colorMateria').value = catalogo[nrc].color;
                 actualizarColorPreview();
             }
-            document.getElementById('nrc').style.borderColor = "var(--accent-blue)"; 
+            document.getElementById('nrc').classList.add('campo-ok'); 
         } else {
             document.getElementById('nrc').value = nrc;
-            document.getElementById('nrc').style.borderColor = "rgba(255,255,255,0.15)"; 
+            document.getElementById('nrc').classList.remove('campo-ok'); 
         }
     } catch(e) {}
 }
