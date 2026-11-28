@@ -26,8 +26,9 @@ async function descargarOfertaAPI() {
 
         ofertaAcademica = datos; localStorage.setItem('oferta_udeg', JSON.stringify(ofertaAcademica));
         if (typeof guardarMetaOferta === 'function') guardarMetaOferta(ciclo, centro, carrera);
-        estado.className = 'estado-msg ok'; estado.innerText = `¡Éxito! Se sincronizaron ${cantidadMaterias} materias en tiempo real.`;
-        showToast('Oferta sincronizada: ' + cantidadMaterias + ' materias.', 'ok');
+        const cicloTxt = (typeof formatearCiclo === 'function') ? formatearCiclo(ciclo) : ciclo;
+        estado.className = 'estado-msg ok'; estado.innerText = `¡Éxito! Se sincronizaron ${cantidadMaterias} materias en tiempo real (oferta ${cicloTxt}).`;
+        showToast('Oferta ' + cicloTxt + ' sincronizada: ' + cantidadMaterias + ' materias.', 'ok');
         if (typeof actualizarOnboarding === 'function') actualizarOnboarding();
         cargarDatalistOferta(); renderizarHorario();
     } catch (error) {
@@ -219,6 +220,7 @@ async function limpiarHorario() {
 }
 
 function renderizarHorario() {
+    if (typeof renderizarTarjetasCiclo === 'function') renderizarTarjetasCiclo();
     const grid = document.getElementById('gridCalendario'); if(!grid) return;
     let html = `<div class="cal-header" style="grid-row:1; grid-column:1;"></div>`; 
     DIAS_NOMBRE.forEach((d, idx) => html += `<div class="cal-header" style="grid-row:1; grid-column:${idx+2};">${d}</div>`);

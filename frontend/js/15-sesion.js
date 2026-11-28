@@ -22,13 +22,70 @@ function obtenerCarreraActual() {
 }
 
 // -----------------------------------------------------------------
-// CICLO ACTUAL (UdeG: meses 1-6 => YYYY10, meses 7-12 => YYYY20)
+// CICLOS UdeG (2026-11-28: la oferta a descargar depende del mes)
+//   nov-dic -> Ciclo A del año próximo (ej. nov 2026 => 202710)
+//   ene-may -> Ciclo A del año en curso (ej. ene 2027 => 202710)
+//   jun-oct -> Ciclo B del año en curso (ej. ago 2027 => 202720)
+// El request al backend sigue mandando el código numérico tal cual
+// (202710, 202720, 202780); lo que cambia es solo qué ciclo se pide.
 // -----------------------------------------------------------------
 function cicloActual(fecha) {
     const f = fecha || new Date();
     const anio = f.getFullYear();
     const mes = f.getMonth() + 1; // 1-12
-    return String(anio) + (mes <= 6 ? '10' : '20');
+    if (mes >= 11) return String(anio + 1) + '10'; // nov-dic: A del año próximo
+    if (mes >= 6) return String(anio) + '20';      // jun-oct: B del año en curso
+    return String(anio) + '10';                     // ene-may: A del año en curso
+}
+
+// Los tres ciclos del año académico en curso, con su código numérico:
+// Ciclo A = Año+10, Ciclo B = Año+20, Verano = Año+80. El A y el Verano
+// pertenecen al mismo año académico (en nov-dic ya es el próximo).
+function ciclosDisponibles(fecha) {
+    const f = fecha || new Date();
+    const anio = f.getFullYear();
+    const mes = f.getMonth() + 1; // 1-12
+    const anioA = mes >= 11 ? anio + 1 : anio;
+    return [
+        { tipo: 'A', nombre: 'Ciclo A', codigo: String(anioA) + '10' },
+        { tipo: 'B', nombre: 'Ciclo B', codigo: String(anio) + '20' },
+        { tipo: 'V', nombre: 'Verano', codigo: String(anioA) + '80' }
+    ];
+}
+
+// Cómo se muestra un ciclo en pantalla: "202710" => "2027A",
+// "202720" => "2027B", "202780" => "2027V". El request no cambia.
+function formatearCiclo(codigo) {
+    codigo = String(codigo || '');
+    const letra = { '10': 'A', '20': 'B', '80': 'V' }[codigo.slice(-2)];
+    return letra ? codigo.slice(0, 4) + letra : codigo;
+}
+
+// Tarjetas pequeñas arriba de "Extraer oferta": cada ciclo con su
+// código en pantalla. La tarjeta marcada es la oferta que está en
+// memoria (o el ciclo actual si aún no hay ninguna). Tocar una tarjeta
+// descarga la oferta de ese ciclo.
+function renderizarTarjetasCiclo() {
+    const cont = document.getElementById('tarjetasCiclo');
+    if (!cont) return;
+    const meta = (typeof leerMetaOferta === 'function') ? leerMetaOferta() : null;
+    const activo = (meta && meta.ciclo) ? String(meta.ciclo) : cicloActual();
+    cont.innerHTML = ciclosDisponibles().map(function (c) {
+        const esActivo = c.codigo === activo;
+        return '<button type="button" class="ciclo-card' + (esActivo ? ' activa' : '') + '" onclick="descargarOfertaCiclo(\'' + c.codigo + '\')" title="Descargar oferta ' + formatearCiclo(c.codigo) + '">'
+            + '<span class="ciclo-nombre">' + c.nombre + '</span>'
+            + '<span class="ciclo-codigo">' + formatearCiclo(c.codigo) + '</span>'
+            + '<span class="ciclo-num">' + c.codigo + '</span>'
+            + (esActivo ? '<span class="ciclo-activa">Actual</span>' : '')
+            + '</button>';
+    }).join('');
+}
+
+async function descargarOfertaCiclo(ciclo) {
+    const campo = document.getElementById('apiCiclo');
+    if (campo) campo.value = ciclo;
+    if (typeof descargarOfertaAPI === 'function') await descargarOfertaAPI();
+    renderizarTarjetasCiclo();
 }
 
 function leerMetaOferta() {
@@ -56,7 +113,7 @@ async function descargarOfertaAutomatica(carrera) {
     if (campoCiclo) campoCiclo.value = ciclo;
     if (campoCentro) campoCentro.value = centro;
     if (campoCarrera) campoCarrera.value = carrera;
-    if (estado) { estado.className = 'estado-msg warn'; estado.innerText = 'Descargando oferta ' + ciclo + ' del SIIAU…'; }
+    if (estado) { estado.className = 'estado-msg warn'; estado.innerText = 'Descargando oferta ' + formatearCiclo(ciclo) + ' del SIIAU…'; }
     try {
         const respuesta = await fetch(API_BASE_URL + '/api/extraer-oferta', {
             method: 'POST',
@@ -70,15 +127,15 @@ async function descargarOfertaAutomatica(carrera) {
         ofertaAcademica = datos;
         localStorage.setItem('oferta_udeg', JSON.stringify(ofertaAcademica));
         guardarMetaOferta(ciclo, centro, carrera);
-        if (estado) { estado.className = 'estado-msg ok'; estado.innerText = 'Oferta ' + ciclo + ' lista: ' + cantidad + ' materias.'; }
+        if (estado) { estado.className = 'estado-msg ok'; estado.innerText = 'Oferta ' + formatearCiclo(ciclo) + ' lista: ' + cantidad + ' materias.'; }
         if (typeof cargarDatalistOferta === 'function') cargarDatalistOferta();
         if (typeof renderizarHorario === 'function') renderizarHorario();
         if (typeof actualizarOnboarding === 'function') actualizarOnboarding();
-        showToast('Oferta ' + ciclo + ' descargada: ' + cantidad + ' materias.', 'ok');
+        showToast('Oferta ' + formatearCiclo(ciclo) + ' descargada: ' + cantidad + ' materias.', 'ok');
         return true;
     } catch (error) {
         if (estado) { estado.className = 'estado-msg err'; estado.innerText = 'No se pudo descargar la oferta automáticamente. Usa "Extraer oferta" para reintentarlo.'; }
-        showToast('No se pudo descargar la oferta ' + ciclo + '. Revisa tu conexión o reintenta en Horarios.', 'error');
+        showToast('No se pudo descargar la oferta ' + formatearCiclo(ciclo) + '. Revisa tu conexión o reintenta en Horarios.', 'error');
         return false;
     } finally {
         _descargandoOferta = false;
@@ -99,7 +156,7 @@ async function asegurarOfertaActual(carrera) {
     if (campoCarrera && !campoCarrera.value) campoCarrera.value = carrera;
     if (meta && meta.ciclo === ciclo && meta.centro === 'D' && meta.carrera === carrera && Object.keys(ofertaAcademica).length > 0) {
         const estado = document.getElementById('estadoOferta');
-        if (estado) { estado.className = 'estado-msg ok'; estado.innerText = 'Oferta ' + ciclo + ' en memoria lista.'; }
+        if (estado) { estado.className = 'estado-msg ok'; estado.innerText = 'Oferta ' + formatearCiclo(ciclo) + ' en memoria lista.'; }
         if (typeof cargarDatalistOferta === 'function') cargarDatalistOferta();
         return true;
     }

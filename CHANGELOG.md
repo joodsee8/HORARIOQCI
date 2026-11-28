@@ -325,7 +325,32 @@ python3 -m http.server 8000
   `frontend/index.html` (script 15-sesion.js), `frontend/style.css`
   (estilos de código y details), `catalogos/INDU.json` (reconstruido).
 
-## Sin alert()/confirm() nativos (2026-11-28, sin push todavía)
+## Dashboard desactivado + ciclos de oferta (2026-11-28)
+
+- El botón "Analítica" vuelve a estar comentado en
+  `frontend/partials/nav.html`: Jose no usa el dashboard. La página y
+  su JS siguen en el repo por si se reactiva luego; solo se quitó la
+  entrada del menú (igual que Servicio Social y Prácticas).
+- La oferta a descargar ahora depende del mes (`cicloActual()` en
+  `frontend/js/15-sesion.js`): nov-dic pide el Ciclo A del año próximo
+  (nov 2026 => 202710), ene-may el A del año en curso, jun-oct el B del
+  año en curso (202720). Antes era meses 1-6 => 10 y 7-12 => 20, así que
+  en noviembre pedía mal el ciclo (202620 en vez de 202710).
+- El request al backend sigue mandando el código numérico tal cual
+  (202710, 202720, 202780); lo que cambia es solo qué ciclo se pide.
+  En pantalla el ciclo se muestra como "2027A" / "2027B" / "2027V"
+  (`formatearCiclo()`): mensajes de estado, toasts y la descarga manual
+  en `08-siiau-horarios.js`.
+- Arriba de "Extraer oferta" hay tres tarjetas pequeñas (Ciclo A =
+  Año+10, Ciclo B = Año+20, Verano = Año+80) con su código en pantalla
+  y el numérico chiquito; la marcada "Actual" es la oferta que está en
+  memoria (o el ciclo actual si no hay ninguna). Tocar una tarjeta
+  descarga la oferta de ese ciclo. Se pintan al mostrar el Armador de
+  Horarios (`renderizarHorario()`).
+- El campo Ciclo ya no trae "202620" fijo en el HTML: queda vacío y el
+  JS lo llena con el ciclo que toca, así no se queda un valor viejo.
+
+## Sin alert()/confirm() nativos (2026-11-28, push 8edb9ac)
 
 - Ya no queda ningún `alert()` ni `confirm()` nativo en el frontend
   (eran 8 + 4): todo pasa por `showToast()` o por el modal
@@ -346,7 +371,7 @@ python3 -m http.server 8000
   así que quitarlos requiere un modal arcade con campo de texto, no se
   hizo en este cambio.
 
-## Dashboard activado (2026-11-28, sin push todavía)
+## Dashboard activado (2026-11-28, push 8edb9ac)
 
 - El botón "Analítica" en `frontend/partials/nav.html` estaba comentado:
   la página (`partials/dashboard-page.html`), su JS
