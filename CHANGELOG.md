@@ -332,23 +332,31 @@ python3 -m http.server 8000
   su JS siguen en el repo por si se reactiva luego; solo se quitó la
   entrada del menú (igual que Servicio Social y Prácticas).
 - La oferta a descargar ahora depende del mes (`cicloActual()` en
-  `frontend/js/15-sesion.js`): nov-dic pide el Ciclo A del año próximo
-  (nov 2026 => 202710), ene-may el A del año en curso, jun-oct el B del
-  año en curso (202720). Antes era meses 1-6 => 10 y 7-12 => 20, así que
-  en noviembre pedía mal el ciclo (202620 en vez de 202710).
+  `frontend/js/15-sesion.js`). La distribución es: nov-abr Ciclo A
+  (nov-dic pide el A del año próximo, nov 2026 => 202710), may-jun
+  Verano del año en curso (202780), jul-oct Ciclo B del año en curso
+  (202720). Antes era meses 1-6 => 10 y 7-12 => 20, así que en
+  noviembre pedía mal el ciclo (202620 en vez de 202710).
 - El request al backend sigue mandando el código numérico tal cual
   (202710, 202720, 202780); lo que cambia es solo qué ciclo se pide.
   En pantalla el ciclo se muestra como "2027A" / "2027B" / "2027V"
   (`formatearCiclo()`): mensajes de estado, toasts y la descarga manual
   en `08-siiau-horarios.js`.
-- Arriba de "Extraer oferta" hay tres tarjetas pequeñas (Ciclo A =
-  Año+10, Ciclo B = Año+20, Verano = Año+80) con su código en pantalla
-  y el numérico chiquito; la marcada "Actual" es la oferta que está en
-  memoria (o el ciclo actual si no hay ninguna). Tocar una tarjeta
-  descarga la oferta de ese ciclo. Se pintan al mostrar el Armador de
-  Horarios (`renderizarHorario()`).
-- El campo Ciclo ya no trae "202620" fijo en el HTML: queda vacío y el
-  JS lo llena con el ciclo que toca, así no se queda un valor viejo.
+- El campo Ciclo ya no es un texto libre ni tres tarjetas: es una lista
+  desplegable (`<select id="apiCiclo">`) con solo 3 opciones, en el
+  orden en que se publican en el SIIAU (A, V, B). El valor de cada
+  opción es el código numérico (es lo que se manda en el request); el
+  texto muestra "Ciclo A — 2027A (202710)" y marca el ciclo actual.
+  La lista se llena al mostrar el Armador de Horarios
+  (`renderizarOpcionesCiclo()`) y no pisa la elección del usuario: si
+  el valor ya elegido sigue entre las opciones se conserva; si no, se
+  usa la oferta en memoria y si tampoco está, el ciclo actual.
+- Las 3 opciones dependen del mes (`ciclosDisponibles()`): nov-abr son
+  el A que viene + el V y el B del año anterior (nov 2026 => 2027A,
+  2026V, 2026B); may-oct son A, V y B del año en curso (may 2027 =>
+  2027A, 2027V, 2027B, con V como actual; ago 2027 => lo mismo, con B
+  como actual). El Verano del año en curso aparece en mayo, cuando se
+  publica: en noviembre todavía no existe (por eso ya no sale 2027V).
 
 ## Sin alert()/confirm() nativos (2026-11-28, push 8edb9ac)
 

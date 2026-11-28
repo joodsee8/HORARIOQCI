@@ -456,18 +456,6 @@ details[open] > summary.semestre-summary::after { transform: rotate(90deg); }
     color: var(--ink); background: var(--yellow);
     box-shadow: 0 0 0 var(--px) var(--ink), inset var(--px) var(--px) 0 0 var(--yellow-hi), inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--yellow-lo);
 }
-/* Tarjetas pequeñas de ciclo (A / B / Verano) arriba de "Extraer oferta" */
-.ciclo-cards { display: flex; gap: 10px; margin: 14px 0 6px; }
-.ciclo-card {
-    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px;
-    background: var(--panel); color: var(--text); font-family: inherit; border: 0; cursor: pointer;
-    box-shadow: 0 0 0 var(--px) var(--ink), inset 0 calc(var(--px) * -1) 0 0 rgba(0,0,0,.3);
-}
-.ciclo-card .ciclo-nombre { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
-.ciclo-card .ciclo-codigo { font-family: var(--f-display); font-size: 16px; color: var(--yellow); line-height: 1.4; }
-.ciclo-card .ciclo-num { font-size: 11px; color: var(--muted); }
-.ciclo-card .ciclo-activa { font-size: 10px; color: var(--green); text-transform: uppercase; letter-spacing: 1px; }
-.ciclo-card.activa { box-shadow: 0 0 0 var(--px) var(--ink), inset 4px 0 0 0 var(--green), inset 0 calc(var(--px) * -1) 0 0 rgba(0,0,0,.3); }
 .malla-letra { color: var(--yellow); }
 .malla-cell { min-height: 124px; padding: 0; background: transparent; border: 0; display: flex; }
 .malla-materia {

@@ -220,7 +220,7 @@ async function limpiarHorario() {
 }
 
 function renderizarHorario() {
-    if (typeof renderizarTarjetasCiclo === 'function') renderizarTarjetasCiclo();
+    if (typeof renderizarOpcionesCiclo === 'function') renderizarOpcionesCiclo();
     const grid = document.getElementById('gridCalendario'); if(!grid) return;
     let html = `<div class="cal-header" style="grid-row:1; grid-column:1;"></div>`; 
     DIAS_NOMBRE.forEach((d, idx) => html += `<div class="cal-header" style="grid-row:1; grid-column:${idx+2};">${d}</div>`);

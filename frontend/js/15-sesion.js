@@ -23,9 +23,11 @@ function obtenerCarreraActual() {
 
 // -----------------------------------------------------------------
 // CICLOS UdeG (2026-11-28: la oferta a descargar depende del mes)
-//   nov-dic -> Ciclo A del año próximo (ej. nov 2026 => 202710)
-//   ene-may -> Ciclo A del año en curso (ej. ene 2027 => 202710)
-//   jun-oct -> Ciclo B del año en curso (ej. ago 2027 => 202720)
+// La distribución es: nov-abr Ciclo A, may-jun Verano, jul-oct Ciclo B.
+//   nov-dic -> A del año próximo (ej. nov 2026 => 202710)
+//   ene-abr -> A del año en curso (ej. ene 2027 => 202710)
+//   may-jun -> Verano del año en curso (ej. may 2027 => 202780)
+//   jul-oct -> B del año en curso (ej. ago 2027 => 202720)
 // El request al backend sigue mandando el código numérico tal cual
 // (202710, 202720, 202780); lo que cambia es solo qué ciclo se pide.
 // -----------------------------------------------------------------
@@ -34,22 +36,44 @@ function cicloActual(fecha) {
     const anio = f.getFullYear();
     const mes = f.getMonth() + 1; // 1-12
     if (mes >= 11) return String(anio + 1) + '10'; // nov-dic: A del año próximo
-    if (mes >= 6) return String(anio) + '20';      // jun-oct: B del año en curso
-    return String(anio) + '10';                     // ene-may: A del año en curso
+    if (mes >= 7) return String(anio) + '20';      // jul-oct: B del año en curso
+    if (mes >= 5) return String(anio) + '80';      // may-jun: Verano del año en curso
+    return String(anio) + '10';                     // ene-abr: A del año en curso
 }
 
-// Los tres ciclos del año académico en curso, con su código numérico:
-// Ciclo A = Año+10, Ciclo B = Año+20, Verano = Año+80. El A y el Verano
-// pertenecen al mismo año académico (en nov-dic ya es el próximo).
+// Las 3 opciones de la lista desplegable de ciclo, en el orden en que
+// se publican en el SIIAU: A, V, B. Son solo 3 por ventana:
+//   nov-abr -> el A que viene + el V y el B del año anterior
+//              (ej. nov 2026 => 2027A, 2026V, 2026B)
+//   may-oct -> el A, el V y el B del año en curso
+//              (ej. may 2027 => 2027A, 2027V, 2027B, con V como actual;
+//               ago 2027 => 2027A, 2027V, 2027B, con B como actual)
+// El Verano del año en curso aparece en mayo, cuando se publica: en
+// noviembre todavía no existe (por eso no salía 2027V).
 function ciclosDisponibles(fecha) {
     const f = fecha || new Date();
     const anio = f.getFullYear();
     const mes = f.getMonth() + 1; // 1-12
-    const anioA = mes >= 11 ? anio + 1 : anio;
+    if (mes >= 11) { // nov-dic: el A del año próximo ya se publicó
+        const y = anio + 1;
+        return [
+            { tipo: 'A', nombre: 'Ciclo A', codigo: String(y) + '10' },
+            { tipo: 'V', nombre: 'Verano', codigo: String(anio) + '80' },
+            { tipo: 'B', nombre: 'Ciclo B', codigo: String(anio) + '20' }
+        ];
+    }
+    if (mes >= 5) { // may-oct: A, Verano y B del año en curso
+        return [
+            { tipo: 'A', nombre: 'Ciclo A', codigo: String(anio) + '10' },
+            { tipo: 'V', nombre: 'Verano', codigo: String(anio) + '80' },
+            { tipo: 'B', nombre: 'Ciclo B', codigo: String(anio) + '20' }
+        ];
+    }
+    // ene-abr: el A del año en curso + el V y el B del año anterior
     return [
-        { tipo: 'A', nombre: 'Ciclo A', codigo: String(anioA) + '10' },
-        { tipo: 'B', nombre: 'Ciclo B', codigo: String(anio) + '20' },
-        { tipo: 'V', nombre: 'Verano', codigo: String(anioA) + '80' }
+        { tipo: 'A', nombre: 'Ciclo A', codigo: String(anio) + '10' },
+        { tipo: 'V', nombre: 'Verano', codigo: String(anio - 1) + '80' },
+        { tipo: 'B', nombre: 'Ciclo B', codigo: String(anio - 1) + '20' }
     ];
 }
 
@@ -61,31 +85,28 @@ function formatearCiclo(codigo) {
     return letra ? codigo.slice(0, 4) + letra : codigo;
 }
 
-// Tarjetas pequeñas arriba de "Extraer oferta": cada ciclo con su
-// código en pantalla. La tarjeta marcada es la oferta que está en
-// memoria (o el ciclo actual si aún no hay ninguna). Tocar una tarjeta
-// descarga la oferta de ese ciclo.
-function renderizarTarjetasCiclo() {
-    const cont = document.getElementById('tarjetasCiclo');
-    if (!cont) return;
-    const meta = (typeof leerMetaOferta === 'function') ? leerMetaOferta() : null;
-    const activo = (meta && meta.ciclo) ? String(meta.ciclo) : cicloActual();
-    cont.innerHTML = ciclosDisponibles().map(function (c) {
-        const esActivo = c.codigo === activo;
-        return '<button type="button" class="ciclo-card' + (esActivo ? ' activa' : '') + '" onclick="descargarOfertaCiclo(\'' + c.codigo + '\')" title="Descargar oferta ' + formatearCiclo(c.codigo) + '">'
-            + '<span class="ciclo-nombre">' + c.nombre + '</span>'
-            + '<span class="ciclo-codigo">' + formatearCiclo(c.codigo) + '</span>'
-            + '<span class="ciclo-num">' + c.codigo + '</span>'
-            + (esActivo ? '<span class="ciclo-activa">Actual</span>' : '')
-            + '</button>';
-    }).join('');
-}
-
-async function descargarOfertaCiclo(ciclo) {
+// Llena la lista desplegable de ciclo (#apiCiclo) con las 3 opciones
+// del momento. El valor de cada opción es el código numérico (es lo
+// que se manda en el request); el texto muestra el ciclo en pantalla.
+// No pisa la elección del usuario: si el campo ya tiene un valor que
+// sigue entre las opciones se conserva; si no, se usa la oferta en
+// memoria y si tampoco está, el ciclo actual.
+function renderizarOpcionesCiclo() {
     const campo = document.getElementById('apiCiclo');
-    if (campo) campo.value = ciclo;
-    if (typeof descargarOfertaAPI === 'function') await descargarOfertaAPI();
-    renderizarTarjetasCiclo();
+    if (!campo) return;
+    const actual = cicloActual();
+    const meta = (typeof leerMetaOferta === 'function') ? leerMetaOferta() : null;
+    const opciones = ciclosDisponibles();
+    const codigos = opciones.map(function (c) { return c.codigo; });
+    let elegido = campo.value;
+    if (codigos.indexOf(elegido) === -1) {
+        elegido = (meta && meta.ciclo && codigos.indexOf(String(meta.ciclo)) !== -1) ? String(meta.ciclo) : actual;
+    }
+    campo.innerHTML = opciones.map(function (c) {
+        const etiqueta = c.nombre + ' — ' + formatearCiclo(c.codigo) + ' (' + c.codigo + ')' + (c.codigo === actual ? ' · Actual' : '');
+        return '<option value="' + c.codigo + '"' + (c.codigo === elegido ? ' selected' : '') + '>' + etiqueta + '</option>';
+    }).join('');
+    campo.value = elegido;
 }
 
 function leerMetaOferta() {
