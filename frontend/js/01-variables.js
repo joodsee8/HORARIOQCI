@@ -56,7 +56,8 @@ function esClaveOptativa(clave) {
 // Créditos totales por carrera (del plan oficial de cada una).
 // INQU 418 (368 tronco + 20 prácticas + 30 optativas, plan oficial 2017B),
 // INDU 437 (total oficial del plan) e INME 447 (total oficial del plan).
-// La malla JSON trae 388/401/447 porque las optativas no están en la ruta troncal.
+// La malla JSON trae 388/457/468; INDU incluye sus 8 optativas del mapa oficial
+// e INME sus 3 optativas.
 const CREDITOS_POR_CARRERA = { INQU: 418, INDU: 437, INME: 447 };
 const CARRERAS_SOPORTADAS = ['INQU', 'INDU', 'INME'];
 const NRC_ESPECIALES = ['SSINQU', 'SSINDU', 'SSINME', 'IA896'];

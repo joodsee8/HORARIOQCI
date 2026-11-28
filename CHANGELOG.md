@@ -325,12 +325,84 @@ python3 -m http.server 8000
   `frontend/index.html` (script 15-sesion.js), `frontend/style.css`
   (estilos de código y details), `catalogos/INDU.json` (reconstruido).
 
+## Corrección malla INME según mapa oficial (2026-11-28)
+
+- La malla de INME se reacomodó completa según el mapa curricular oficial
+  (enero 2023, `ing_mecanica-1.pdf`): fila = semestre, columna = letra
+  (A–K). 74 de 75 materias cambiaron de celda; solo I7415 Química Básica
+  ya estaba bien (1C). La malla provisional de la v2 queda reemplazada.
+- Los créditos de las 69 materias del mapa coinciden con el PDF.
+- Prerrequisitos ahora según las etiquetas PR del mapa (24 cambios):
+  se agregaron los de los seminarios modulares (cada uno pide el anterior)
+  y varios de cadena; se corrigieron 9 (p. ej. I7414 Electromagnetismo
+  ahora pide I7413 Dinámica, no I7416; I7432 Máquinas Térmicas I pide
+  I7435 Transferencia de Calor; I7462 Redes Eléctricas pide I7428
+  Circuitos II); se quitaron 6 que el mapa no trae (I6920, I7426, I7424,
+  I7448, I7438, I7417 — si alguna hoja de UA dice otra cosa, avísame y
+  la restauro).
+- El modelo solo guarda un prerrequisito por materia, pero el mapa trae
+  dos en 8 casos; se guardó el primero y el segundo queda aquí: I7414
+  también pide I7421 Cálculo; I7419 también I5802 Álgebra; I7449 también
+  I7420 Cálculo Avanzado; I7442 también I7434 Mecánica de Materiales;
+  I7435 también I7422 EDO; I7447 también I7433 Fluidos; I7425 también
+  I7422 EDO; I7462 también I7449 Teoría Electromagnética.
+- Los 8 simultáneos (SM) de los laboratorios ya coincidían con el mapa y
+  no cambiaron. I7476 Proyecto Modular de Automatización pasó su
+  prerrequisito I7437 a simultáneo porque ambos caen en 9no semestre.
+- Se agregaron las 3 optativas del mapa como comodines OAINME (8A, 9A,
+  9B), 7 créditos cada una (el mapa no indica créditos; es el valor
+  estándar de optativa). El mapa no distingue abierta/movilidad, así
+  que las tres quedaron como Optativa Abierta.
+- Materias que no están en el mapa pero se conservan en celdas vacías
+  del 9no semestre: proyectos modulares I7474 (9G), I7475 (9H), I7476
+  (9I), I7477 (9J), I5984 prácticas (9K, 20 cr) y SSINME servicio social
+  (9C, 0 cr). SSINME se agregó también al catálogo (89 entradas, 0 nulas).
+- Nombres ajustados a los oficiales: ÓPTICA Y ACÚSTICA, TALLER DE
+  MEDICIONES MECÁNICAS Y ELÉCTRICAS, INSTALACIONES ELÉCTRICAS E
+  ILUMINACIÓN.
+- INME ahora: 78 materias, 468 créditos, por semestre {1: 42, 2: 52,
+  3: 55, 4: 55, 5: 49, 6: 47, 7: 52, 8: 56, 9: 60}.
+- Sin push todavía: estos cambios (INDU + INME) esperan confirmación
+  para subirlos juntos a GitHub.
+
+## Corrección malla INDU según mapa oficial (2026-11-28)
+
+- La malla de INDU se reacomodó completa según el mapa curricular oficial
+  (octubre 2018, `malla_2018a.pdf`): fila = semestre, columna = letra
+  (A–K; la columna K es nueva y el grid la muestra solo). 63 materias
+  cambiaron de celda; 7 quedaron donde estaban (I7353, I7351, I7359,
+  I7362, I7398, IA896, I7407). Los créditos de las 62 materias del mapa
+  coinciden con el PDF.
+- Se agregaron las 8 optativas del mapa como comodines: OPTATIVA ABIERTA
+  (`OAINDU`, `OAINDU-2/3/4`) en 4E, 5E, 6E, 7E y OPTATIVA DE MOVILIDAD
+  (`OMINDU`, `OMINDU-2/3/4`) en 7C, 8A, 8B, 8C. El generador pide la clave
+  real al usarlas.
+- Materias que no están en el mapa 2018 pero se conservan en celdas
+  vacías: I7407 (1H), proyectos modulares I7397 (7B), I7401 (6B), I7398
+  (8E), I7400 (8H), I7399 (8K), IA896 prácticas (8I) y SSINDU servicio
+  social (8F).
+- Nombres ajustados a los oficiales: INVESTIGACIÓN (no INVESTIGACIONES)
+  DE OPERACIONES I/II, SEMINARIO DE ESTUDIO DEL TRABAJO, FINANZA.
+- INDU ahora: 78 materias, 457 créditos, por semestre {1: 61, 2: 53,
+  3: 57, 4: 54, 5: 66, 6: 56, 7: 54, 8: 56}. El 5to semestre tiene 66
+  créditos según el mapa oficial, por eso `tools/validar-mallas.py`
+  ahora permite hasta 70 créditos por semestre.
+- Corrección del catálogo INDU: la fusión había dejado 88 entradas en
+  `null` (las que venían solo del repo: tronco común I5799–I5880,
+  I6483–I6495, IA896, V2455...), lo que rompía el autocompletado del
+  formulario manual (`cargarDatalist` se detenía en la primera nula). Se
+  restauraron los valores del repo; IA896 quedó con 20 créditos
+  (oficial) y se agregó SSINDU (servicio social, 0 cr). Catálogo INDU:
+  165 entradas, 0 nulas.
+- Sin push todavía: estos cambios esperan a la revisión de INME para
+  subirlos juntos.
+
 ## Pendiente
 
-- INME: semestres y prerequisitos son recomendados, no oficiales
-  (ver arriba). Revisar con Jose.
-- INDU: confirmar si las prácticas son `IA896` de 20 créditos o `IA900`
-  de 8 créditos.
+- INME: malla corregida según el mapa oficial (enero 2023); ya no es
+  provisional (ver arriba).
+- INDU: prácticas confirmadas como `IA896` de 20 créditos (fuente oficial
+  + publicación CUCEI); ya está en la malla y en el catálogo.
 - El botón de Dashboard sigue comentado en `nav.html`.
 - `alert`/`confirm`/`prompt` aún quedan en `05-materias-malla.js`
   (validación de `agregarMateria`, Art. 35, `cambiarEstadoSemestre`),

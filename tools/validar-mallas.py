@@ -46,8 +46,8 @@ for ruta in sorted((RAIZ / 'mallas').glob('*.json')):
                 errores.append(f'{ruta.name}: {m["nrc"]} correq {co} está en semestre posterior')
     print(f'{ruta.name}: {len(malla)} materias, {total} créditos, por semestre {dict(sorted(persem.items()))}')
     for s, c in sorted(persem.items()):
-        if not (15 <= c <= 65):
-            errores.append(f'{ruta.name}: semestre {s} con {c} créditos (fuera de 15-65)')
+        if not (15 <= c <= 70):
+            errores.append(f'{ruta.name}: semestre {s} con {c} créditos (fuera de 15-70)')
 if errores:
     print(f'\n{len(errores)} ERROR(ES):')
     for e in errores:

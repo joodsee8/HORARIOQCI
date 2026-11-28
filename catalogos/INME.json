@@ -614,5 +614,12 @@
     "prereq": "",
     "correq": "",
     "color": "#6b8e23"
+  },
+  "SSINME": {
+    "nombre": "SERVICIO SOCIAL",
+    "creditos": 0,
+    "prereq": "",
+    "correq": "",
+    "color": "#6b8e23"
   }
 }
