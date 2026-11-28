@@ -108,7 +108,7 @@ async function ejecutarComparador() {
     window.generadorCancelado = false; // el motor async revisa esta bandera
 
     if (Object.keys(ofertaAcademica).length === 0) {
-        alert('Primero extrae la oferta académica en la pestaña "Armador de Horarios" (botón "Extraer Oferta").');
+        showToast('Primero extrae la oferta académica en la pestaña "Armador de Horarios" (botón "Extraer Oferta").', 'error');
         return;
     }
 
@@ -116,10 +116,10 @@ async function ejecutarComparador() {
     const { nrcs, descartados, truncado } = parsearNrcsComparador(texto);
 
     if (nrcs.length === 0) {
-        alert('No se encontró ningún NRC válido (se esperan 4 a 6 dígitos, uno por línea o separados por comas).');
+        showToast('No se encontró ningún NRC válido (se esperan 4 a 6 dígitos, uno por línea o separados por comas).', 'error');
         return;
     }
-    if (truncado) alert('Se detectaron más de 10 NRC; el SIIAU solo permite 10, así que solo se usarán los primeros 10.');
+    if (truncado) showToast('Se detectaron más de 10 NRC; el SIIAU solo permite 10, así que solo se usarán los primeros 10.', 'info');
     if (descartados.length > 0) console.warn('[Comparador] Líneas ignoradas (no parecen NRC válidos):', descartados);
 
     const minCupos = parseInt(document.getElementById('comparadorMinCupos').value) || 1;

@@ -52,26 +52,26 @@ async function cambiarCatalogoCarrera() {
  */
 async function cargarMallaDeCarrera(carrera, { preguntar = true } = {}) {
     if (!carrera || carrera === 'CUSTOM') {
-        alert('Selecciona una carrera (no "Personalizado") para cargar su malla curricular.');
+        showToast('Selecciona una carrera (no "Personalizado") para cargar su malla curricular.', 'error');
         return;
     }
 
     if (preguntar && materias.length > 0) {
-        if (!confirm('Esto va a REEMPLAZAR tu malla actual por la malla oficial de esta carrera. ¿Continuar?')) return;
+        if (!(await confirmArcade({ titulo: 'Reemplazar malla', mensaje: 'Esto va a REEMPLAZAR tu malla actual por la malla oficial de esta carrera. ¿Continuar?', textoConfirmar: 'Sí, reemplazar', textoCancelar: 'Cancelar' }))) return;
     }
 
     let plantilla;
     try {
         const respuesta = await fetch(`${API_BASE_URL}/api/malla/${carrera}`);
         if (respuesta.status === 404) {
-            if (preguntar) alert(`Todavía no hay una malla curricular cargada para ${carrera} en el servidor.`);
+            if (preguntar) showToast(`Todavía no hay una malla curricular cargada para ${carrera} en el servidor.`, 'error');
             return;
         }
         if (!respuesta.ok) throw new Error();
         plantilla = await respuesta.json();
         if (!Array.isArray(plantilla)) throw new Error();
     } catch (e) {
-        if (preguntar) alert('No se pudo cargar la malla curricular de esa carrera desde el servidor.');
+        if (preguntar) showToast('No se pudo cargar la malla curricular de esa carrera desde el servidor.', 'error');
         return;
     }
 

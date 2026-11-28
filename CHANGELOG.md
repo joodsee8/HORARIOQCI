@@ -325,7 +325,41 @@ python3 -m http.server 8000
   `frontend/index.html` (script 15-sesion.js), `frontend/style.css`
   (estilos de código y details), `catalogos/INDU.json` (reconstruido).
 
-## Semestre de Proyectos Modulares (2026-11-28, sin push todavía)
+## Sin alert()/confirm() nativos (2026-11-28, sin push todavía)
+
+- Ya no queda ningún `alert()` ni `confirm()` nativo en el frontend
+  (eran 8 + 4): todo pasa por `showToast()` o por el modal
+  `confirmArcade()` de `14-mejoras.js`.
+- Errores y avisos con toast: carrera inválida o malla no encontrada en
+  el servidor (`04-catalogos.js`), campos obligatorios vacíos
+  (`05-materias-malla.js`), comparador sin oferta o sin NRC válidos y
+  aviso de truncado a 10 NRC (`13-comparador.js`).
+- Confirmaciones con modal arcade: reemplazar la malla por la oficial,
+  reemplazar una materia que ya ocupa la casilla y cambiar el estado de
+  todo un semestre. `agregarMateria()` y `cambiarEstadoSemestre()` ahora
+  son `async` para esperar la respuesta del modal.
+- El aviso del Art. 35 (segunda reprobación = baja definitiva) usa el
+  modal arcade con "Entendido", porque es algo que el usuario debe
+  confirmar haber leído, no un toast que se esfuma solo.
+- Quedan 2 `prompt()` nativos (calificación al cambiar estado en lote y
+  clave real de optativa en el generador): esos piden escribir un dato,
+  así que quitarlos requiere un modal arcade con campo de texto, no se
+  hizo en este cambio.
+
+## Dashboard activado (2026-11-28, sin push todavía)
+
+- El botón "Analítica" en `frontend/partials/nav.html` estaba comentado:
+  la página (`partials/dashboard-page.html`), su JS
+  (`frontend/js/10-dashboard.js`, Mermaid vía CDN) y el manejador en
+  `03-navegacion.js` ya existían, solo faltaba la entrada en el menú.
+- Ahora el botón está activo (con su `nav-short` para móvil). Los botones
+  de Servicio Social y Prácticas Prof. siguen comentados, eso no se tocó.
+- Verificado con la malla INQU: semestres proyectados, créditos aprobados
+  / total de la carrera, eficiencia, 5 cuellos de botella y grafos de
+  dependencias Mermaid; con malla vacía muestra el estado vacío con el
+  botón de datos demo.
+
+## Semestre de Proyectos Modulares (2026-11-28, push d9fc59c)
 
 - Los proyectos modulares de INDU e INME, que no tienen casilla en los
   mapas oficiales (pero sí son obligatorios según el plan de estudios de
@@ -386,8 +420,8 @@ python3 -m http.server 8000
   ILUMINACIÓN.
 - INME ahora: 78 materias, 468 créditos, por semestre {1: 42, 2: 52,
   3: 55, 4: 55, 5: 49, 6: 47, 7: 52, 8: 56, 9: 60}.
-- Sin push todavía: estos cambios (INDU + INME) esperan confirmación
-  para subirlos juntos a GitHub.
+- Push 58141ac (2026-11-28): estos cambios (INDU + INME) ya están en
+  main de GitHub.
 
 ## Corrección malla INDU según mapa oficial (2026-11-28)
 
@@ -418,8 +452,8 @@ python3 -m http.server 8000
   restauraron los valores del repo; IA896 quedó con 20 créditos
   (oficial) y se agregó SSINDU (servicio social, 0 cr). Catálogo INDU:
   165 entradas, 0 nulas.
-- Sin push todavía: estos cambios esperan a la revisión de INME para
-  subirlos juntos.
+- Push 58141ac (2026-11-28): ya están en main, junto con la
+  corrección de INME.
 
 ## Pendiente
 

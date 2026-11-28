@@ -29,7 +29,9 @@ function procesarNormatividadYDependencias() {
             m.recursamientoGenerado = true; cambios = true;
             let historial = materias.filter(x => (x.nrcOriginal === m.nrcOriginal) && x.estado === 'reprobada').length;
             if (historial >= 2) {
-                alert(`ART. 35: Has reprobado "${m.nombre}" por segunda ocasión. Causa BAJA DEFINITIVA.`);
+                // Aviso grave (baja definitiva): modal arcade que exige
+                // confirmación, no un toast que se esfuma solo.
+                confirmArcade({ titulo: 'Art. 35 — Baja definitiva', mensaje: `Has reprobado "${m.nombre}" por segunda ocasión. Causa BAJA DEFINITIVA.`, textoConfirmar: 'Entendido', textoCancelar: 'Cerrar' });
             } else {
                 let nrcRecursamiento = m.nrc + '-R';
                 let semestreRecursamiento = obtenerSiguienteSemestre(m.semestre, m.apertura);
@@ -72,13 +74,13 @@ function procesarNormatividadYDependencias() {
     if (cambios) guardarDatos();
 }
 
-function agregarMateria() {
+async function agregarMateria() {
     const nrc = document.getElementById('nrc').value.trim().toUpperCase(); const nombre = document.getElementById('nombre').value; const semestre = parseInt(document.getElementById('semestre').value);
     const letra = document.getElementById('letra').value; const apertura = document.getElementById('apertura').value; const creditos = parseInt(document.getElementById('creditos').value);
     let estado = document.getElementById('estado').value; let calificacion = parseFloat(document.getElementById('calificacion').value) || 0;
     const prerequisito = document.getElementById('prerequisito').value.trim().toUpperCase(); const correquisito = document.getElementById('correquisito').value.trim().toUpperCase(); const color = document.getElementById('colorMateria').value;
 
-    if (!nrc || !nombre || isNaN(semestre) || isNaN(creditos)) { alert("Completa los campos obligatorios."); return; }
+    if (!nrc || !nombre || isNaN(semestre) || isNaN(creditos)) { showToast('Completa los campos obligatorios.', 'error'); return; }
     if (estado === 'aprobada' && calificacion < 60) { estado = 'reprobada'; } else if (estado === 'reprobada' && calificacion >= 60) { estado = 'aprobada'; }
 
     // Las claves de optativa comodín (OAINQU, etc.) se pueden repetir en la
@@ -93,12 +95,12 @@ function agregarMateria() {
 
     if (editandoNRC) {
         const indexOriginal = materias.findIndex(m => m.nrc === editandoNRC);
-        if (indexExistente !== -1 && indexExistente !== indexOriginal) { if (!confirm(`Ya existe materia en ${semestre}${letra}. ¿Reemplazar?`)) return; materias.splice(indexExistente, 1); }
+        if (indexExistente !== -1 && indexExistente !== indexOriginal) { if (!(await confirmArcade({ titulo: 'Reemplazar materia', mensaje: `Ya existe materia en ${semestre}${letra}. ¿Reemplazar?`, textoConfirmar: 'Sí, reemplazar', textoCancelar: 'Cancelar' }))) return; materias.splice(indexExistente, 1); }
         const iFinal = materias.findIndex(m => m.nrc === editandoNRC);
         materias[iFinal] = { ...materias[iFinal], nrc: nrcFinal, nombre, semestre, letra, apertura, creditos, estado, calificacion, prerequisito, correquisito, color };
         cancelarEdicion();
     } else {
-        if (indexExistente !== -1) { if (!confirm(`Ya existe materia en ${semestre}${letra}. ¿Reemplazar?`)) return; materias.splice(indexExistente, 1); }
+        if (indexExistente !== -1) { if (!(await confirmArcade({ titulo: 'Reemplazar materia', mensaje: `Ya existe materia en ${semestre}${letra}. ¿Reemplazar?`, textoConfirmar: 'Sí, reemplazar', textoCancelar: 'Cancelar' }))) return; materias.splice(indexExistente, 1); }
         materias.push({ nrc: nrcFinal, nrcOriginal: nrcFinal, nombre, semestre, letra, apertura, creditos, estado, calificacion, prerequisito, correquisito, color, recursamientoGenerado: false, esArt34: false, esOptativa: esClaveOptativa(nrc) });
         cancelarEdicion();
     }
@@ -137,11 +139,11 @@ async function eliminarMateria(nrc) {
     if (eliminar) { materias.splice(materias.findIndex(function (x) { return x.nrc === nrc; }), 1); guardarDatos(); actualizarVistas(); showToast('Materia eliminada.', 'info'); }
 }
 
-window.cambiarEstadoSemestre = function(semestre, nuevoEstado) {
+window.cambiarEstadoSemestre = async function(semestre, nuevoEstado) {
     if(!nuevoEstado) return;
     const esProy = esSemestreProyectos(semestre);
     const nombreSem = esProy ? 'Proyectos Modulares' : `Semestre ${semestre}`;
-    if(!confirm(`¿Cambiar TODAS las materias ${esProy ? 'de' : 'del'} ${nombreSem} a "${nuevoEstado}"?`)) return;
+    if(!(await confirmArcade({ titulo: 'Cambiar estado del semestre', mensaje: `¿Cambiar TODAS las materias ${esProy ? 'de' : 'del'} ${nombreSem} a "${nuevoEstado}"?`, textoConfirmar: 'Sí, cambiar', textoCancelar: 'Cancelar' }))) return;
 
     let cambios = false;
     materias.forEach(m => {
