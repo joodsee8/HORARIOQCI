@@ -133,7 +133,7 @@ async function ejecutarComparador() {
     // El modal de "Cambiar maestro" (reutilizado de la tarjeta) lee estos dos
     // controles del Generador para saber si debe pedir cupos en vivo y con qué
     // mínimo. El Comparador SIEMPRE trabaja con cupos en vivo, así que los
-    // sincronizamos para que, si el usuario usa "🔄 Cambiar" dentro de una
+    // sincronizamos para que, si el usuario usa "Cambiar" dentro de una
     // tarjeta del Comparador, se comporte con el mismo mínimo que acaba de pedir aquí.
     const chkCuposGenerador = document.getElementById('chkCuposEnVivo');
     const minCuposGenerador = document.getElementById('minCuposVal');

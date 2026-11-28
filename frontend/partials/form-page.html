@@ -41,11 +41,11 @@
                 <h3>Empieza en 3 pasos</h3>
                 <p class="hint">Sigue este orden y en unos minutos tendrás tu horario. No se borra nada de lo que ya tengas.</p>
                 <ol class="pasos-inicio">
-                    <li id="pasoOferta" class="pendiente"><span class="paso-estado">○ Pendiente</span><div><strong>1. Cargar oferta académica</strong><span class="hint">La oferta del ciclo actual se descarga sola al elegir tu carrera.</span></div><button type="button" class="btn-blue btn-sm" onclick="cambiarPagina('horario-page')">Ir a Horarios</button></li>
-                    <li id="pasoMalla" class="pendiente"><span class="paso-estado">○ Pendiente</span><div><strong>2. Registrar tu malla</strong><span class="hint">Tu malla recomendada se carga sola al elegir tu carrera; también puedes agregar materias a mano.</span></div><button type="button" class="btn-blue btn-sm" onclick="abrirRegistroManual()">Registrar</button></li>
-                    <li id="pasoHorario" class="pendiente"><span class="paso-estado">○ Pendiente</span><div><strong>3. Generar tu horario</strong><span class="hint">Elige tus materias y deja que el generador busque opciones sin choques.</span></div><button type="button" class="btn-blue btn-sm" onclick="cambiarPagina('generador-page')">Ir al generador</button></li>
+                    <li id="pasoOferta" class="pendiente"><span class="paso-estado">Pendiente</span><div><strong>1. Cargar oferta académica</strong><span class="hint">La oferta del ciclo actual se descarga sola al elegir tu carrera.</span></div><button type="button" class="btn-blue btn-sm" onclick="cambiarPagina('horario-page')">Ir a Horarios</button></li>
+                    <li id="pasoMalla" class="pendiente"><span class="paso-estado">Pendiente</span><div><strong>2. Registrar tu malla</strong><span class="hint">Tu malla recomendada se carga sola al elegir tu carrera; también puedes agregar materias a mano.</span></div><button type="button" class="btn-blue btn-sm" onclick="abrirRegistroManual()">Registrar</button></li>
+                    <li id="pasoHorario" class="pendiente"><span class="paso-estado">Pendiente</span><div><strong>3. Generar tu horario</strong><span class="hint">Elige tus materias y deja que el generador busque opciones sin choques.</span></div><button type="button" class="btn-blue btn-sm" onclick="cambiarPagina('generador-page')">Ir al generador</button></li>
                 </ol>
-                <p id="inicioListo" class="hint" style="display: none;">✓ Ya tienes oferta, malla y horario. Puedes generar más opciones o ajustar tu horario actual.</p>
+                <p id="inicioListo" class="hint" style="display: none;"><span data-pxi="check"></span> Ya tienes oferta, malla y horario. Puedes generar más opciones o ajustar tu horario actual.</p>
                 <div class="inicio-acciones">
                     <button type="button" id="btnDemo" class="btn-green" onclick="cargarDatosDemo()">Probar con datos demo</button>
                 </div>

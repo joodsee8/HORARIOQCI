@@ -358,6 +358,45 @@ python3 -m http.server 8000
   como actual). El Verano del año en curso aparece en mayo, cuando se
   publica: en noviembre todavía no existe (por eso ya no sale 2027V).
 
+## Mejoras de diseño (2026-11-28)
+
+- **Carga:** Mermaid y html2pdf ahora van con `defer` en `index.html`
+  (solo se usan bajo demanda: el dashboard y exportar PDF); antes
+  bloqueaban el primer pintado. Nueva pantalla de carga
+  (`#pantallaCarga`: moneda pixel + barra animada) visible desde el
+  primer pintado y quitada por `02-inicio.js` al arrancar la app
+  (con `try/finally`, así no se queda pegada si algo falla); si tarda
+  más de 20 s ofrece recargar la página. El `loader.js` sigue con
+  XHR síncrono a propósito: `window.onload` es el punto de arranque
+  y cargarlo asíncrono arriesgaba que el inicio no corriera.
+- **Rendimiento en scroll:** el fondo cuadriculado ya no lleva
+  `background-attachment: fixed` (en iOS Safari repintaba a cada
+  frame al hacer scroll); ahora se mueve con el contenido.
+- **Fuentes autoalojadas:** nuevo `frontend/fonts.css` con Pixelify
+  Sans (variable 400-700) y Press Start 2P embebidas en base64, solo
+  subset latin (cubre á/é/í/ó/ú/ñ/¡/¿ y la raya —). Ya no hay links
+  a Google Fonts: el look arcade sobrevive sin internet. Nuevo
+  `frontend/favicon.svg` (la moneda pixel) como favicon y
+  apple-touch-icon.
+- **Toasts:** cada tipo lleva su icono pixel (`check`/`x`/`info`, el
+  último es un icono nuevo en `PX_ICONS`) además del color del borde,
+  y entran con animación `toastIn` en pasos. El mensaje sigue siendo
+  texto plano (sin HTML). El modal entra con `modalIn`.
+- **Transiciones que faltaban:** la tarjeta de la malla ya no salta
+  al pasar el mouse (misma transición en pasos que los botones), las
+  filas del modal y los links tienen transición de color/fondo.
+- **Iconos:** los glifos de texto ★/☆/✓/○ (que caían a la fuente del
+  sistema porque Pixelify no los trae) ahora son iconos pixel:
+  `pxIcon('star')` en fijar horarios y `pxIcon('check')` en el
+  onboarding y en "Ya tienes oferta…". Se quitaron los dos emojis
+  que quedaban en comentarios (`12-ux.js`, `13-comparador.js`).
+- **Legibilidad:** placeholder `#6e6a9b` (3.8:1) → `#8f8ab8`
+  (5.9:1); la hora del mini-calendario sube de 6px a 8px, la del
+  calendario de 8px a 9px y su encabezado de 8px a 9px; el campo del
+  código de sesión usa la fuente del tema en vez de `monospace`.
+- **Spinners:** los inputs numéricos ya no muestran las flechas de
+  subir/bajar en Chrome/Safari (`::-webkit-inner-spin-button`).
+
 ## Sin alert()/confirm() nativos (2026-11-28, push 8edb9ac)
 
 - Ya no queda ningún `alert()` ni `confirm()` nativo en el frontend

@@ -1,5 +1,5 @@
 // =================================================================
-// 12. 🛠️ MEJORAS DE EXPERIENCIA DE USUARIO (UX)
+// 12. MEJORAS DE EXPERIENCIA DE USUARIO (UX)
 // =================================================================
 function obtenerSiguienteColumna(sem) {
     let letrasUsadas = materias.filter(m => m.semestre === sem).map(m => m.letra);

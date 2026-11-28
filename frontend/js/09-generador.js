@@ -415,7 +415,7 @@ function cuerpoTarjeta(uid) {
             <div class="opcion-acciones">
                 <button type="button" class="btn-blue btn-sm" title="Exportar NRC a TXT (para el Registrador)" onclick='descargarTxtDeNrcs(${jsonArr}, "NRC_opcion${index + 1}.txt")'>${pxIcon('download')} TXT</button>
                 <button class="btn-green btn-sm" onclick='aplicarHorarioGenerado(${jsonArr})'>Aplicar</button>
-                <button type="button" class="btn-sm btn-fijar ${typeof esHorarioFijado === 'function' && esHorarioFijado(res) ? 'fijado' : ''}" onclick='toggleHorarioFijado(${jsonArr}, "${uid}")'>${typeof esHorarioFijado === 'function' && esHorarioFijado(res) ? '★ Fijado' : '☆ Fijar'}</button>
+                <button type="button" class="btn-sm btn-fijar ${typeof esHorarioFijado === 'function' && esHorarioFijado(res) ? 'fijado' : ''}" onclick='toggleHorarioFijado(${jsonArr}, "${uid}")'>${pxIcon('star')} ${typeof esHorarioFijado === 'function' && esHorarioFijado(res) ? 'Fijado' : 'Fijar'}</button>
             </div>
         </div>
         <div class="opcion-score"><span class="fav">${pxIcon('star')} Favoritos: ${scoreFav}</span><span class="efi">${pxIcon('bolt')} Eficiencia: ${scoreEfi}</span></div>

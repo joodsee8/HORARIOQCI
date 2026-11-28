@@ -7,16 +7,19 @@
     <meta name="color-scheme" content="dark">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="favicon.svg">
     <title>Horario QCI</title>
 
-    <!-- Tipografías pixel: Press Start 2P (títulos/botones) + Pixelify Sans (texto).
-         Si no cargan (sin internet) el diseño cae a una fuente monoespaciada. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- Tipografías pixel autoalojadas (fonts.css): Press Start 2P
+         (títulos/botones) + Pixelify Sans (texto). Sin Google Fonts:
+         el diseño no depende de internet para verse arcade. -->
+    <link rel="stylesheet" href="fonts.css">
 
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@9/dist/mermaid.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Mermaid (dashboard) y html2pdf (exportar PDF) solo se usan bajo
+         demanda, así que van con defer: no bloquean el primer pintado. -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@9/dist/mermaid.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 
     <link rel="stylesheet" href="style.css">
 
@@ -54,6 +57,22 @@
     </script>
 </head>
 <body>
+
+    <!-- Pantalla de carga: se ve desde el primer pintado (antes de que
+         carguen los parciales) y la quita 02-inicio.js al arrancar la
+         app. Si algo tarda más de 20 s, ofrece recargar la página. -->
+    <div id="pantallaCarga" role="status" aria-label="Cargando Horario QCI">
+        <span class="carga-coin"><svg class="pxi" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 0h6v1h-6zM1 1h8v1h-8zM0 2h3v1h-3zM7 2h3v1h-3zM0 3h2v1h-2zM4 3h2v1h-2zM8 3h2v1h-2zM0 4h2v1h-2zM3 4h4v1h-4zM8 4h2v1h-2zM0 5h2v1h-2zM3 5h4v1h-4zM8 5h2v1h-2zM0 6h2v1h-2zM4 6h2v1h-2zM8 6h2v1h-2zM0 7h3v1h-3zM7 7h3v1h-3zM1 8h8v1h-8zM2 9h6v1h-6z"/></svg></span>
+        <span class="carga-texto">Cargando…</span>
+        <span class="carga-barra"><span></span></span>
+        <p class="carga-lento" id="cargaLento" hidden>Si esto tarda demasiado, <button type="button" onclick="location.reload()">recarga la página</button>.</p>
+    </div>
+    <script>
+        setTimeout(function () {
+            var h = document.getElementById('cargaLento');
+            if (h && document.getElementById('pantallaCarga')) h.hidden = false;
+        }, 20000);
+    </script>
 
     <div data-include="partials/nav.html"></div>
 

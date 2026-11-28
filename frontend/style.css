@@ -73,7 +73,6 @@ body {
         linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
     background-size: 24px 24px;
-    background-attachment: fixed;
 }
 
 /* Efecto CRT muy sutil: líneas de barrido + viñeta. No capturan toques. */
@@ -89,7 +88,8 @@ body::after {
 }
 
 strong, b { font-weight: 700; }
-a { color: var(--blue); }
+a { color: var(--blue); transition: color .1s steps(2); }
+a:hover { color: var(--blue-hi); }
 p { margin: 0 0 12px; }
 .hint { color: var(--muted); font-size: 14px; line-height: 1.4; margin: 0 0 14px; }
 
@@ -304,7 +304,7 @@ input[type="text"], input[type="number"], input[type="search"], select, textarea
         inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 rgba(255,255,255,.05);
     transition: none;
 }
-input::placeholder, textarea::placeholder { color: #6e6a9b; }
+input::placeholder, textarea::placeholder { color: #8f8ab8; }
 input:focus, select:focus, textarea:focus { --ibc: var(--yellow); }
 input:disabled, select:disabled { opacity: .45; cursor: not-allowed; }
 .campo-ok { --ibc: var(--green); }
@@ -316,6 +316,8 @@ select {
 }
 select option { background: var(--panel); color: var(--text); }
 input[type="number"] { -moz-appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
 input[type="checkbox"] {
     -webkit-appearance: none; appearance: none; flex: none;
@@ -465,6 +467,7 @@ details[open] > summary.semestre-summary::after { transform: rotate(90deg); }
     text-align: center; font-size: 13px; line-height: 1.15; font-weight: 600; color: var(--text);
     background: linear-gradient(var(--tint), var(--tint)), var(--panel);
     box-shadow: 0 0 0 var(--px) var(--ink), inset 6px 0 0 0 var(--color), inset 0 calc(var(--px) * -1) 0 0 rgba(0,0,0,.3), calc(var(--px) * 1) calc(var(--px) * 2) 0 var(--px) rgba(0,0,0,.35);
+    transition: transform .08s steps(2);
 }
 .malla-materia .m-nombre { font-size: 13px; line-height: 1.15; }
 .malla-materia .m-cred { font-size: 12px; color: var(--muted); font-weight: 400; }
@@ -523,7 +526,7 @@ details[open] > summary.semestre-summary::after { transform: rotate(90deg); }
 }
 .cal-header { font-size: 9px; }
 .cal-hora, .mini-hora { display: flex; justify-content: center; color: var(--muted); background: var(--panel-2); }
-.cal-hora { position: sticky; left: 0; z-index: 12; font-family: var(--f-display); font-size: 8px; padding-top: 8px; }
+.cal-hora { position: sticky; left: 0; z-index: 12; font-family: var(--f-display); font-size: 9px; padding-top: 8px; }
 .cal-header:first-child { position: sticky; left: 0; z-index: 13; }
 .cal-celda, .mini-celda { background: var(--panel); }
 
@@ -609,8 +612,8 @@ details[open] > summary.semestre-summary::after { transform: rotate(90deg); }
     grid-template-rows: 24px repeat(15, 20px);   /* 20px por hora: el JS calcula con este valor */
     gap: 1px; background: var(--ink); box-shadow: 0 0 0 var(--px) var(--ink);
 }
-.mini-header { font-size: 8px; }
-.mini-hora { align-items: center; font-family: var(--f-display); font-size: 6px; }
+.mini-header { font-size: 9px; }
+.mini-hora { align-items: center; font-family: var(--f-display); font-size: 8px; }
 .mini-bloque {
     --color: var(--blue); --tint: rgba(90,170,255,.3);
     position: relative; min-width: 0; width: calc(100% - 2px); margin: 0 1px; overflow: hidden;
@@ -646,10 +649,12 @@ details[open] > summary.semestre-summary::after { transform: rotate(90deg); }
 }
 .modal-overlay.sheet { align-items: flex-end; padding: 0; }
 @keyframes fadeOverlay { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .modal {
     width: 100%; max-width: 400px; max-height: 86vh; max-height: 86dvh;
     display: flex; flex-direction: column; overflow: hidden; margin: 0 var(--px);
     background: var(--panel);
+    animation: modalIn .18s steps(3);
     box-shadow:
         var(--px) 0 0 0 var(--ink), calc(var(--px) * -1) 0 0 0 var(--ink),
         0 var(--px) 0 0 var(--ink), 0 calc(var(--px) * -1) 0 0 var(--ink),
@@ -665,6 +670,7 @@ details[open] > summary.semestre-summary::after { transform: rotate(90deg); }
     display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer;
     padding: 14px; margin: 0 var(--px) 14px; background: var(--panel-2);
     box-shadow: 0 0 0 var(--px) var(--ink), inset var(--px) var(--px) 0 0 rgba(255,255,255,.06);
+    transition: background-color .1s steps(2);
 }
 .modal-fila.actual { background: var(--blue-lo); }
 @media (hover: hover) { .modal-fila:hover { background: var(--panel-3); } }
@@ -844,6 +850,25 @@ details[open] > summary.semestre-summary::after { transform: rotate(90deg); }
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 /* =========================================================
+   PANTALLA DE CARGA (index.html #pantallaCarga)
+   Se ve desde el primer pintado; la quita 02-inicio.js.
+========================================================= */
+#pantallaCarga {
+    position: fixed; inset: 0; z-index: 20000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    padding: 24px; text-align: center;
+    color: var(--text); background: var(--bg);
+}
+.carga-coin { font-size: 44px; color: var(--yellow); filter: drop-shadow(3px 3px 0 var(--ink)); animation: cargaCoin .8s steps(2) infinite; }
+@keyframes cargaCoin { 50% { transform: translateY(-5px); } }
+.carga-texto { font-family: var(--f-display); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--heading); }
+.carga-barra { width: min(220px, 70vw); height: 16px; background: var(--well); box-shadow: 0 0 0 var(--px) var(--ink), inset var(--px) var(--px) 0 0 rgba(0,0,0,.5); overflow: hidden; }
+.carga-barra span { display: block; width: 34px; height: 100%; background: var(--yellow); box-shadow: inset 3px 3px 0 0 var(--yellow-hi), inset -3px -3px 0 0 var(--yellow-lo); animation: cargaBarra 1s steps(5) infinite alternate; }
+@keyframes cargaBarra { from { transform: translateX(0); } to { transform: translateX(186px); } }
+.carga-lento { margin: 0; font-size: 14px; color: var(--muted); }
+.carga-lento button { min-height: 40px; }
+
+/* =========================================================
    MEJORAS 2026-11-27 (14-mejoras.js): toasts, onboarding,
    progreso del generador, filtros y horarios fijados.
    Usa solo variables del tema arcade ya definidas arriba.
@@ -858,6 +883,7 @@ details[open] > summary.semestre-summary::after { transform: rotate(90deg); }
 }
 .toast {
     width: 100%; padding: 13px 16px;
+    display: flex; align-items: flex-start; gap: 10px;
     font-size: 15px; line-height: 1.4; color: var(--text);
     background: var(--panel);
     box-shadow:
@@ -865,7 +891,13 @@ details[open] > summary.semestre-summary::after { transform: rotate(90deg); }
         0 var(--px) 0 0 var(--ink), 0 calc(var(--px) * -1) 0 0 var(--ink),
         inset var(--px) var(--px) 0 0 rgba(255,255,255,.08);
     border-left: 8px solid var(--blue);
+    animation: toastIn .25s steps(3);
 }
+@keyframes toastIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.toast-icono { flex: none; font-size: 18px; line-height: 1; display: inline-flex; margin-top: 1px; }
+.toast-ok .toast-icono { color: var(--green); }
+.toast-error .toast-icono { color: var(--red); }
+.toast-info .toast-icono { color: var(--blue); }
 .toast-ok { border-left-color: var(--green); }
 .toast-error { border-left-color: var(--red); }
 .toast-info { border-left-color: var(--blue); }
@@ -918,7 +950,7 @@ details[open] > summary.semestre-summary::after { transform: rotate(90deg); }
 
 /* --- Sesión por código + registro manual (2026-11-27) --- */
 #inputCodigoSesion {
-    font-family: monospace;
+    font-family: var(--f-body);
     font-size: 20px;
     letter-spacing: 6px;
     text-align: center;

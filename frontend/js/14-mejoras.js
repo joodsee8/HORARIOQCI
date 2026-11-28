@@ -22,7 +22,14 @@ function showToast(mensaje, tipo) {
     }
     const el = document.createElement('div');
     el.className = 'toast toast-' + tipo;
-    el.textContent = mensaje;
+    const iconos = { ok: 'check', error: 'x', info: 'info' };
+    const icono = document.createElement('span');
+    icono.className = 'toast-icono';
+    icono.innerHTML = (typeof pxIcon === 'function') ? pxIcon(iconos[tipo] || 'info') : '';
+    const texto = document.createElement('span');
+    texto.textContent = mensaje;
+    el.appendChild(icono);
+    el.appendChild(texto);
     cont.appendChild(el);
     setTimeout(function () {
         el.classList.add('salir');
@@ -169,7 +176,7 @@ function actualizarOnboarding() {
         li.classList.toggle('hecho', !!par[1]);
         li.classList.toggle('pendiente', !par[1]);
         const est = li.querySelector('.paso-estado');
-        if (est) est.textContent = par[1] ? '✓ Hecho' : '○ Pendiente';
+        if (est) est.innerHTML = par[1] ? pxIcon('check') + ' Hecho' : 'Pendiente';
     });
     const listo = document.getElementById('inicioListo');
     const demoBtn = document.getElementById('btnDemo');
