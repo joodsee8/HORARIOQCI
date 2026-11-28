@@ -1,0 +1,351 @@
+// =================================================================
+// 15. SESIÓN POR CÓDIGO + MALLA RECOMENDADA + OFERTA AUTOMÁTICA
+// =================================================================
+// Vanilla JS, sin dependencias nuevas. Se carga DESPUÉS de 14-mejoras.js.
+// Flujo nuevo (2026-11-27):
+//   1. El usuario entra con su código de 9 dígitos (o inventa uno nuevo).
+//   2. Si el código existe en Mongo, se cargan su carrera, malla y horario.
+//   3. Si no existe, elige carrera (INQU / INDU / INME) y se carga la
+//      malla recomendada de mallas/:carrera.json + la oferta del ciclo
+//      actual, y se crea su primer respaldo.
+//   4. Después de cada cambio, guardarDatos()/guardarHorario() programan
+//      un respaldo automático silencioso (ver 11-sync-mongodb.js).
+// Sin código guardado no hay respaldo automático; la app local sigue
+// funcionando igual.
+
+// -----------------------------------------------------------------
+// CARRERA ACTUAL
+// -----------------------------------------------------------------
+function obtenerCarreraActual() {
+    const c = localStorage.getItem('carreraSeleccionada') || 'INQU';
+    return (typeof CARRERAS_SOPORTADAS !== 'undefined' && CARRERAS_SOPORTADAS.indexOf(c) !== -1) ? c : 'INQU';
+}
+
+// -----------------------------------------------------------------
+// CICLO ACTUAL (UdeG: meses 1-6 => YYYY10, meses 7-12 => YYYY20)
+// -----------------------------------------------------------------
+function cicloActual(fecha) {
+    const f = fecha || new Date();
+    const anio = f.getFullYear();
+    const mes = f.getMonth() + 1; // 1-12
+    return String(anio) + (mes <= 6 ? '10' : '20');
+}
+
+function leerMetaOferta() {
+    try { return JSON.parse(localStorage.getItem('oferta_meta_udeg') || 'null'); } catch (e) { return null; }
+}
+
+function guardarMetaOferta(ciclo, centro, carrera) {
+    localStorage.setItem('oferta_meta_udeg', JSON.stringify({ ciclo: ciclo, centro: centro, carrera: carrera, fecha: new Date().toISOString() }));
+}
+
+// -----------------------------------------------------------------
+// OFERTA AUTOMÁTICA DEL CICLO ACTUAL
+// -----------------------------------------------------------------
+let _descargandoOferta = false;
+
+async function descargarOfertaAutomatica(carrera) {
+    if (_descargandoOferta) return false;
+    _descargandoOferta = true;
+    const ciclo = cicloActual();
+    const centro = 'D'; // CUCEI
+    const estado = document.getElementById('estadoOferta');
+    const campoCiclo = document.getElementById('apiCiclo');
+    const campoCentro = document.getElementById('apiCentro');
+    const campoCarrera = document.getElementById('apiCarrera');
+    if (campoCiclo) campoCiclo.value = ciclo;
+    if (campoCentro) campoCentro.value = centro;
+    if (campoCarrera) campoCarrera.value = carrera;
+    if (estado) { estado.className = 'estado-msg warn'; estado.innerText = 'Descargando oferta ' + ciclo + ' del SIIAU…'; }
+    try {
+        const respuesta = await fetch(API_BASE_URL + '/api/extraer-oferta', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ciclo: ciclo, centro: centro, carrera: carrera })
+        });
+        if (!respuesta.ok) throw new Error('Error en el servidor');
+        const datos = await respuesta.json();
+        const cantidad = Object.keys(datos).length;
+        if (cantidad === 0) throw new Error('Oferta vacía');
+        ofertaAcademica = datos;
+        localStorage.setItem('oferta_udeg', JSON.stringify(ofertaAcademica));
+        guardarMetaOferta(ciclo, centro, carrera);
+        if (estado) { estado.className = 'estado-msg ok'; estado.innerText = 'Oferta ' + ciclo + ' lista: ' + cantidad + ' materias.'; }
+        if (typeof cargarDatalistOferta === 'function') cargarDatalistOferta();
+        if (typeof renderizarHorario === 'function') renderizarHorario();
+        if (typeof actualizarOnboarding === 'function') actualizarOnboarding();
+        showToast('Oferta ' + ciclo + ' descargada: ' + cantidad + ' materias.', 'ok');
+        return true;
+    } catch (error) {
+        if (estado) { estado.className = 'estado-msg err'; estado.innerText = 'No se pudo descargar la oferta automáticamente. Usa "Extraer oferta" para reintentarlo.'; }
+        showToast('No se pudo descargar la oferta ' + ciclo + '. Revisa tu conexión o reintenta en Horarios.', 'error');
+        return false;
+    } finally {
+        _descargandoOferta = false;
+    }
+}
+
+// Si la oferta en caché ya es la del ciclo y carrera actuales, no hace
+// nada (y deja el mensaje de "en memoria"). Si no, la descarga sola.
+async function asegurarOfertaActual(carrera) {
+    carrera = carrera || obtenerCarreraActual();
+    const meta = leerMetaOferta();
+    const ciclo = cicloActual();
+    const campoCiclo = document.getElementById('apiCiclo');
+    const campoCentro = document.getElementById('apiCentro');
+    const campoCarrera = document.getElementById('apiCarrera');
+    if (campoCiclo && !campoCiclo.value) campoCiclo.value = ciclo;
+    if (campoCentro && !campoCentro.value) campoCentro.value = 'D';
+    if (campoCarrera && !campoCarrera.value) campoCarrera.value = carrera;
+    if (meta && meta.ciclo === ciclo && meta.centro === 'D' && meta.carrera === carrera && Object.keys(ofertaAcademica).length > 0) {
+        const estado = document.getElementById('estadoOferta');
+        if (estado) { estado.className = 'estado-msg ok'; estado.innerText = 'Oferta ' + ciclo + ' en memoria lista.'; }
+        if (typeof cargarDatalistOferta === 'function') cargarDatalistOferta();
+        return true;
+    }
+    return await descargarOfertaAutomatica(carrera);
+}
+
+// -----------------------------------------------------------------
+// MALLA RECOMENDADA
+// -----------------------------------------------------------------
+async function fetchMalla(carrera) {
+    try {
+        const r = await fetch(API_BASE_URL + '/api/malla/' + carrera);
+        if (r.ok) return await r.json();
+    } catch (e) { /* sin backend: se intenta el archivo local */ }
+    try {
+        const r2 = await fetch('mallas/' + carrera + '.json');
+        if (r2.ok) return await r2.json();
+    } catch (e) { /* sin archivo local */ }
+    return null;
+}
+
+// Carga la malla recomendada de la carrera. Fusiona por nrcOriginal:
+// conserva estado y calificación de las materias que ya tenías.
+// Con { reemplazar: true } (cambio de carrera) se descartan las materias
+// que no están en la malla nueva; sin él se conservan las manuales.
+async function cargarMallaRecomendada(carrera, opts) {
+    opts = opts || {};
+    const malla = await fetchMalla(carrera);
+    if (!Array.isArray(malla) || malla.length === 0) {
+        showToast('No se pudo cargar la malla recomendada de ' + carrera + '.', 'error');
+        return false;
+    }
+    const previas = {};
+    materias.forEach(function (m) { previas[m.nrcOriginal || m.nrc] = m; });
+    let nuevas = malla.map(function (em) {
+        const p = previas[em.nrcOriginal];
+        return p ? Object.assign({}, em, { estado: p.estado, calificacion: p.calificacion }) : em;
+    });
+    if (!opts.reemplazar) {
+        materias.forEach(function (m) {
+            const clave = m.nrcOriginal || m.nrc;
+            if (!malla.some(function (em) { return em.nrcOriginal === clave; })) nuevas.push(m);
+        });
+    }
+    materias = nuevas;
+    localStorage.setItem('carreraSeleccionada', carrera);
+    if (typeof actualizarCreditosCarrera === 'function') actualizarCreditosCarrera(carrera);
+    guardarDatos();
+    if (typeof sanitizarDatosGuardados === 'function') sanitizarDatosGuardados();
+    if (typeof procesarNormatividadYDependencias === 'function') procesarNormatividadYDependencias();
+    if (typeof actualizarVistas === 'function') actualizarVistas();
+    if (typeof renderizarHorario === 'function') renderizarHorario();
+    if (typeof actualizarOnboarding === 'function') actualizarOnboarding();
+    showToast('Malla recomendada de ' + carrera + ' cargada: ' + malla.length + ' materias.', 'ok');
+    return true;
+}
+
+// Cambia de carrera: catálogo + malla recomendada + oferta del ciclo.
+// Si ya tienes malla de otra carrera, pide confirmación antes de cambiar.
+async function seleccionarCarrera(carrera) {
+    if (typeof CARRERAS_SOPORTADAS !== 'undefined' && CARRERAS_SOPORTADAS.indexOf(carrera) === -1) return false;
+    const actual = obtenerCarreraActual();
+    const sel = document.getElementById('selectorCarrera');
+    if (sel) sel.value = carrera;
+    if (actual !== carrera && materias.length > 0) {
+        const ok = await confirmArcade({
+            titulo: 'Cambiar de carrera',
+            mensaje: 'Tu malla actual es de ' + actual + '. Al cambiar a ' + carrera + ' se cargará su malla recomendada y se conservará el avance de las materias que coincidan. ¿Continuar?',
+            textoConfirmar: 'Sí, cambiar',
+            textoCancelar: 'Cancelar'
+        });
+        if (!ok) { if (sel) sel.value = actual; return false; }
+        await cambiarCatalogoCarrera();
+        await cargarMallaRecomendada(carrera, { reemplazar: true });
+    } else {
+        await cambiarCatalogoCarrera();
+        if (materias.length === 0) {
+            await cargarMallaRecomendada(carrera);
+        } else {
+            localStorage.setItem('carreraSeleccionada', carrera);
+            if (typeof actualizarCreditosCarrera === 'function') actualizarCreditosCarrera(carrera);
+            if (typeof actualizarVistas === 'function') actualizarVistas();
+        }
+    }
+    ocultarBloqueCarrera();
+    await asegurarOfertaActual(carrera);
+    if (typeof actualizarOnboarding === 'function') actualizarOnboarding();
+    return true;
+}
+
+function mostrarBloqueCarrera() {
+    const b = document.getElementById('bloqueCarrera');
+    if (b) { b.style.display = 'block'; b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+
+function ocultarBloqueCarrera() {
+    const b = document.getElementById('bloqueCarrera');
+    if (b) b.style.display = 'none';
+}
+
+// Abre el registro manual (details cerrado) y hace scroll al formulario.
+// Lo usa el botón "Registrar" del paso 2 de la tarjeta de inicio.
+function abrirRegistroManual() {
+    const det = document.getElementById('detallesManual');
+    if (det) det.open = true;
+    const form = document.querySelector('.formulario');
+    if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Botón "Cargar malla recomendada" del bloque de carrera (nuevo usuario
+// o cambio de carrera). Tras cargar, el respaldo automático guarda el
+// primer respaldo con el código ya guardado.
+async function cargarMallaDesdeBloque() {
+    const sel = document.getElementById('selectorCarrera');
+    const carrera = sel ? sel.value : obtenerCarreraActual();
+    await seleccionarCarrera(carrera);
+}
+
+// -----------------------------------------------------------------
+// APLICAR UN RESPALDO DESCARGADO (compartido por ingresarCodigo y
+// por restaurarDesdeNube). Devuelve la carrera aplicada.
+// -----------------------------------------------------------------
+function aplicarDatosRespaldo(datos) {
+    const carrera = (datos.carrera && CARRERAS_SOPORTADAS.indexOf(datos.carrera) !== -1)
+        ? datos.carrera : obtenerCarreraActual();
+    materias = Array.isArray(datos.materias) ? datos.materias : [];
+    horarioActual = Array.isArray(datos.horarioActual) ? datos.horarioActual : [];
+    localStorage.setItem('carreraSeleccionada', carrera);
+    if (typeof actualizarCreditosCarrera === 'function') actualizarCreditosCarrera(carrera);
+    const sel = document.getElementById('selectorCarrera');
+    if (sel) sel.value = carrera;
+    guardarDatos();
+    guardarHorario();
+    if (typeof sanitizarDatosGuardados === 'function') sanitizarDatosGuardados();
+    if (typeof procesarNormatividadYDependencias === 'function') procesarNormatividadYDependencias();
+    if (typeof actualizarVistas === 'function') actualizarVistas();
+    if (typeof renderizarHorario === 'function') renderizarHorario();
+    if (typeof actualizarOnboarding === 'function') actualizarOnboarding();
+    return carrera;
+}
+
+// -----------------------------------------------------------------
+// SESIÓN POR CÓDIGO
+// -----------------------------------------------------------------
+function actualizarEstadoSesion() {
+    const codigo = (typeof obtenerCodigoGuardado === 'function') ? obtenerCodigoGuardado() : null;
+    const tarjeta = document.getElementById('tarjetaCodigo');
+    const sesion = document.getElementById('sesionActiva');
+    const texto = document.getElementById('codigoSesionTexto');
+    if (codigo) {
+        if (tarjeta) tarjeta.style.display = 'none';
+        if (sesion) sesion.style.display = 'block';
+        if (texto) texto.textContent = 'Sesión: código ' + codigo;
+    } else {
+        if (tarjeta) tarjeta.style.display = 'block';
+        if (sesion) sesion.style.display = 'none';
+    }
+    if (typeof actualizarUiCodigoRespaldo === 'function') actualizarUiCodigoRespaldo();
+}
+
+function mostrarTarjetaCodigo() {
+    const input = document.getElementById('inputCodigoSesion');
+    if (input) input.value = '';
+    actualizarEstadoSesion();
+    const tarjeta = document.getElementById('tarjetaCodigo');
+    if (tarjeta) tarjeta.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Limpia el código guardado y vuelve a mostrar la tarjeta de ingreso,
+// sin borrar la malla ni el horario locales.
+function cambiarCodigoSesion() {
+    localStorage.removeItem(CLAVE_CODIGO_RESPALDO);
+    actualizarEstadoSesion();
+    mostrarTarjetaCodigo();
+    showToast('Código eliminado de este equipo. Ingresa otro código para continuar.', 'info');
+}
+
+// Flujo principal de Registro: 9 dígitos -> GET /api/respaldo/:codigo.
+// 200: carga todo. 404: usuario nuevo -> elige carrera y se carga su malla.
+// Sin red: se guarda el código, se muestra la carrera y el respaldo queda pendiente.
+async function ingresarCodigo() {
+    const input = document.getElementById('inputCodigoSesion');
+    const err = document.getElementById('errorCodigoSesion');
+    const btn = document.getElementById('btnIngresarCodigo');
+    const codigo = input ? input.value.trim() : '';
+    if (!/^\d{9}$/.test(codigo)) {
+        if (err) err.style.display = 'block';
+        showToast('El código debe tener exactamente 9 dígitos.', 'error');
+        return;
+    }
+    if (err) err.style.display = 'none';
+    if (btn) { btn.disabled = true; btn.textContent = 'Buscando…'; }
+    let res;
+    try {
+        res = await descargarRespaldoPorCodigo(codigo);
+    } catch (e) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Ingresar'; }
+        guardarCodigoRespaldo(codigo);
+        actualizarEstadoSesion();
+        mostrarBloqueCarrera();
+        showToast('Sin conexión con el servidor. Elige tu carrera y carga la malla localmente; el respaldo quedará pendiente.', 'error');
+        return;
+    }
+    if (btn) { btn.disabled = false; btn.textContent = 'Ingresar'; }
+    if (res.encontrado) {
+        const datos = res.datos;
+        const carrera = aplicarDatosRespaldo(datos);
+        guardarCodigoRespaldo(codigo);
+        await cambiarCatalogoCarrera();
+        actualizarEstadoSesion();
+        const fecha = datos.actualizadoEn ? new Date(datos.actualizadoEn).toLocaleString() : 'fecha desconocida';
+        showToast('Respaldo del ' + fecha + ' cargado. Bienvenido de vuelta.', 'ok');
+        await asegurarOfertaActual(carrera);
+    } else {
+        guardarCodigoRespaldo(codigo);
+        actualizarEstadoSesion();
+        mostrarBloqueCarrera();
+        showToast('Código nuevo. Elige tu carrera para cargar su malla recomendada.', 'info');
+    }
+}
+
+// -----------------------------------------------------------------
+// INICIO: sesión + catálogo + oferta automática
+// -----------------------------------------------------------------
+async function inicializarSesionYOferta() {
+    let carrera = obtenerCarreraActual();
+    if (typeof actualizarCreditosCarrera === 'function') actualizarCreditosCarrera(carrera);
+    const sel = document.getElementById('selectorCarrera');
+    if (sel) sel.value = carrera;
+    try { await cambiarCatalogoCarrera(); } catch (e) { /* el catálogo se reintenta al cambiar de carrera */ }
+    actualizarEstadoSesion();
+    const codigo = (typeof obtenerCodigoGuardado === 'function') ? obtenerCodigoGuardado() : null;
+    // Código guardado pero malla local vacía (otro equipo o datos borrados):
+    // intenta recuperar la nube en silencio, sin pedir confirmación.
+    if (codigo && materias.length === 0) {
+        try {
+            const res = await descargarRespaldoPorCodigo(codigo);
+            if (res.encontrado) {
+                carrera = aplicarDatosRespaldo(res.datos);
+                const s2 = document.getElementById('selectorCarrera');
+                if (s2) s2.value = carrera;
+                await cambiarCatalogoCarrera();
+                actualizarEstadoSesion();
+                showToast('Tu respaldo en la nube se cargó automáticamente.', 'ok');
+            }
+        } catch (e) { /* sin conexión: se sigue con la malla local vacía */ }
+    }
+    return carrera;
+}

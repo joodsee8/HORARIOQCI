@@ -31,7 +31,7 @@ function getEstadoHtml(m) {
 
 function renderizarListas() {
     const contenedor = document.getElementById('contenedorListas'); contenedor.innerHTML = '';
-    if(materias.length === 0) { contenedor.innerHTML = '<p class="hint">No hay materias registradas.</p>'; return; }
+    if(materias.length === 0) { contenedor.innerHTML = '<div class="empty-state"><h3>Aún no tienes materias</h3><p>Registra tu malla para verla por semestre, o prueba con 6 materias demo reales de INQU.</p><div class="empty-acciones"><button class="btn-submit" onclick="cambiarPagina(\'form-page\')">Registrar materia</button><button class="btn-green" onclick="cargarDatosDemo()">Probar con datos demo</button></div></div>'; return; }
 
     const materiasPorSemestre = {};
     materias.forEach(m => { if(!materiasPorSemestre[m.semestre]) materiasPorSemestre[m.semestre] = []; materiasPorSemestre[m.semestre].push(m); });
@@ -86,7 +86,7 @@ function renderizarListas() {
 }
 
 function renderizarMalla() {
-    const contenedor = document.getElementById('contenedorMalla'); contenedor.innerHTML = ''; if(materias.length === 0) return;
+    const contenedor = document.getElementById('contenedorMalla'); contenedor.innerHTML = ''; if(materias.length === 0) { contenedor.innerHTML = '<div class="empty-state"><h3>Aún no tienes materias</h3><p>Registra tu malla para verla en forma de tabla, o prueba con 6 materias demo reales de INQU.</p><div class="empty-acciones"><button class="btn-submit" onclick="cambiarPagina(\'form-page\')">Registrar materia</button><button class="btn-green" onclick="cargarDatosDemo()">Probar con datos demo</button></div></div>'; return; }
 
     const maxSemestre = Math.max(...materias.map(m => m.semestre));
     let maxLetraCode = 72; materias.forEach(m => { if(m.letra) { let code = m.letra.charCodeAt(0); if(code > maxLetraCode) maxLetraCode = code; } });
@@ -102,10 +102,10 @@ function renderizarMalla() {
         let creditosTotales = 0;
         htmlMalla += `<div class="malla-header malla-sem">${s}</div>`;
         
-        let materiasEspecialesSemestre = materias.filter(m => m.semestre === s && (m.nrc === 'SSINQU' || m.nrc === 'IA896'));
+        let materiasEspecialesSemestre = materias.filter(m => m.semestre === s && NRC_ESPECIALES.includes(m.nrc));
         
         letrasDinamicas.forEach(letra => {
-            const materia = materias.find(m => m.semestre === s && m.letra === letra && m.nrc !== 'SSINQU' && m.nrc !== 'IA896');
+            const materia = materias.find(m => m.semestre === s && m.letra === letra && !NRC_ESPECIALES.includes(m.nrc));
             if (materia) {
                 if (materia.estado !== 'reprobada') { creditosTotales += materia.creditos; }
                 let prHtml = ''; if (materia.prerequisito) { let prMat = materias.find(x => x.nrc === materia.prerequisito); if (prMat) prHtml = `<div class="badge-pr">PR: ${prMat.semestre}${prMat.letra}</div>`; }
@@ -195,11 +195,11 @@ function exportarPDF() {
 // --- Exportar NRC a .txt (compatible con la extensión "SIIAU Registrador de NRC") ---
 // Formato esperado por la extensión: un NRC por línea, sin encabezados, máx. 10.
 function descargarTxtDeNrcs(nrcs, nombreArchivo = 'NRC.txt') {
-    if (!nrcs || nrcs.length === 0) { alert('No hay NRC para exportar.'); return; }
+    if (!nrcs || nrcs.length === 0) { showToast('No hay NRC para exportar.', 'error'); return; }
 
     let lista = nrcs;
     if (nrcs.length > 10) {
-        alert(`El SIIAU solo permite capturar hasta 10 NRC a la vez. Se exportarán solo los primeros 10 de los ${nrcs.length} que hay aquí; el resto regístralo en una segunda tanda.`);
+        showToast(`El SIIAU solo permite 10 NRC a la vez. Se exportarán solo los primeros 10 de los ${nrcs.length}.`, 'info');
         lista = nrcs.slice(0, 10);
     }
 
@@ -213,6 +213,7 @@ function descargarTxtDeNrcs(nrcs, nombreArchivo = 'NRC.txt') {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+    showToast('NRC exportados a TXT (' + lista.length + ').', 'ok');
 }
 
 // Exporta el horario que tienes armado ahora mismo (horario-page).

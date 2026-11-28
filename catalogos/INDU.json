@@ -1,653 +1,622 @@
 {
-  "I6494": {
-    "nombre": "DESARROLLO ORGANIZACIONAL",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#58db33"
-  },
+  "I5799": null,
+  "I5800": null,
+  "I5801": null,
   "I5802": {
-    "nombre": "ALGEBRA LINEAL",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#b61bee"
-  },
-  "I5817": {
-    "nombre": "BALANCES DE MATERIA Y ENERGIA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#f5950f"
-  },
-  "I5800": {
-    "nombre": "CALCULO DIFERENCIAL E INTEGRAL",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0ff5f1"
-  },
-  "I5874": {
-    "nombre": "DISEÑO DE EXPERIMENTOS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#ff75d3"
-  },
-  "I5809": {
-    "nombre": "ELECTRICIDAD Y MAGNETISMO",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0A84FF"
-  },
-  "I5814": {
-    "nombre": "ELEMENTOS DE DISEÑO DE EQUIPOS DE PROCESOS QUIMICOS",
+    "nombre": "ÁLGEBRA LINEAL",
     "creditos": 8,
     "prereq": "",
     "correq": "",
     "color": "#58db33"
   },
-  "I5812": {
-    "nombre": "FISICOQUIMICA PARA INGENIEROS I",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#b61bee"
-  },
-  "I5816": {
-    "nombre": "INTRODUCCION A LA INGENIERIA AMBIENTAL",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#f5950f"
-  },
-  "I5808": {
-    "nombre": "LABORATORIO DE MECANICA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0ff5f1"
-  },
-  "I5811": {
-    "nombre": "LABORATORIO DE QUIMICA PARA INGENIEROS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#ff75d3"
-  },
-  "I5818": {
-    "nombre": "MATEMATICAS APLICADAS A LA INGENIERIA QUIMICA I",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0A84FF"
-  },
-  "I5807": {
-    "nombre": "MECANICA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#58db33"
-  },
-  "I5849": {
-    "nombre": "MODULO DE AVANCE DEL PROYECTO I",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#b61bee"
-  },
-  "I5799": {
-    "nombre": "PRECALCULO",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#f5950f"
-  },
-  "I5801": {
-    "nombre": "PROBABILIDAD Y ESTADISTICA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0ff5f1"
-  },
-  "I5803": {
-    "nombre": "QUIMICA GENERAL I",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#ff75d3"
-  },
-  "I5804": {
-    "nombre": "QUIMICA GENERAL II",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0A84FF"
-  },
-  "I5805": {
-    "nombre": "QUIMICA ORGANICA I",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#58db33"
-  },
-  "I5806": {
-    "nombre": "QUIMICA ORGANICA II",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#b61bee"
-  },
-  "I5815": {
-    "nombre": "SEMINARIO DE INDUCCION PARA INGENIEROS QUIMICOS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#f5950f"
-  },
-  "I5876": {
-    "nombre": "CIENCIA E INGENIERIA DE LOS MATERIALES",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0ff5f1"
-  },
-  "I6484": {
-    "nombre": "HISTORIA DE LA TECNOLOGIA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#ff75d3"
-  },
-  "I5821": {
-    "nombre": "INTRODUCCION A LOS FENOMENOS DE TRANSPORTE",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0A84FF"
-  },
-  "I5820": {
-    "nombre": "MATEMATICAS APLICADAS A LA INGENIERIA QUIMICA II",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#58db33"
-  },
-  "I5819": {
-    "nombre": "TERMODINAMICA QUIMICA APLICADA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#b61bee"
-  },
-  "I5813": {
-    "nombre": "FISICOQUIMICA PARA INGENIEROS II",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#f5950f"
-  },
-  "I5822": {
-    "nombre": "LABORATORIO DE ANALISIS QUIMICO INSTRUMENTAL PARA INGENIEROS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0ff5f1"
-  },
-  "I5810": {
-    "nombre": "ADMINISTRACION DE RECURSOS HUMANOS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#ff75d3"
-  },
-  "I6487": {
-    "nombre": "ANALISIS CONTABLE",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0A84FF"
-  },
+  "I5803": null,
+  "I5804": null,
+  "I5805": null,
+  "I5806": null,
+  "I5807": null,
+  "I5808": null,
+  "I5809": null,
+  "I5810": null,
+  "I5811": null,
+  "I5812": null,
+  "I5813": null,
+  "I5814": null,
+  "I5815": null,
+  "I5816": null,
+  "I5817": null,
+  "I5818": null,
+  "I5819": null,
+  "I5820": null,
+  "I5821": null,
+  "I5822": null,
+  "I5823": null,
+  "I5824": null,
+  "I5825": null,
+  "I5826": null,
+  "I5827": null,
+  "I5828": null,
+  "I5829": null,
+  "I5830": null,
+  "I5831": null,
+  "I5832": null,
+  "I5833": null,
+  "I5834": null,
+  "I5835": null,
+  "I5836": null,
+  "I5837": null,
+  "I5838": null,
+  "I5839": null,
+  "I5840": null,
+  "I5841": null,
+  "I5842": null,
+  "I5843": null,
+  "I5844": null,
+  "I5845": null,
+  "I5846": null,
+  "I5847": null,
+  "I5848": null,
+  "I5849": null,
+  "I5850": null,
+  "I5851": null,
+  "I5852": null,
+  "I5853": null,
+  "I5855": null,
+  "I5856": null,
+  "I5857": null,
+  "I5858": null,
+  "I5859": null,
+  "I5860": null,
+  "I5861": null,
+  "I5862": null,
+  "I5864": null,
+  "I5865": null,
+  "I5867": null,
+  "I5868": null,
+  "I5869": null,
+  "I5870": null,
+  "I5871": null,
+  "I5872": null,
+  "I5873": null,
+  "I5874": null,
+  "I5875": null,
+  "I5876": null,
+  "I5877": null,
+  "I5878": null,
+  "I5879": null,
+  "I5880": null,
+  "I6483": null,
+  "I6484": null,
+  "I6486": null,
+  "I6487": null,
   "I6488": {
     "nombre": "CALIDAD TOTAL",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#58db33"
-  },
-  "I6489": {
-    "nombre": "CONTROL ESTADISTICO DE LA CALIDAD",
-    "creditos": 8,
+    "creditos": 7,
     "prereq": "",
     "correq": "",
     "color": "#b61bee"
   },
+  "I6489": null,
+  "I6490": null,
   "I6491": {
-    "nombre": "FINANZA",
-    "creditos": 8,
+    "nombre": "FINANZAS",
+    "creditos": 7,
     "prereq": "",
     "correq": "",
-    "color": "#f5950f"
+    "color": "#b61bee"
   },
-  "I6492": {
-    "nombre": "TEORIA DE DECISIONES",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0ff5f1"
-  },
+  "I6492": null,
   "I6493": {
-    "nombre": "PROBLEMAS SOCIOECONOMICOS Y POLITICOS DE MEXICO",
-    "creditos": 8,
+    "nombre": "PROBLEMAS SOCIOECONÓMICOS Y POLÍTICOS DE MÉXICO",
+    "creditos": 7,
     "prereq": "",
     "correq": "",
-    "color": "#ff75d3"
+    "color": "#b61bee"
   },
-  "I5823": {
-    "nombre": "MATEMATICAS APLICADAS A LA INGENIERIA QUIMICA III",
-    "creditos": 8,
+  "I6494": {
+    "nombre": "DESARROLLO ORGANIZACIONAL",
+    "creditos": 7,
     "prereq": "",
     "correq": "",
-    "color": "#0A84FF"
+    "color": "#b61bee"
   },
-  "I5824": {
-    "nombre": "MECANICA DE FLUIDOS",
+  "I6495": null,
+  "I7340": {
+    "nombre": "INTRODUCCIÓN A LA INGENIERÍA INDUSTRIAL",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7341": {
+    "nombre": "INTRODUCCIÓN DE CIRCUITOS ELÉCTRICOS",
+    "creditos": 9,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7342": {
+    "nombre": "DISEÑO DE EXPERIMENTOS",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7343": {
+    "nombre": "MÉTODOS NUMÉRICOS",
     "creditos": 8,
     "prereq": "",
     "correq": "",
     "color": "#58db33"
   },
-  "I5825": {
-    "nombre": "LABORATORIO DE MECANICA DE FLUIDOS",
+  "I7344": {
+    "nombre": "CÁLCULO DIFERENCIAL",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7345": {
+    "nombre": "CÁLCULO INTEGRAL",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7346": {
+    "nombre": "ECUACIONES DIFERENCIALES ORDINARIAS",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7347": {
+    "nombre": "ESTADÍSTICA",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7348": {
+    "nombre": "PROBABILIDAD",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7349": {
+    "nombre": "INTRODUCCIÓN A LAS MATEMÁTICAS DISCRETAS",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7350": {
+    "nombre": "ELECTROMAGNETISMO",
+    "creditos": 5,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7351": {
+    "nombre": "LABORATORIO DE ELECTROMAGNETISMO",
+    "creditos": 3,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7352": {
+    "nombre": "TALLER DE RESOLUCIÓN DE PROBLEMAS DE ELECTROMAGNETISMO",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7353": {
+    "nombre": "MECÁNICA",
+    "creditos": 5,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7354": {
+    "nombre": "LABORATORIO DE MECÁNICA",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7355": {
+    "nombre": "TALLER DE RESOLUCIÓN DE PROBLEMAS DE MECÁNICA",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7356": {
+    "nombre": "QUÍMICA BÁSICA",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7357": {
+    "nombre": "ADMINISTRACIÓN DE PERSONAL",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7358": {
+    "nombre": "DISEÑO DE SISTEMAS DE PRODUCCIÓN",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7359": {
+    "nombre": "ERGONOMÍA",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7360": {
+    "nombre": "INGENIERÍA DE ESTÁNDARES",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7361": {
+    "nombre": "INGENIERÍA DE MÉTODOS",
+    "creditos": 9,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7362": {
+    "nombre": "LABORATORIO DE ERGONOMÍA",
+    "creditos": 3,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7363": {
+    "nombre": "LABORATORIO DE INGENIERÍA DE MÉTODOS",
+    "creditos": 3,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7364": {
+    "nombre": "LEGISLACIÓN",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7365": {
+    "nombre": "PSICOLOGÍA INDUSTRIAL",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7366": {
+    "nombre": "SEGURIDAD E HIGIENE INDUSTRIAL",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7367": {
+    "nombre": "TALLER DE REDACCIÓN TÉCNICA",
+    "creditos": 4,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7368": {
+    "nombre": "TERMODINÁMICA",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7369": {
+    "nombre": "SEMINARIO DEL ESTUDIO DEL TRABAJO",
+    "creditos": 3,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7370": {
+    "nombre": "ADMINISTRACIÓN",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7371": {
+    "nombre": "CONTROL DE ALMACENES E INVENTARIOS",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7372": {
+    "nombre": "ELECTRÓNICA INDUSTRIAL",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7373": {
+    "nombre": "ELEMENTOS DE NEUMÁTICA E HIDRÁULICA",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7374": {
+    "nombre": "LABORATORIO DE AUTOMATIZACIÓN Y ROBÓTICA",
+    "creditos": 3,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7375": {
+    "nombre": "LOGÍSTICA Y CADENA DE SUMINISTRO",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7376": {
+    "nombre": "PLANEACIÓN Y CONTROL DE LA PRODUCCIÓN I",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7377": {
+    "nombre": "PLANEACIÓN Y CONTROL DE LA PRODUCCIÓN II",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7378": {
+    "nombre": "PROCESOS DE MANUFACTURA",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7379": {
+    "nombre": "SEMINARIO DE INGENIERÍA EN PRODUCCIÓN Y MANUFACTURA",
+    "creditos": 3,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7380": {
+    "nombre": "ASEGURAMIENTO Y ADMINISTRACIÓN DE LA CALIDAD",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7381": {
+    "nombre": "ÉTICA PROFESIONAL",
+    "creditos": 5,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7382": {
+    "nombre": "LABORATORIO DE CONTROL ESTADÍSTICO",
+    "creditos": 3,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7383": {
+    "nombre": "LABORATORIO DE METROLOGÍA",
+    "creditos": 3,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7384": {
+    "nombre": "SEMINARIO DE ADMINISTRACIÓN DE LA CALIDAD",
+    "creditos": 3,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7385": {
+    "nombre": "ANÁLISIS DE DECISIONES",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7386": {
+    "nombre": "INVESTIGACIONES DE OPERACIONES I",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7387": {
+    "nombre": "INVESTIGACIONES DE OPERACIONES II",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7388": {
+    "nombre": "LABORATORIO DE SIMULACIÓN",
+    "creditos": 3,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7389": {
+    "nombre": "SEMINARIO DE OPTIMIZACIÓN",
+    "creditos": 3,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7390": {
+    "nombre": "INGENIERÍA DE LOS MATERIALES",
     "creditos": 8,
     "prereq": "",
     "correq": "",
     "color": "#b61bee"
   },
-  "I5826": {
-    "nombre": "MANEJO Y SEPARACION MECANICA DE MATERIALES",
+  "I7391": {
+    "nombre": "DISEÑO ASISTIDO POR COMPUTADORA",
+    "creditos": 3,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7392": {
+    "nombre": "EVALUACIÓN ECONÓMICA",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7393": {
+    "nombre": "GESTIÓN AMBIENTAL",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7394": {
+    "nombre": "INGENIERÍA ECONÓMICA",
     "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7395": {
+    "nombre": "TALLER DE INVESTIGACIÓN",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7396": {
+    "nombre": "SEMINARIO DE EVALUACIÓN DE PROYECTOS",
+    "creditos": 3,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7397": {
+    "nombre": "PROYECTO MODULAR DE INGENIERÍA DEL ESTUDIO DEL TRABAJO",
+    "creditos": 2,
     "prereq": "",
     "correq": "",
     "color": "#f5950f"
   },
-  "I5827": {
-    "nombre": "LABORATORIO DE MANEJO Y SEPARACION MECANICA DE MATERIALES",
-    "creditos": 8,
+  "I7398": {
+    "nombre": "PROYECTO MODULAR DE INGENIERÍA EN PRODUCCIÓN Y MANUFACTURA",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7399": {
+    "nombre": "PROYECTO MODULAR DE ADMINISTRACIÓN DE LA CALIDAD",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7400": {
+    "nombre": "PROYECTO MODULAR DE OPTIMIZACIÓN",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7401": {
+    "nombre": "PROYECTO MODULAR DE EVALUACIÓN",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7403": {
+    "nombre": "MERCADOTECNIA",
+    "creditos": 7,
     "prereq": "",
     "correq": "",
     "color": "#0ff5f1"
   },
-  "I5828": {
-    "nombre": "INTRODUCCION A LA BIOTECNOLOGIA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#ff75d3"
-  },
-  "I5877": {
-    "nombre": "TRATAMIENTO DE AGUAS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0A84FF"
-  },
-  "I5831": {
-    "nombre": "LABORATORIO DE TRANSFERENCIA DE MASA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#58db33"
-  },
-  "I5850": {
-    "nombre": "MODULO DE AVANCE DEL PROYECTO II",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#b61bee"
-  },
-  "I5834": {
-    "nombre": "ETICA EN LA INDUSTRIA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#f5950f"
-  },
-  "I5832": {
-    "nombre": "TRANSFERENCIA DE CALOR",
-    "creditos": 8,
+  "I7404": {
+    "nombre": "PROGRAMACIÓN APLICADA",
+    "creditos": 7,
     "prereq": "",
     "correq": "",
     "color": "#0ff5f1"
   },
-  "I6490": {
-    "nombre": "ASEGURAMIENTO Y ADMINISTRACION DE LA CALIDAD",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#ff75d3"
-  },
-  "I5833": {
-    "nombre": "LABORATORIO DE TRANSFERENCIA DE CALOR",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0A84FF"
-  },
-  "I5830": {
-    "nombre": "TRANSFERENCIA DE MASA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#58db33"
-  },
-  "I5829": {
-    "nombre": "CINETICA QUIMICA Y CATALISIS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#b61bee"
-  },
-  "I5835": {
-    "nombre": "SEGURIDAD DE PROCESOS Y PREVENCION DE PERDIDAS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#f5950f"
-  },
-  "I5836": {
-    "nombre": "PROCESOS DE SEPARACION I",
-    "creditos": 8,
+  "I7405": {
+    "nombre": "FILOSOFÍA Y CIENCIA",
+    "creditos": 7,
     "prereq": "",
     "correq": "",
     "color": "#0ff5f1"
   },
-  "I5838": {
-    "nombre": "ANALISIS DE REACTORES QUIMICOS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#ff75d3"
-  },
-  "I5839": {
-    "nombre": "LABORATORIO DE REACTORES QUIMICOS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0A84FF"
-  },
-  "I5840": {
-    "nombre": "DISEÑO DE EQUIPO DE PROCESOS QUIMICOS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#58db33"
-  },
-  "I5841": {
-    "nombre": "SISTEMAS DE EXCELENCIA Y NORMATIVIDAD EN INGENIERIA QUIMICA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#b61bee"
-  },
-  "I5842": {
-    "nombre": "MODELADO DINAMICO Y OPTIMIZACION DE PROCESOS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#f5950f"
-  },
-  "I5853": {
-    "nombre": "CIENCIA E INGENIERIA DE LOS COLOIDES",
-    "creditos": 8,
+  "I7406": {
+    "nombre": "LIDERAZGO",
+    "creditos": 7,
     "prereq": "",
     "correq": "",
     "color": "#0ff5f1"
   },
-  "I5879": {
-    "nombre": "TEMAS SELECTOS EN INGENIERIA QUIMICA I",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#ff75d3"
-  },
-  "I5869": {
-    "nombre": "PROYECTO MODULAR DE FUNDAMENTOS DE PROCESOS DE TRANSFORMACION",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0A84FF"
-  },
-  "I5870": {
-    "nombre": "PROYECTO MODULAR DE FENOMENOLOGIA DE PROCESOS DE TRANSFORMACION",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#58db33"
-  },
-  "I5871": {
-    "nombre": "PROYECTO MODULAR DE PROCESOS DE TRANSFORMACION BASICOS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#b61bee"
-  },
-  "I5872": {
-    "nombre": "PROYECTO MODULAR DE SISTEMAS DE PROCESOS DE TRANSFORMACION",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#f5950f"
-  },
-  "IA896": {
-    "nombre": "PRACTICAS PROFESIONALES",
-    "creditos": 8,
+  "I7407": {
+    "nombre": "TALLER DE EXPRESIÓN ORAL",
+    "creditos": 4,
     "prereq": "",
     "correq": "",
     "color": "#0ff5f1"
   },
-  "I5837": {
-    "nombre": "LABORATORIO DE PROCESOS DE SEPARACION",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#ff75d3"
-  },
-  "I5843": {
-    "nombre": "PROCESOS DE SEPARACION II",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0A84FF"
-  },
-  "I5851": {
-    "nombre": "MODULO DE AVANCE DEL PROYECTO III",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#58db33"
-  },
-  "I6486": {
-    "nombre": "FILOSOFIA DE LA CIENCIA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#b61bee"
-  },
-  "I5856": {
-    "nombre": "ELECTROQUIMICA I",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#f5950f"
-  },
-  "I5848": {
-    "nombre": "INGENIERIA ECONOMICA",
-    "creditos": 8,
+  "I7408": {
+    "nombre": "DISEÑO DE ELEMENTOS DE MÁQUINAS",
+    "creditos": 7,
     "prereq": "",
     "correq": "",
     "color": "#0ff5f1"
   },
-  "I5857": {
-    "nombre": "ELECTROQUIMICA II",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#ff75d3"
-  },
-  "I5844": {
-    "nombre": "CONTROL DE PROCESOS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0A84FF"
-  },
-  "I5845": {
-    "nombre": "LABORATORIO DE CONTROL DE PROCESOS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#58db33"
-  },
-  "I5846": {
-    "nombre": "DISEÑO DE PLANTAS Y PROCESOS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#b61bee"
-  },
-  "I5847": {
-    "nombre": "INGENIERIA DE SERVICIOS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#f5950f"
-  },
-  "I5852": {
-    "nombre": "MODULO DE AVANCE DEL PROYECTO IV",
-    "creditos": 8,
+  "I7409": {
+    "nombre": "ECONOMÍA MATEMÁTICA",
+    "creditos": 7,
     "prereq": "",
     "correq": "",
     "color": "#0ff5f1"
   },
-  "I5858": {
-    "nombre": "INTRODUCCION A LA CIENCIA Y TECNOLOGIA DE POLIMEROS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#ff75d3"
-  },
-  "I5859": {
-    "nombre": "INTRODUCCION A LA TECNOLOGIA DE ALIMENTOS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0A84FF"
-  },
-  "I5860": {
-    "nombre": "INTRODUCCION A LA BIOINGENIERIA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#58db33"
-  },
-  "I5861": {
-    "nombre": "INTRODUCCION A LA INGENIERIA QUIMICA ADMINISTRATIVA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#b61bee"
-  },
-  "I5862": {
-    "nombre": "INTRODUCCION A LA CELULOSA Y PAPEL",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#f5950f"
-  },
-  "I6483": {
-    "nombre": "SEMINARIO DE TITULACION PARA INGENIEROS QUIMICOS",
-    "creditos": 8,
+  "I7410": {
+    "nombre": "INGENIERÍA DE SISTEMAS",
+    "creditos": 7,
     "prereq": "",
     "correq": "",
     "color": "#0ff5f1"
   },
-  "I5864": {
-    "nombre": "TECNOLOGIA DE ALIMENTOS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#ff75d3"
-  },
-  "I5867": {
-    "nombre": "CELULOSA Y PAPEL",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0A84FF"
-  },
-  "I5880": {
-    "nombre": "TEMAS SELECTOS EN INGENIERIA QUIMICA II",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#58db33"
-  },
-  "I5868": {
-    "nombre": "INGENIERIA AMBIENTAL",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#b61bee"
-  },
-  "I5865": {
-    "nombre": "BIOINGENIERIA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#f5950f"
-  },
-  "I6495": {
-    "nombre": "LEGISLACION",
-    "creditos": 8,
+  "I7473": {
+    "nombre": "PLANEACIÓN ESTRATÉGICA",
+    "creditos": 7,
     "prereq": "",
     "correq": "",
     "color": "#0ff5f1"
   },
-  "I5855": {
-    "nombre": "INTRODUCCION A LA PETROQUIMICA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#ff75d3"
-  },
-  "I5873": {
-    "nombre": "ALGORITMOS Y PROGRAMAS",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#0A84FF"
-  },
-  "I5878": {
-    "nombre": "INGENIERIA DE PROCESOS ASISTIDA POR COMPUTADORA",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#58db33"
-  },
-  "V2455": {
-    "nombre": "ANALISIS DE PROBLEMAS GLOBALES DEL SIGLO XXI",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#b61bee"
-  },
-  "I5875": {
-    "nombre": "CONTROL DE CALIDAD APLICADA A PROCESOS DE TRANSFORMACION",
-    "creditos": 8,
-    "prereq": "",
-    "correq": "",
-    "color": "#f5950f"
-  }
+  "IA896": null,
+  "V2455": null
 }

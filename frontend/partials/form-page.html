@@ -3,22 +3,61 @@
                 <h2>Catálogo y Registro</h2>
             </div>
 
-            <div class="buscador-container">
+            
+            <div id="tarjetaCodigo" class="buscador-container inicio-card">
+                <h3>Ingresa tu código</h3>
+                <p class="hint">Tu código de 9 dígitos es tu acceso: carga tu malla, tu horario y tus preferencias guardadas en la nube. Si es tu primera vez, inventa un código, anótalo y úsalo siempre.</p>
+                <div class="fila-agregar">
+                    <input type="text" id="inputCodigoSesion" inputmode="numeric" maxlength="9" placeholder="000000000" autocomplete="off">
+                    <button type="button" id="btnIngresarCodigo" class="btn-submit" onclick="ingresarCodigo()">Ingresar</button>
+                </div>
+                <p id="errorCodigoSesion" class="modal-err" style="display:none;">Debe ser exactamente 9 dígitos.</p>
+            </div>
+
+            <div id="sesionActiva" class="buscador-container" style="display:none;">
+                <h3>Sesión activa</h3>
+                <p class="hint"><span id="codigoSesionTexto">Sesión: código —</span></p>
+                <p class="hint">Respaldo automático activado: tu malla y tu horario se guardan solos después de cada cambio.</p>
+                <div class="inicio-acciones">
+                    <button type="button" class="btn-blue btn-sm" onclick="mostrarBloqueCarrera()">Cambiar carrera</button>
+                    <button type="button" class="btn-blue btn-sm" onclick="cambiarCodigoSesion()">Cambiar código</button>
+                </div>
+            </div>
+
+            <div id="bloqueCarrera" class="buscador-container" style="display:none;">
+                <div class="field">
+                    <label for="selectorCarrera">Tu carrera</label>
+                    <select id="selectorCarrera" onchange="seleccionarCarrera(this.value)">
+                        <option value="INQU">Ingeniería Química (INQU)</option>
+                        <option value="INDU">Ingeniería Industrial (INDU)</option>
+                        <option value="INME">Ingeniería Mecánica Eléctrica (INME)</option>
+                    </select>
+                </div>
+                <p class="hint">Al elegirla se cargará su malla recomendada y se descargará la oferta del ciclo actual.</p>
+                <button type="button" class="btn-green" onclick="cargarMallaDesdeBloque()">Cargar malla recomendada</button>
+            </div>
+
+<div id="tarjetaInicio" class="buscador-container inicio-card">
+                <h3>Empieza en 3 pasos</h3>
+                <p class="hint">Sigue este orden y en unos minutos tendrás tu horario. No se borra nada de lo que ya tengas.</p>
+                <ol class="pasos-inicio">
+                    <li id="pasoOferta" class="pendiente"><span class="paso-estado">○ Pendiente</span><div><strong>1. Cargar oferta académica</strong><span class="hint">La oferta del ciclo actual se descarga sola al elegir tu carrera.</span></div><button type="button" class="btn-blue btn-sm" onclick="cambiarPagina('horario-page')">Ir a Horarios</button></li>
+                    <li id="pasoMalla" class="pendiente"><span class="paso-estado">○ Pendiente</span><div><strong>2. Registrar tu malla</strong><span class="hint">Tu malla recomendada se carga sola al elegir tu carrera; también puedes agregar materias a mano.</span></div><button type="button" class="btn-blue btn-sm" onclick="abrirRegistroManual()">Registrar</button></li>
+                    <li id="pasoHorario" class="pendiente"><span class="paso-estado">○ Pendiente</span><div><strong>3. Generar tu horario</strong><span class="hint">Elige tus materias y deja que el generador busque opciones sin choques.</span></div><button type="button" class="btn-blue btn-sm" onclick="cambiarPagina('generador-page')">Ir al generador</button></li>
+                </ol>
+                <p id="inicioListo" class="hint" style="display: none;">✓ Ya tienes oferta, malla y horario. Puedes generar más opciones o ajustar tu horario actual.</p>
+                <div class="inicio-acciones">
+                    <button type="button" id="btnDemo" class="btn-green" onclick="cargarDatosDemo()">Probar con datos demo</button>
+                </div>
+                <p class="hint">Demo: 6 materias reales de INQU de 1er semestre (Cálculo, Álgebra, Química, Electricidad, Algoritmos y Elementos de Equipos). Solo agrega las que te falten.</p>
+            </div>
+
+            
+            <details id="detallesManual" class="buscador-container">
+                <summary>Registro manual / editar materia (avanzado)</summary>
                 <div class="catalogo-top">
                     <div class="field">
-                        <label for="selectorCarrera">1. Tu carrera</label>
-                        <select id="selectorCarrera" onchange="cambiarCatalogoCarrera()">
-                            <option value="INQU">Ingeniería Química (INQU)</option>
-                            <option value="INME">Ingeniería Mecánica (INME)</option>
-                            <option value="INDU">Ingeniería Industrial (INDU)</option>
-                            <option value="CUSTOM">Otra / Personalizado (Pegar JSON)</option>
-                        </select>
-                        <button type="button" class="btn-submit" onclick="cargarMallaDeCarrera(document.getElementById('selectorCarrera').value)" style="margin-top: 8px; padding: 8px; font-size: 12px; background: rgba(191, 90, 242, 0.2) !important; color: #BF5AF2 !important; border: 1px solid rgba(191, 90, 242, 0.4);">
-                            🔄 Restaurar Malla Oficial de esta Carrera
-                        </button>
-                    </div>
-                    <div class="field">
-                        <label for="buscadorCatalogo">2. Buscar materia en el catálogo</label>
+                        <label for="buscadorCatalogo">Buscar materia en el catálogo</label>
                         <input type="text" id="buscadorCatalogo" list="listaMaterias" placeholder="Escribe el nombre o la clave..." oninput="seleccionarDelCatalogo(this.value)" autocomplete="off">
                         <datalist id="listaMaterias"></datalist>
                     </div>
@@ -31,9 +70,7 @@
                     </button>
                     <textarea id="jsonCatalogo" rows="10" onchange="cargarDatalist()"></textarea>
                 </details>
-            </div>
-
-            <div class="formulario">
+<div class="formulario">
                 <h2 id="tituloFormulario">Registrar/Editar Materia</h2>
 
                 <div class="form-section">
@@ -113,8 +150,5 @@
                     <button id="btnCancelar" class="btn-submit" onclick="cancelarEdicion()" style="display: none;">Cancelar edición</button>
                 </div>
             </div>
-<<<<<<< HEAD
+            </details>
         </div>
-=======
-        </div>
->>>>>>> 3ae328de549bc005410742b2454bd3cc14e62a51

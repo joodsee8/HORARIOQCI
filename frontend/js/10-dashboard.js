@@ -11,7 +11,19 @@ function calcularImpacto(nrc, visitados = new Set()) {
 }
 
 function renderizarDashboard() {
-    if (materias.length === 0) return;
+    const vacioDash = document.getElementById('vacioDashboard');
+    if (materias.length === 0) {
+        const dSem = document.getElementById('dash-semestres'); if (dSem) dSem.innerText = '0';
+        const dCred = document.getElementById('dash-creditos'); if (dCred) dCred.innerText = '0 / ' + CREDITOS_TOTALES;
+        const dEfi = document.getElementById('dash-eficiencia'); if (dEfi) dEfi.innerText = '0%';
+        const cuellos = document.getElementById('listaCuellosBotella'); if (cuellos) cuellos.innerHTML = '';
+        if (vacioDash) {
+            vacioDash.style.display = 'block';
+            vacioDash.innerHTML = '<h3>Aún no hay datos para analizar</h3><p>Registra tus materias para ver tu avance, tus cuellos de botella y tu ruta crítica.</p><div class="empty-acciones"><button class="btn-submit" onclick="cambiarPagina(\'form-page\')">Registrar materia</button><button class="btn-green" onclick="cargarDatosDemo()">Probar con datos demo</button></div>';
+        }
+        return;
+    }
+    if (vacioDash) { vacioDash.style.display = 'none'; vacioDash.innerHTML = ''; }
 
     const maxSemestre = Math.max(...materias.map(m => m.semestre));
     document.getElementById('dash-semestres').innerText = maxSemestre;

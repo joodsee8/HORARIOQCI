@@ -2,9 +2,12 @@
 // 8. CONEXIÓN SIIAU Y HORARIOS MANUALES
 // =================================================================
 async function descargarOfertaAPI() {
-    const ciclo = document.getElementById('apiCiclo').value;
-    const centro = document.getElementById('apiCentro').value;
-    const carrera = document.getElementById('apiCarrera').value.trim().toUpperCase();
+    // Reintento manual del botón "Extraer oferta": si los campos están
+    // vacíos usa el ciclo actual (ver 15-sesion.js), centro CUCEI y la
+    // carrera activa.
+    const ciclo = document.getElementById('apiCiclo').value || (typeof cicloActual === 'function' ? cicloActual() : '202620');
+    const centro = document.getElementById('apiCentro').value || 'D';
+    const carrera = (document.getElementById('apiCarrera').value.trim().toUpperCase()) || (typeof obtenerCarreraActual === 'function' ? obtenerCarreraActual() : 'INQU');
     const estado = document.getElementById('estadoOferta');
 
     if(!carrera) { estado.className = 'estado-msg err'; estado.innerText = "Por favor ingresa la clave de la carrera."; return; }
@@ -22,10 +25,14 @@ async function descargarOfertaAPI() {
         if (cantidadMaterias === 0) { estado.className = 'estado-msg err'; estado.innerText = "No se encontraron materias."; return; }
 
         ofertaAcademica = datos; localStorage.setItem('oferta_udeg', JSON.stringify(ofertaAcademica));
+        if (typeof guardarMetaOferta === 'function') guardarMetaOferta(ciclo, centro, carrera);
         estado.className = 'estado-msg ok'; estado.innerText = `¡Éxito! Se sincronizaron ${cantidadMaterias} materias en tiempo real.`;
+        showToast('Oferta sincronizada: ' + cantidadMaterias + ' materias.', 'ok');
+        if (typeof actualizarOnboarding === 'function') actualizarOnboarding();
         cargarDatalistOferta(); renderizarHorario();
     } catch (error) {
         estado.className = 'estado-msg err'; estado.innerText = "Error de conexión. Asegúrate de que el servidor (server.ts) esté corriendo.";
+        showToast('Error de conexión con el servidor. Revisa que el backend esté corriendo.', 'error');
     }
 }
 
@@ -105,8 +112,8 @@ function reubicarMateriaInteligente(claveOriginal, nrcIgnorar) {
 // Recibe un arreglo de NRCs (strings) y regresa un objeto:
 // { "42298": { cupos: 40, disponibles: 39 }, "42295": { cupos: 20, disponibles: 20 }, ... }
 async function consultarCuposEnVivo(nrcs) {
-    const ciclo = document.getElementById('apiCiclo') ? document.getElementById('apiCiclo').value : '';
-    const centro = document.getElementById('apiCentro') ? document.getElementById('apiCentro').value : '';
+    const ciclo = document.getElementById('apiCiclo') && document.getElementById('apiCiclo').value ? document.getElementById('apiCiclo').value : (typeof cicloActual === 'function' ? cicloActual() : '202620');
+    const centro = document.getElementById('apiCentro') && document.getElementById('apiCentro').value ? document.getElementById('apiCentro').value : 'D';
     let carrera = document.getElementById('apiCarrera') ? document.getElementById('apiCarrera').value.trim().toUpperCase() : '';
 
     // Si falta la carrera (el campo apiCarrera está vacío), en vez de tronar el
@@ -132,7 +139,8 @@ async function consultarCuposEnVivo(nrcs) {
 // rechaza la promesa (quien llamó a consultarCuposEnVivo debe manejar ese error).
 const CARRERAS_DISPONIBLES = [
     { id: 'INQU', nombre: 'Ingeniería Química' },
-    { id: 'INDU', nombre: 'Ingeniería Industrial' }
+    { id: 'INDU', nombre: 'Ingeniería Industrial' },
+    { id: 'INME', nombre: 'Ingeniería Mecánica Eléctrica' }
 ];
 
 function pedirCarrera() {
@@ -181,29 +189,34 @@ function cerrarModalCarrera() {
     if (overlay) overlay.remove();
 }
 
-function agregarAlHorario() {
+async function agregarAlHorario() {
     let nrc = document.getElementById('nrcHorario').value.trim(); if(!nrc) return;
-    if(Object.keys(ofertaAcademica).length === 0) { alert("Sube el JSON de Oferta Académica del semestre."); return; }
-    if(!ofertaAcademica[nrc]) { alert("Ese NRC no existe en la base de datos cargada."); return; }
-    if(horarioActual.includes(nrc)) { alert("Esta materia ya está en tu horario."); return; }
+    if(Object.keys(ofertaAcademica).length === 0) { showToast("Primero descarga la oferta académica del semestre.", 'error'); return; }
+    if(!ofertaAcademica[nrc]) { showToast("Ese NRC no existe en la oferta cargada.", 'error'); return; }
+    if(horarioActual.includes(nrc)) { showToast("Esta materia ya está en tu horario.", 'info'); return; }
 
     let conflictos = verificarConflictoHorario(nrc);
     if(conflictos.length > 0) {
         let confNombres = conflictos.map(c => ofertaAcademica[c].materia).join(", ");
-        if(confirm(`Colisión detectada con: ${confNombres}.\n\n¿Reemplazar e intentar reubicar automáticamente?`)) {
+        const reemplazar = await confirmArcade({ titulo: 'Choque de horario', mensaje: 'Colisión detectada con: ' + confNombres + '. ¿Reemplazar e intentar reubicar automáticamente?', textoConfirmar: 'Sí, reemplazar', textoCancelar: 'Cancelar' });
+        if(reemplazar) {
             horarioActual = horarioActual.filter(x => !conflictos.includes(x)); horarioActual.push(nrc);
             conflictos.forEach(confNrc => {
                 let vieja = ofertaAcademica[confNrc]; let nrcSalvador = reubicarMateriaInteligente(vieja.clave, confNrc);
-                if(nrcSalvador) { horarioActual.push(nrcSalvador); alert(`Reubicación Exitosa: Se movió "${vieja.materia}" al NRC ${nrcSalvador}`); } 
-                else { alert(`Error: No se encontró horario libre para "${vieja.materia}". Fue removida.`); }
+                if(nrcSalvador) { horarioActual.push(nrcSalvador); showToast('Reubicación exitosa: "' + vieja.materia + '" se movió al NRC ' + nrcSalvador, 'ok'); }
+                else { showToast('No se encontró horario libre para "' + vieja.materia + '". Fue removida.', 'error'); }
             });
-        }
-    } else { horarioActual.push(nrc); }
+        } else { return; }
+    } else { horarioActual.push(nrc); showToast('NRC ' + nrc + ' agregado a tu horario.', 'ok'); }
 
     document.getElementById('nrcHorario').value = ''; guardarHorario(); renderizarHorario();
+    if (typeof actualizarOnboarding === 'function') actualizarOnboarding();
 }
 
-function limpiarHorario() { if(confirm("¿Estás seguro de vaciar el calendario de horarios?")) { horarioActual = []; guardarHorario(); renderizarHorario(); } }
+async function limpiarHorario() {
+    const vaciar = await confirmArcade({ titulo: 'Vaciar horario', mensaje: '¿Estás seguro de vaciar el calendario de horarios?', textoConfirmar: 'Sí, vaciar', textoCancelar: 'Cancelar' });
+    if(vaciar) { horarioActual = []; guardarHorario(); renderizarHorario(); if (typeof actualizarOnboarding === 'function') actualizarOnboarding(); showToast('Horario vaciado.', 'info'); }
+}
 
 function renderizarHorario() {
     const grid = document.getElementById('gridCalendario'); if(!grid) return;
@@ -215,6 +228,20 @@ function renderizarHorario() {
         for(let j=0; j<6; j++) { html += `<div class="cal-celda" style="grid-row:${row}; grid-column:${j+2};"></div>`; } 
     }
     grid.innerHTML = html;
+
+    const vacioHorario = document.getElementById('vacioHorario');
+    if (vacioHorario) {
+        if (Object.keys(ofertaAcademica).length === 0) {
+            vacioHorario.style.display = 'block';
+            vacioHorario.innerHTML = '<h3>Aún no has descargado la oferta</h3><p>Descarga la oferta académica arriba para ver horarios reales del SIIAU.</p><div class="empty-acciones"><button class="btn-green" onclick="cargarDatosDemo()">Probar con datos demo</button></div>';
+        } else if (horarioActual.length === 0) {
+            vacioHorario.style.display = 'block';
+            vacioHorario.innerHTML = '<h3>Tu horario está vacío</h3><p>Agrega un NRC arriba, o genera opciones automáticamente.</p><div class="empty-acciones"><button class="btn-submit" onclick="cambiarPagina(\'generador-page\')">Ir al generador</button></div>';
+        } else {
+            vacioHorario.style.display = 'none';
+            vacioHorario.innerHTML = '';
+        }
+    }
 
     if(Object.keys(ofertaAcademica).length === 0) return;
     

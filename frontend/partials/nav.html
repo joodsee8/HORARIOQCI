@@ -23,7 +23,7 @@
 
         <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="procesarArchivoCargado(event)">
 
-        <div class="acciones-respaldo">
+        <div class="acciones-respaldo" style="display:none;"> <!-- Respaldo manual oculto: ahora es automático tras cada cambio (2026-11-27) -->
             <button class="btn-respaldo btn-cargar" onclick="document.getElementById('fileInput').click()">Cargar respaldo</button>
             <button class="btn-respaldo btn-descargar" onclick="descargarRespaldo()">Descargar</button>
         </div>

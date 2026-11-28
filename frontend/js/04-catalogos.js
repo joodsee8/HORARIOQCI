@@ -1,25 +1,32 @@
 // =================================================================
 // 4. CATÁLOGOS Y FORMULARIOS
 // =================================================================
+// Solo INQU / INDU / INME. CUSTOM e ININ/INCO ya no se ofrecen (2026-11-27).
 async function cambiarCatalogoCarrera() {
-    const carrera = document.getElementById('selectorCarrera').value;
+    const sel = document.getElementById('selectorCarrera');
+    let carrera = sel ? sel.value : (localStorage.getItem('carreraSeleccionada') || 'INQU');
+    if (typeof CARRERAS_SOPORTADAS !== 'undefined' && CARRERAS_SOPORTADAS.indexOf(carrera) === -1) carrera = 'INQU';
+    if (sel) sel.value = carrera;
     const txtArea = document.getElementById('jsonCatalogo');
-    
-    if(carrera === 'CUSTOM') {
-        txtArea.value = '{\n  "CLAVE": {"nombre": "MATERIA NUEVA", "creditos": 8, "prereq": "", "correq": "", "color": "#a8a8a8"}\n}';
-        txtArea.disabled = false;
+
+    try {
+        const respuesta = await fetch(`${API_BASE_URL}/api/catalogo/${carrera}`);
+        if (!respuesta.ok) throw new Error("Catálogo no encontrado");
+        const datosJson = await respuesta.json();
+        if (txtArea) { txtArea.value = JSON.stringify(datosJson, null, 2); txtArea.disabled = true; }
         cargarDatalist();
-    } else {
+    } catch (error) {
+        // Fallback local: los catálogos también están en frontend/catalogos/
         try {
-            const respuesta = await fetch(`${API_BASE_URL}/api/catalogo/${carrera}`);
-            if (!respuesta.ok) throw new Error("Catálogo no encontrado");
-            const datosJson = await respuesta.json();
-            txtArea.value = JSON.stringify(datosJson, null, 2);
-            txtArea.disabled = true; 
+            const r2 = await fetch(`catalogos/${carrera}.json`);
+            if (!r2.ok) throw new Error();
+            const datosJson = await r2.json();
+            if (txtArea) { txtArea.value = JSON.stringify(datosJson, null, 2); txtArea.disabled = true; }
             cargarDatalist();
-        } catch (error) {
-            txtArea.value = `Error: Falta crear el archivo ${carrera}.json en la carpeta "catalogos".`;
-            document.getElementById('listaMaterias').innerHTML = ''; 
+        } catch (e2) {
+            if (txtArea) txtArea.value = `Error: no se pudo cargar el catálogo de ${carrera}. Revisa que el backend esté corriendo.`;
+            const dl = document.getElementById('listaMaterias');
+            if (dl) dl.innerHTML = '';
         }
 
         // Si el alumno todavía no tiene malla propia, se la cargamos sola en
@@ -29,6 +36,7 @@ async function cambiarCatalogoCarrera() {
         }
     }
     localStorage.setItem('carreraSeleccionada', carrera);
+    if (typeof actualizarCreditosCarrera === 'function') actualizarCreditosCarrera(carrera);
 }
 
 /**
@@ -71,7 +79,7 @@ async function cargarMallaDeCarrera(carrera, { preguntar = true } = {}) {
 }
 
 function generarCatalogoDesdeOferta() {
-    if(Object.keys(ofertaAcademica).length === 0) { alert("Primero extrae la oferta del SIIAU."); return; }
+    if(Object.keys(ofertaAcademica).length === 0) { showToast('Primero descarga la oferta del SIIAU (se descarga sola al elegir tu carrera).', 'info'); return; }
     const nuevoCatalogo = {};
     const paleta = ["#58db33", "#b61bee", "#f5950f", "#0ff5f1", "#ff75d3", "#0A84FF"];
     let colorIdx = 0;
@@ -88,11 +96,10 @@ function generarCatalogoDesdeOferta() {
             colorIdx++;
         }
     }
-    document.getElementById('selectorCarrera').value = 'CUSTOM';
     document.getElementById('jsonCatalogo').value = JSON.stringify(nuevoCatalogo, null, 2);
     document.getElementById('jsonCatalogo').disabled = false;
     cargarDatalist();
-    alert(`Catálogo auto-generado con ${Object.keys(nuevoCatalogo).length} materias únicas.`);
+    showToast(`Catálogo auto-generado con ${Object.keys(nuevoCatalogo).length} materias únicas.`, 'ok');
 }
 
 function cargarDatalist() {

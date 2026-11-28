@@ -30,10 +30,10 @@ function toggleGeneradorUI() {
 
 function cargarSemestreGenerador() {
     const sem = parseInt(document.getElementById('selSemestreGenerador').value);
-    if(isNaN(sem)) return alert("Selecciona un semestre válido de la lista.");
-    if(Object.keys(ofertaAcademica).length === 0) return alert("Sube el JSON de Oferta Académica en la pestaña Horarios primero.");
-    const matSemestre = materias.filter(m => m.semestre === sem && m.estado !== 'aprobada' && m.estado !== 'convalidada' && m.nrc !== 'SSINQU' && m.nrc !== 'IA896');
-    if(matSemestre.length === 0) return alert(`No hay materias pendientes por cursar en el semestre ${sem}.`);
+    if(isNaN(sem)) { showToast("Selecciona un semestre válido de la lista.", 'error'); return; }
+    if(Object.keys(ofertaAcademica).length === 0) { showToast("Primero descarga la oferta académica en la pestaña Horarios.", 'error'); return; }
+    const matSemestre = materias.filter(m => m.semestre === sem && m.estado !== 'aprobada' && m.estado !== 'convalidada' && !NRC_ESPECIALES.includes(m.nrc));
+    if(matSemestre.length === 0) { showToast(`No hay materias pendientes por cursar en el semestre ${sem}.`, 'info'); return; }
     
     let agregadas = 0; let noEncontradas = []; let omitidasOptativas = [];
     matSemestre.forEach(m => {
@@ -65,19 +65,15 @@ function cargarSemestreGenerador() {
     });
 
     renderizarListaGenerador(); actualizarListaMaestros();
-
-    let resumen = `Se agregaron ${agregadas} materias.`;
-    if (omitidasOptativas.length > 0) resumen += `\n\nOptativas omitidas (sin clave capturada):\n- ${omitidasOptativas.join('\n- ')}`;
-    if (noEncontradas.length > 0) resumen += `\n\nIgnoradas (No se ofertaron):\n- ${noEncontradas.join('\n- ')}`;
-    if (omitidasOptativas.length > 0 || noEncontradas.length > 0) alert(resumen);
+    if (omitidasOptativas.length > 0 || noEncontradas.length > 0) { showToast('Se agregaron ' + agregadas + ' materias.' + (omitidasOptativas.length > 0 ? ' Optativas omitidas (sin clave capturada): ' + omitidasOptativas.join(', ') : '') + (noEncontradas.length > 0 ? ' Ignoradas (no se ofertaron): ' + noEncontradas.join(', ') : ''), 'info'); } else if (agregadas > 0) { showToast('Se agregaron ' + agregadas + ' materias del semestre ' + sem + '.', 'ok'); }
 }
 
 function agregarCursoGenerador(val) {
     if(!val) return;
     let clave = val.split(' - ')[0].trim().toUpperCase(); let nombreMateria = "";
     for(let nrc in ofertaAcademica) { if(ofertaAcademica[nrc].clave === clave) { nombreMateria = ofertaAcademica[nrc].materia; break; } }
-    if(!nombreMateria) return alert("La materia no se encuentra en el JSON de oferta actual.");
-    if(cursosGenerador.find(c => c.clave === clave)) return alert("Ya agregaste esta materia.");
+    if(!nombreMateria) { showToast("La materia no se encuentra en la oferta actual.", 'error'); return; }
+    if(cursosGenerador.find(c => c.clave === clave)) { showToast("Ya agregaste esta materia.", 'info'); return; }
     cursosGenerador.push({ clave: clave, nombre: nombreMateria });
     document.getElementById('buscadorGenerador').value = ''; renderizarListaGenerador(); actualizarListaMaestros();
 }
@@ -197,11 +193,14 @@ function calcularPuntajeFavoritos(nrcs, favoritos) {
 // Generador de Horarios; el Comparador de Horarios lo reutiliza tal cual,
 // simplemente armando sus propios `gruposMaterias` (con un solo NRC fijo para
 // las materias que sí cumplen, y un pool de alternativas para las que no).
-function generarCombinaciones(gruposMaterias, prefs, { limite = 1500 } = {}) {
+async function generarCombinaciones(gruposMaterias, prefs, { limite = 1500, onProgress } = {}) {
     const resultados = [];
     const esMixto = (prefs.type === 'global' && prefs.turno === 'mixto');
+    let nodos = 0;
+    if (typeof onProgress === 'function') onProgress({ resultados: 0, nodos: 0, limite: limite });
 
-    function backtrack(index, horarioTemp) {
+    async function backtrack(index, horarioTemp) {
+        if (window.generadorCancelado) return;
         if (resultados.length >= limite) return;
         if (index === gruposMaterias.length) {
             const masDe7h = tieneMasDe7HorasSeguidas(horarioTemp);
@@ -210,15 +209,26 @@ function generarCombinaciones(gruposMaterias, prefs, { limite = 1500 } = {}) {
             return;
         }
         for (const nrc of gruposMaterias[index]) {
+            if (window.generadorCancelado) return;
             if (!choca(ofertaAcademica[nrc], horarioTemp)) {
                 horarioTemp.push(nrc);
-                backtrack(index + 1, horarioTemp);
+                await backtrack(index + 1, horarioTemp);
                 horarioTemp.pop();
+            }
+            nodos++;
+            if (nodos % 200 === 0) {
+                if (typeof onProgress === 'function') onProgress({ resultados: resultados.length, nodos: nodos, limite: limite });
+                await new Promise(function (res) { setTimeout(res, 0); });
             }
         }
     }
 
-    backtrack(0, []);
+    await backtrack(0, []);
+    if (typeof onProgress === 'function') onProgress({ resultados: resultados.length, nodos: nodos, limite: limite });
+    // El arreglo sigue siendo un arreglo (length, map, forEach intactos);
+    // la bandera viaja como propiedad para que ejecutarGenerador y el
+    // Comparador sepan si la búsqueda se canceló o llegó al límite.
+    resultados.cancelado = !!window.generadorCancelado;
     return resultados;
 }
 
@@ -238,14 +248,17 @@ function choca(cursoNuevo, listaNrcsActual) {
 }
 
 async function ejecutarGenerador() {
-    if(Object.keys(ofertaAcademica).length === 0) { alert("Sube primero el JSON de oferta en la pestaña Horarios."); return; }
-    if(cursosGenerador.length === 0) { alert("Agrega al menos una materia."); return; }
+    if(Object.keys(ofertaAcademica).length === 0) { showToast("Sube primero la oferta académica en la pestaña Horarios.", 'error'); return; }
+    if(cursosGenerador.length === 0) { showToast("Agrega al menos una materia.", 'error'); return; }
 
     const btn = document.getElementById('btnEjecutarGen');
+    const restaurarBoton = function () { if(btn) { btn.innerHTML = 'Generar Opciones'; btn.disabled = false; } };
+    window.generadorCancelado = false;
     if(btn) { btn.innerHTML = 'Filtrando maestros y horarios...'; btn.disabled = true; }
+    mostrarProgresoGenerador(5, 'Filtrando maestros y horarios…');
 
     let prefs = obtenerPreferencias(); let gruposMaterias = []; let errorFaltaOferta = false;
-    
+
     cursosGenerador.forEach(c => {
         let nrcsDisponibles = Object.keys(ofertaAcademica).filter(k => ofertaAcademica[k].clave === c.clave);
         let nrcsFiltrados = nrcsDisponibles.filter(nrc => respetaRestricciones(ofertaAcademica[nrc], prefs));
@@ -254,15 +267,17 @@ async function ejecutarGenerador() {
     });
 
     if(errorFaltaOferta) {
-        if(btn) { btn.innerHTML = 'Generar Opciones'; btn.disabled = false; }
-        return alert(`Imposible agendar:\n"${errorFaltaOferta}"\nTodos sus profes están vetados o no encajan en tus horas.`);
+        restaurarBoton(); ocultarProgresoGenerador();
+        showToast('Imposible agendar "' + errorFaltaOferta + '": todos sus profes están vetados o no encajan en tus horas.', 'error');
+        return;
     }
 
     const chkCupos = document.getElementById('chkCuposEnVivo');
     if (chkCupos && chkCupos.checked) {
         if(btn) btn.innerHTML = 'Consultando SIIAU en vivo...';
+        mostrarProgresoGenerador(25, 'Consultando cupos en vivo (SIIAU)…');
         let minCupos = parseInt(document.getElementById('minCuposVal').value) || 1;
-        let nrcsAProbar = gruposMaterias.flat(); 
+        let nrcsAProbar = gruposMaterias.flat();
 
         try {
             const dictCupos = await consultarCuposEnVivo(nrcsAProbar);
@@ -270,46 +285,68 @@ async function ejecutarGenerador() {
             for (let i = 0; i < gruposMaterias.length; i++) {
                 gruposMaterias[i] = gruposMaterias[i].filter(nrc => ((dictCupos[nrc] && dictCupos[nrc].disponibles) || 0) >= minCupos);
                 if (gruposMaterias[i].length === 0) {
-                    if(btn) { btn.innerHTML = 'Generar Opciones'; btn.disabled = false; }
-                    return alert(`Sin cupo:\n"${cursosGenerador[i].nombre}"\nNingún grupo disponible tiene ${minCupos} cupo(s) en este momento.`);
+                    restaurarBoton(); ocultarProgresoGenerador();
+                    showToast('Sin cupo: "' + cursosGenerador[i].nombre + '". Ningún grupo disponible tiene ' + minCupos + ' cupo(s) en este momento.', 'error');
+                    return;
                 }
             }
         } catch (error) {
-            if(btn) { btn.innerHTML = 'Generar Opciones'; btn.disabled = false; }
-            return alert("Error al conectar con el backend para checar cupos. Revisa tu terminal.");
+            restaurarBoton(); ocultarProgresoGenerador();
+            showToast("Error al conectar con el backend para checar cupos. Revisa tu terminal.", 'error');
+            return;
         }
     }
 
-    if(btn) btn.innerHTML = 'Armando combinaciones masivas...';
+    if(btn) btn.innerHTML = 'Armando combinaciones…';
+    mostrarProgresoGenerador(45, 'Armando combinaciones…');
 
-    setTimeout(() => {
-        todosLosResultados = generarCombinaciones(gruposMaterias, prefs);
-        window.prefsGeneradorGlobal = prefs;
-        let poolEfi = []; let poolFav = [];
+    todosLosResultados = await generarCombinaciones(gruposMaterias, prefs, {
+        onProgress: function (info) {
+            const pct = 45 + Math.min(50, Math.round((info.resultados / 1500) * 50));
+            mostrarProgresoGenerador(pct, 'Buscando combinaciones… ' + info.resultados + ' encontradas');
+        }
+    });
 
-        todosLosResultados.forEach(res => {
-            if (!res.masDe7h) { poolEfi.push(res.nrcs); }
-            poolFav.push(res.nrcs);
+    if (window.generadorCancelado || todosLosResultados.cancelado) {
+        restaurarBoton(); ocultarProgresoGenerador();
+        showToast('Generación cancelada. Se conservan los resultados anteriores.', 'info');
+        return;
+    }
+
+    window.prefsGeneradorGlobal = prefs;
+    let poolEfi = []; let poolFav = [];
+
+    todosLosResultados.forEach(res => {
+        if (!res.masDe7h) { poolEfi.push(res.nrcs); }
+        poolFav.push(res.nrcs);
+    });
+
+    window.resultadosEfi = poolEfi.sort((a, b) => calcularPuntajeHorario(b) - calcularPuntajeHorario(a));
+
+    if (prefs.favoritos.length > 0) {
+        window.resultadosFav = poolFav.sort((a, b) => {
+            let fA = calcularPuntajeFavoritos(a, prefs.favoritos); let fB = calcularPuntajeFavoritos(b, prefs.favoritos);
+            if(fB !== fA) return fB - fA; return calcularPuntajeHorario(b) - calcularPuntajeHorario(a);
         });
+        let topFavStrings = window.resultadosFav.slice(0, 30).map(arr => arr.join(','));
+        window.resultadosEfi = window.resultadosEfi.filter(arr => !topFavStrings.includes(arr.join(',')));
+    } else { window.resultadosFav = []; }
 
-        window.resultadosEfi = poolEfi.sort((a, b) => calcularPuntajeHorario(b) - calcularPuntajeHorario(a));
+    // Copias originales: los filtros reordenan/refiltran sin volver a generar.
+    window.resultadosFavOriginal = [...window.resultadosFav];
+    window.resultadosEfiOriginal = [...window.resultadosEfi];
 
-        if (prefs.favoritos.length > 0) {
-            window.resultadosFav = poolFav.sort((a, b) => {
-                let fA = calcularPuntajeFavoritos(a, prefs.favoritos); let fB = calcularPuntajeFavoritos(b, prefs.favoritos);
-                if(fB !== fA) return fB - fA; return calcularPuntajeHorario(b) - calcularPuntajeHorario(a);
-            });
-            let topFavStrings = window.resultadosFav.slice(0, 30).map(arr => arr.join(','));
-            window.resultadosEfi = window.resultadosEfi.filter(arr => !topFavStrings.includes(arr.join(',')));
-        } else { window.resultadosFav = []; }
-
-        resultadosMostrados = 0;
-        window.cardState = {};
-        document.getElementById('resultadosGenerador').innerHTML = '';
-        mostrarMasResultados();
-
-        if(btn) { btn.innerHTML = 'Generar Opciones'; btn.disabled = false; }
-    }, 50);
+    resultadosMostrados = 0;
+    window.cardState = {};
+    document.getElementById('resultadosGenerador').innerHTML = '';
+    if (typeof aplicarFiltrosGenerador === 'function') { aplicarFiltrosGenerador(); } else { mostrarMasResultados(); }
+    if (typeof renderizarFijados === 'function') renderizarFijados();
+    mostrarProgresoGenerador(100, '¡Listo! ' + todosLosResultados.length + ' combinaciones encontradas.');
+    setTimeout(ocultarProgresoGenerador, 900);
+    restaurarBoton();
+    const total = window.resultadosFav.length + window.resultadosEfi.length;
+    if (total > 0) showToast('Se encontraron ' + total + ' opciones de horario.', 'ok');
+    else showToast('No se encontró ninguna combinación sin choques.', 'info');
 }
 
 function calcularPuntajeHorario(nrcs) {
@@ -342,12 +379,14 @@ function cuerpoTarjeta(uid) {
     const res = state.nrcs; const index = state.index; const tag = state.tag;
 
     let scoreEfi = Math.round(calcularPuntajeHorario(res));
-    let scoreFav = calcularPuntajeFavoritos(res, window.prefsGeneradorGlobal.favoritos);
+    const favoritosPrefs = (window.prefsGeneradorGlobal && window.prefsGeneradorGlobal.favoritos) || [];
+    let scoreFav = calcularPuntajeFavoritos(res, favoritosPrefs);
+    const desglose = (typeof desgloseHorario === 'function') ? desgloseHorario(res) : null;
 
     let htmlList = '<ul class="opcion-lista">';
     res.forEach((nrc, posicion) => {
         let m = ofertaAcademica[nrc]; let hrs = m.horarios.map(h => `${h.dia} ${h.inicio}-${h.fin}`).join(' | ');
-        let esFav = window.prefsGeneradorGlobal.favoritos.includes(m.profesor?.trim()) ? pxIcon('star') + ' ' : '';
+        let esFav = favoritosPrefs.includes((m.profesor || '').trim()) ? pxIcon('star') + ' ' : '';
 
         // Si esta tarjeta trae un mapa de cupos (lo arma el Comparador de Horarios),
         // mostramos el badge; el Generador normal no lo pasa, así que no cambia su vista.
@@ -376,9 +415,11 @@ function cuerpoTarjeta(uid) {
             <div class="opcion-acciones">
                 <button type="button" class="btn-blue btn-sm" title="Exportar NRC a TXT (para el Registrador)" onclick='descargarTxtDeNrcs(${jsonArr}, "NRC_opcion${index + 1}.txt")'>${pxIcon('download')} TXT</button>
                 <button class="btn-green btn-sm" onclick='aplicarHorarioGenerado(${jsonArr})'>Aplicar</button>
+                <button type="button" class="btn-sm btn-fijar ${typeof esHorarioFijado === 'function' && esHorarioFijado(res) ? 'fijado' : ''}" onclick='toggleHorarioFijado(${jsonArr}, "${uid}")'>${typeof esHorarioFijado === 'function' && esHorarioFijado(res) ? '★ Fijado' : '☆ Fijar'}</button>
             </div>
         </div>
         <div class="opcion-score"><span class="fav">${pxIcon('star')} Favoritos: ${scoreFav}</span><span class="efi">${pxIcon('bolt')} Eficiencia: ${scoreEfi}</span></div>
+        ${desglose ? `<div class="opcion-desglose"><strong>${desglose.diasOcupados} días</strong> · Huecos: ${desglose.huecosMin} min · Primera: ${desglose.primera} · Última: ${desglose.ultima}</div>` : ''}
         <div class="mini-cal">${dibujarMiniCalendario(res)}</div>${htmlList}`;
 }
 
@@ -453,7 +494,10 @@ function dibujarMiniCalendario(arregloNrcs) {
     return html;
 }
 
-window.aplicarHorarioGenerado = function(arrNrcs) { if(confirm("¿Reemplazar tu horario actual con esta opción?")) { horarioActual = arrNrcs; guardarHorario(); cambiarPagina('horario-page'); } }
+window.aplicarHorarioGenerado = async function(arrNrcs) {
+    const aplicar = await confirmArcade({ titulo: 'Aplicar horario', mensaje: '¿Reemplazar tu horario actual con esta opción?', textoConfirmar: 'Sí, aplicar', textoCancelar: 'Cancelar' });
+    if(aplicar) { horarioActual = arrNrcs; guardarHorario(); cambiarPagina('horario-page'); showToast('Horario aplicado.', 'ok'); }
+};
 
 // =================================================================
 // 9b. CAMBIAR MAESTRO/HORARIO DENTRO DE UNA OPCIÓN GENERADA
@@ -651,7 +695,7 @@ function seleccionarNuevoMaestro(uid, posicion, nuevoNrc) {
 
     const otrasMaterias = state.nrcs.filter((_, i) => i !== posicion);
     if (choca(ofertaAcademica[nuevoNrc], otrasMaterias)) {
-        alert('Ese horario choca con otra materia de esta misma opción. Elige otro grupo.');
+        showToast('Ese horario choca con otra materia de esta misma opción. Elige otro grupo.', 'error');
         return;
     }
 

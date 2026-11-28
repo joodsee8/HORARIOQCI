@@ -193,6 +193,9 @@ app.get('/api/catalogo/:carrera', (req, res) => {
 // (un arreglo de materias).
 app.get('/api/malla/:carrera', (req, res) => {
     const carrera = req.params.carrera;
+    if (!['INQU', 'INDU', 'INME'].includes(carrera)) {
+        return res.status(404).json({ error: "Carrera no soportada" });
+    }
     const rutaArchivo = `./mallas/${carrera}.json`;
 
     if (fs.existsSync(rutaArchivo)) {
@@ -327,6 +330,7 @@ app.post('/api/consultar-cupos', async (req, res) => {
 
 // RASTREADOR DE RUTAS
 console.log("Rutas cargadas en memoria: /api/status, /api/respaldo/:codigo (POST/GET), /api/catalogo/:carrera, /api/malla/:carrera, /api/extraer-oferta, /api/consultar-cupos");
+
 
 // ENCENDEMOS EL MOTOR
 // ENCENDEMOS EL MOTOR

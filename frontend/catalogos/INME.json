@@ -1,0 +1,618 @@
+{
+  "I7406": {
+    "nombre": "LIDERAZGO",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7446": {
+    "nombre": "TALLER DE MEDICIONES MÉCANICAS ELÉCTRICAS",
+    "creditos": 5,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I5802": {
+    "nombre": "ÁLGEBRA LINEAL",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I6184": {
+    "nombre": "COMPORTAMIENTO HUMANO EN LAS ORGANIZACIONES",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I5799": {
+    "nombre": "PRECÁLCULO",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7370": {
+    "nombre": "ADMINISTRACIÓN",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7381": {
+    "nombre": "ÉTICA PROFESIONAL",
+    "creditos": 5,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I6920": {
+    "nombre": "PROBABILIDAD Y ESTADÍSTICA",
+    "creditos": 7,
+    "prereq": "I5802",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7412": {
+    "nombre": "ESTÁTICA",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7415": {
+    "nombre": "QUÍMICA BÁSICA",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7418": {
+    "nombre": "TALLER DE EXPRESIÓN ORAL Y ESCRITA",
+    "creditos": 3,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7421": {
+    "nombre": "CÁLCULO DIFERENCIAL E INTEGRAL",
+    "creditos": 8,
+    "prereq": "I5799",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7426": {
+    "nombre": "INGENIERÍA DE LOS MATERIALES",
+    "creditos": 8,
+    "prereq": "I7415",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7429": {
+    "nombre": "DIBUJO INDUSTRIAL ASISTIDO POR COMPUTADORA",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7464": {
+    "nombre": "SEMINARIO MODULAR I",
+    "creditos": 1,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I7465": {
+    "nombre": "SEMINARIO MODULAR II",
+    "creditos": 1,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I7438": {
+    "nombre": "INGENIERÍA DE COSTOS",
+    "creditos": 8,
+    "prereq": "I7370",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7420": {
+    "nombre": "CÁLCULO AVANZADO",
+    "creditos": 8,
+    "prereq": "I7421",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7423": {
+    "nombre": "MATEMÁTICAS AVANZADAS PARA INGENIERÍA",
+    "creditos": 7,
+    "prereq": "I7420",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7439": {
+    "nombre": "SISTEMAS AMBIENTALES I",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7424": {
+    "nombre": "INGENIERÍA TERMODINÁMICA",
+    "creditos": 10,
+    "prereq": "I7415",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7466": {
+    "nombre": "SEMINARIO MODULAR III",
+    "creditos": 1,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I7413": {
+    "nombre": "DINÁMICA",
+    "creditos": 8,
+    "prereq": "I7412",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7404": {
+    "nombre": "PROGRAMACIÓN APLICADA",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7448": {
+    "nombre": "SISTEMAS AMBIENTALES II",
+    "creditos": 7,
+    "prereq": "I7439",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7433": {
+    "nombre": "FLUIDOS",
+    "creditos": 7,
+    "prereq": "I7413",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7441": {
+    "nombre": "CINEMÁTICA Y DINÁMICA DE MÁQUINAS",
+    "creditos": 8,
+    "prereq": "I7413",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7467": {
+    "nombre": "SEMINARIO MODULAR IV",
+    "creditos": 1,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I7445": {
+    "nombre": "LABORATORIO DE MECÁNICA DE FLUIDOS",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "I7433",
+    "color": "#b61bee"
+  },
+  "I7422": {
+    "nombre": "ECUACIONES DIFERENCIALES ORDINARIAS",
+    "creditos": 7,
+    "prereq": "I7421",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7414": {
+    "nombre": "ELECTROMAGNETISMO PARA INGENIERÍA",
+    "creditos": 8,
+    "prereq": "I7416",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7417": {
+    "nombre": "ÓPTICA Y ACUSTICA",
+    "creditos": 8,
+    "prereq": "I7416",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7434": {
+    "nombre": "MECÁNICA DE MATERIALES",
+    "creditos": 7,
+    "prereq": "I7412",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7430": {
+    "nombre": "LABORATORIO DE CIRCUITOS ELÉCTRICOS I",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "I7427",
+    "color": "#b61bee"
+  },
+  "I7440": {
+    "nombre": "FORMACIÓN EMPRESARIAL",
+    "creditos": 7,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7468": {
+    "nombre": "SEMINARIO MODULAR V",
+    "creditos": 1,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I7419": {
+    "nombre": "MÉTODOS NUMÉRICOS",
+    "creditos": 8,
+    "prereq": "I7421",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7427": {
+    "nombre": "CIRCUITOS ELÉCTRICOS I",
+    "creditos": 8,
+    "prereq": "I7414",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7450": {
+    "nombre": "LABORATORIO DE MÁQUINAS HIDRÁULICAS",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "I7452",
+    "color": "#f5950f"
+  },
+  "I7452": {
+    "nombre": "MÁQUINAS HIDRÁULICAS",
+    "creditos": 7,
+    "prereq": "I7433",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7442": {
+    "nombre": "DISEÑO DE ELEMENTOS DE MÁQUINAS",
+    "creditos": 7,
+    "prereq": "I7441",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7451": {
+    "nombre": "LABORATORIO DE PROCESOS DE MANUFACTURA",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "I7453",
+    "color": "#f5950f"
+  },
+  "I7469": {
+    "nombre": "SEMINARIO MODULAR VI",
+    "creditos": 1,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I7453": {
+    "nombre": "PROCESOS DE MANUFACTURA",
+    "creditos": 9,
+    "prereq": "I7426",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7447": {
+    "nombre": "SISTEMAS NEUMÁTICOS E HIDRÁULICOS",
+    "creditos": 8,
+    "prereq": "I7424",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7431": {
+    "nombre": "LABORATORIO DE CIRCUITOS ELÉCTRICOS II",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "I7428",
+    "color": "#b61bee"
+  },
+  "I7428": {
+    "nombre": "CIRCUITOS ELÉCTRICOS II",
+    "creditos": 9,
+    "prereq": "I7427",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7443": {
+    "nombre": "INSTALACIONES ELÉCTRICAS E ILUMINACÍÓN",
+    "creditos": 7,
+    "prereq": "I7428",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7432": {
+    "nombre": "MÁQUINAS TÉRMICAS I",
+    "creditos": 8,
+    "prereq": "I7424",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7460": {
+    "nombre": "LABORATORIO DE MÁQUINAS ELÉCTRICAS I",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "I7455",
+    "color": "#f5950f"
+  },
+  "I7470": {
+    "nombre": "SEMINARIO MODULAR VII",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I7436": {
+    "nombre": "ELECTRÓNICA ANALÓGICA Y DIGITAL",
+    "creditos": 9,
+    "prereq": "I7427",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7425": {
+    "nombre": "INGENIERÍA DE CONTROL",
+    "creditos": 9,
+    "prereq": "I7428",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7455": {
+    "nombre": "MÁQUINAS ELÉCTRICAS I",
+    "creditos": 7,
+    "prereq": "I7428",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7454": {
+    "nombre": "MÁQUINAS TÉRMICAS II",
+    "creditos": 8,
+    "prereq": "I7432",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7444": {
+    "nombre": "INSTALACIONES MECÁNICAS",
+    "creditos": 6,
+    "prereq": "I7432",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7471": {
+    "nombre": "SEMINARIO MODULAR VIII",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I7457": {
+    "nombre": "SISTEMAS DE CONTROL SECUENCIAL",
+    "creditos": 6,
+    "prereq": "I7425",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7462": {
+    "nombre": "REDES ELÉCTRICAS",
+    "creditos": 8,
+    "prereq": "I7455",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7459": {
+    "nombre": "LABORATORIO DE MÁQUINAS ELÉCTRICAS II",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "I7456",
+    "color": "#f5950f"
+  },
+  "I7458": {
+    "nombre": "LABORATORIO DE SISTEMAS DE CONTROL SECUENCIAL",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "I7457",
+    "color": "#f5950f"
+  },
+  "I7456": {
+    "nombre": "MÁQUINAS ELÉCTRICAS II",
+    "creditos": 7,
+    "prereq": "I7455",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7577": {
+    "nombre": "FUENTES ALTERNAS DE ENERGIA",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7575": {
+    "nombre": "PROPIEDAD INTELECTUAL",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I7463": {
+    "nombre": "SUBESTACIONES ELÉCTRICAS",
+    "creditos": 8,
+    "prereq": "I7455",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7461": {
+    "nombre": "REFRIGERACIÓN Y AIRE ACONDICIONADO",
+    "creditos": 7,
+    "prereq": "I7435",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7437": {
+    "nombre": "AUTOMATIZACIÓN",
+    "creditos": 9,
+    "prereq": "I7436",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7472": {
+    "nombre": "SEMINARIO MODULAR IX",
+    "creditos": 2,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I7561": {
+    "nombre": "SISTEMAS Y EQUIPOS DE CONTROL DE CONTAMINACION AMBIENTAL",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7563": {
+    "nombre": "MANUFACTURA AVANZADA",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I7566": {
+    "nombre": "ROBOTICA INDUSTRIAL",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#ff75d3"
+  },
+  "I7569": {
+    "nombre": "EQUIPOS PARA TRANSFERENCIA DE CALOR",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#0A84FF"
+  },
+  "I7570": {
+    "nombre": "AERODINAMICA",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7571": {
+    "nombre": "DISEÑO HERRAMENTAL",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7580": {
+    "nombre": "INGENIERIA ECONOMICA",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I7581": {
+    "nombre": "PSICOLOGIA INDUSTRIAL",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I7478": {
+    "nombre": "DISEÑO DE MAQUINAS",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#ff75d3"
+  },
+  "I7568": {
+    "nombre": "DISEÑO Y MANUFACTURA CAD-CAM",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#0A84FF"
+  },
+  "I7565": {
+    "nombre": "ELECTRONICA INDUSTRIAL",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "V2455": {
+    "nombre": "ANALISIS DE PROBLEMAS GLOBALES DEL SIGLO XXI",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7416": {
+    "nombre": "TÓPICOS DE FÍSICA",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I7435": {
+    "nombre": "TRANSFERENCIA DE CALOR",
+    "creditos": 10,
+    "prereq": "I7424",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7449": {
+    "nombre": "TEORÍA ELECTROMAGNÉTICA PARA MÁQUINAS",
+    "creditos": 8,
+    "prereq": "I7414",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I7474": {
+    "nombre": "PROYECTO MODULAR DE ELEMENTOS Y EQUIPOS MECÁNICOS",
+    "creditos": 2,
+    "prereq": "I7442",
+    "correq": "",
+    "color": "#ff5c5c"
+  },
+  "I7475": {
+    "nombre": "PROYECTO MODULAR DE MÓDULO DE ELEMENTOS Y EQUIPOS ELÉCTRICOS",
+    "creditos": 2,
+    "prereq": "I7455",
+    "correq": "",
+    "color": "#ff5c5c"
+  },
+  "I7476": {
+    "nombre": "PROYECTO MODULAR DE AUTOMATIZACIÓN DE SISTEMAS ELECTROMECÁNICOS",
+    "creditos": 2,
+    "prereq": "I7437",
+    "correq": "",
+    "color": "#ff5c5c"
+  },
+  "I7477": {
+    "nombre": "PROYECTO MODULAR DE PLANTAS INDUSTRIALES E INSTALACIONES DE SERVICIOS",
+    "creditos": 2,
+    "prereq": "I7454",
+    "correq": "",
+    "color": "#ff5c5c"
+  },
+  "I5984": {
+    "nombre": "PRÁCTICAS PROFESIONALES",
+    "creditos": 20,
+    "prereq": "",
+    "correq": "",
+    "color": "#6b8e23"
+  }
+}

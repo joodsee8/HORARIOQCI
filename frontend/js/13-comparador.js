@@ -105,6 +105,7 @@ function obtenerPreferenciasParaComparador() {
 
 async function ejecutarComparador() {
     if (!window.cardState) window.cardState = {};
+    window.generadorCancelado = false; // el motor async revisa esta bandera
 
     if (Object.keys(ofertaAcademica).length === 0) {
         alert('Primero extrae la oferta académica en la pestaña "Armador de Horarios" (botón "Extraer Oferta").');
@@ -250,7 +251,7 @@ async function ejecutarComparador() {
     // MISMO motor que el Generador de Horarios (generarCombinaciones), solo
     // que aquí casi todos los "grupos" traen un único NRC fijo (las materias
     // que sí cumplen) y solo las que fallan traen un pool de alternativas.
-    const combos = generarCombinaciones(gruposMaterias, prefs);
+    const combos = await generarCombinaciones(gruposMaterias, prefs);
 
     if (combos.length === 0) {
         renderizarComparadorSinCombinacion(fallas, nrcsNoEncontrados);

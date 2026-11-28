@@ -67,8 +67,8 @@
                     <select id="carreraCupos">
                         <option value="">Selecciona tu carrera</option>
                         <option value="INQU">Ingeniería Química</option>
-                        <option value="INME">Ingeniería Mecánica Eléctrica</option>
                         <option value="INDU">Ingeniería Industrial</option>
+                        <option value="INME">Ingeniería Mecánica Eléctrica</option>
                     </select>
                 </div>
 
@@ -79,6 +79,45 @@
             </div>
 
             <button id="btnEjecutarGen" class="btn-submit btn-block btn-generar" onclick="ejecutarGenerador()">Generar opciones</button>
+
+            <div id="progresoGenerador" class="progreso-generador" style="display: none;">
+                <div class="progreso-barra"><div id="barraProgresoGenerador" class="progreso-relleno" style="width: 0%;"></div></div>
+                <div class="progreso-fila">
+                    <span id="textoProgresoGenerador" class="hint">Buscando combinaciones…</span>
+                    <button type="button" id="btnCancelarGenerador" class="btn-danger btn-sm" style="display: none;" onclick="cancelarGenerador()">Cancelar</button>
+                </div>
+            </div>
+
+            <div id="seccionFijados" class="buscador-container" style="display: none;">
+                <h3 class="cupos-titulo">★ Horarios fijados</h3>
+                <p class="hint">Estos horarios quedan guardados en este dispositivo, aunque recargues la página.</p>
+                <div id="listaHorariosFijados" class="gen-resultados-grid"></div>
+            </div>
+
+            <div class="buscador-container filtros-generador">
+                <h3 class="cupos-titulo">Ordenar y filtrar resultados</h3>
+                <p class="hint">Se aplican a las opciones ya generadas, sin volver a generar.</p>
+                <div class="filtros-fila">
+                    <div class="field">
+                        <label for="selOrdenGenerador">Ordenar por</label>
+                        <select id="selOrdenGenerador">
+                            <option value="eficiencia">Eficiencia</option>
+                            <option value="menos-dias">Menos días</option>
+                            <option value="menos-huecos">Menos huecos</option>
+                            <option value="salida-temprana">Salida más temprana</option>
+                            <option value="mas-favoritos">Más favoritos</option>
+                        </select>
+                    </div>
+                    <label class="chk"><input type="checkbox" id="chkSinSabado"> <span>Sin sábado</span></label>
+                    <label class="chk"><input type="checkbox" id="chkSinHuecosLargos"> <span>Sin huecos largos (&gt; 60 min)</span></label>
+                    <label class="chk"><input type="checkbox" id="chkSoloFijados"> <span>Solo fijados</span></label>
+                </div>
+                <details class="explica-puntaje">
+                    <summary>¿Cómo se calcula la eficiencia?</summary>
+                    <p>Eficiencia = (6 − días ocupados) × 100 + 200 si no hay clases el sábado − (huecos totales en minutos ÷ 30) × 10.</p>
+                    <p>Ejemplo: un horario de 4 días, sin sábado y con 60 minutos de huecos suma (6 − 4) × 100 + 200 − (60 ÷ 30) × 10 = 380. Más puntos = menos días, menos huecos y sin sábado.</p>
+                </details>
+            </div>
 
             <div id="resultadosGenerador"></div>
             <div id="contenedorCargarMas" class="carga-mas" style="display: none;">

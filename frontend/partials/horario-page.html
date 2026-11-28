@@ -5,7 +5,7 @@
 
             <div class="buscador-container">
                 <h3>Descargar oferta académica</h3>
-                <p class="hint">Conecta con el servidor para extraer los horarios más recientes del SIIAU en tiempo real.</p>
+                <p class="hint">La oferta del ciclo actual se descarga sola al elegir tu carrera. Este botón es solo para reintentarlo manualmente.</p>
 
                 <div class="formulario-dinamico">
                     <div class="field">
@@ -50,7 +50,8 @@
                 </div>
             </div>
 
-            <p class="hint swipe-hint"><span data-pxi="chev"></span> Desliza para ver toda la semana</p>
+            <p class="hint swipe-hint">            <div id="vacioHorario" class="empty-state" style="display: none;"></div>
+<span data-pxi="chev"></span> Desliza para ver toda la semana</p>
             <div class="cal-scroll">
                 <div class="calendario-container" id="gridCalendario"></div>
             </div>

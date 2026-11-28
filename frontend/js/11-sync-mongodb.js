@@ -39,6 +39,8 @@ function guardarCodigoRespaldo(codigo) {
 }
 
 function cambiarCodigoRespaldo() {
+    // La tarjeta de ingreso de código vive en Registro (15-sesion.js).
+    if (typeof cambiarCodigoSesion === 'function') { cambiarCodigoSesion(); return; }
     localStorage.removeItem(CLAVE_CODIGO_RESPALDO);
     actualizarUiCodigoRespaldo();
 }
@@ -119,83 +121,160 @@ function cerrarModalCodigo() {
 }
 
 // --- Subir respaldo ---
+// Envoltorio fino (por compatibilidad) sobre subirRespaldoSilencioso.
+// Los botones manuales están ocultos; el respaldo normal es automático.
 
 async function respaldarEnNube() {
-    const btn = event.currentTarget; const originalText = btn.innerHTML; const lastSyncTxt = document.getElementById('lastSync');
+    const evt = (typeof event !== 'undefined') ? event : null;
+    const btn = evt ? evt.currentTarget : null;
+    const originalText = btn ? btn.innerHTML : '';
 
     let codigo;
     try { codigo = await obtenerOPedirCodigo(); } catch (e) { return; } // el usuario cerró el modal sin escribir nada
 
-    btn.disabled = true; btn.style.opacity = "0.7"; btn.innerHTML = pxIcon('hourglass') + ' Subiendo...';
+    if (btn) { btn.disabled = true; btn.style.opacity = "0.7"; btn.innerHTML = pxIcon('hourglass') + ' Subiendo...'; }
 
-    const payload = {
-        carrera: localStorage.getItem('carreraSeleccionada') || '',
-        materias,
-        horarioActual
-    };
+    const ok = await subirRespaldoSilencioso(codigo);
 
-    try {
-        const respuesta = await fetch(`${API_BASE_URL}/api/respaldo/${codigo}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-        if (!respuesta.ok) throw new Error();
-
+    if (!btn) return;
+    if (ok) {
         btn.classList.add('btn-green'); btn.innerHTML = pxIcon('check') + ' ¡Hecho!';
-        lastSyncTxt.innerText = `Último respaldo: ${new Date().toLocaleTimeString()}`;
         setTimeout(() => { btn.classList.remove('btn-green', 'btn-danger'); btn.innerHTML = originalText; btn.disabled = false; btn.style.opacity = "1"; }, 2000);
-    } catch (error) {
+    } else {
         btn.classList.add('btn-danger'); btn.innerHTML = pxIcon('x') + ' Error de red';
         setTimeout(() => { btn.classList.remove('btn-green', 'btn-danger'); btn.innerHTML = originalText; btn.disabled = false; btn.style.opacity = "1"; }, 3000);
     }
 }
 
 // --- Bajar respaldo ---
+// Envoltorio fino (por compatibilidad) sobre descargarRespaldoPorCodigo.
+// Usa confirmArcade y aplicarDatosRespaldo (15-sesion.js).
 
 async function restaurarDesdeNube() {
-    const btn = event.currentTarget; const originalText = btn.innerHTML;
+    const evt = (typeof event !== 'undefined') ? event : null;
+    const btn = evt ? evt.currentTarget : null;
+    const originalText = btn ? btn.innerHTML : '';
 
     let codigo;
     try { codigo = await obtenerOPedirCodigo(); } catch (e) { return; }
 
-    btn.disabled = true; btn.style.opacity = "0.7"; btn.innerHTML = pxIcon('hourglass') + ' Buscando...';
+    if (btn) { btn.disabled = true; btn.style.opacity = "0.7"; btn.innerHTML = pxIcon('hourglass') + ' Buscando...'; }
+    const restaurarBoton = () => { if (btn) { btn.disabled = false; btn.style.opacity = "1"; btn.innerHTML = originalText; } };
 
     try {
-        const respuesta = await fetch(`${API_BASE_URL}/api/respaldo/${codigo}`);
+        const res = await descargarRespaldoPorCodigo(codigo);
 
-        if (respuesta.status === 404) {
-            alert('No hay ningún respaldo guardado con ese código todavía. Usa "Subir" primero.');
-            btn.disabled = false; btn.style.opacity = "1"; btn.innerHTML = originalText;
+        if (!res.encontrado) {
+            showToast('No hay ningún respaldo guardado con ese código todavía. Sube uno primero.', 'info');
+            restaurarBoton();
             return;
         }
-        if (!respuesta.ok) throw new Error();
-
-        const datos = await respuesta.json();
+        const datos = res.datos;
         const fecha = datos.actualizadoEn ? new Date(datos.actualizadoEn).toLocaleString() : 'fecha desconocida';
 
-        if (!confirm(`Se encontró un respaldo del ${fecha}.\n¿Reemplazar tu malla y horario actuales con esa información?`)) {
-            btn.disabled = false; btn.style.opacity = "1"; btn.innerHTML = originalText;
-            return;
-        }
+        const ok = await confirmArcade({
+            titulo: 'Restaurar respaldo',
+            mensaje: 'Se encontró un respaldo del ' + fecha + '. ¿Reemplazar tu malla y horario actuales con esa información?',
+            textoConfirmar: 'Sí, restaurar',
+            textoCancelar: 'Cancelar'
+        });
+        if (!ok) { restaurarBoton(); return; }
 
-        materias = datos.materias || [];
-        horarioActual = datos.horarioActual || [];
-        if (datos.carrera) localStorage.setItem('carreraSeleccionada', datos.carrera);
-
-        sanitizarDatosGuardados();
-        guardarDatos();
-        guardarHorario();
-        actualizarVistas();
-        renderizarHorario(); // actualizarVistas() no repinta el calendario semanal; hay que forzarlo aparte
+        const carrera = aplicarDatosRespaldo(datos);
         if (document.getElementById('dashboard-page')?.classList.contains('active')) renderizarDashboard();
+        await cambiarCatalogoCarrera();
+        await asegurarOfertaActual(carrera);
 
-        btn.classList.add('btn-green'); btn.innerHTML = pxIcon('check') + ' ¡Listo!';
-        setTimeout(() => { btn.classList.remove('btn-green', 'btn-danger'); btn.innerHTML = originalText; btn.disabled = false; btn.style.opacity = "1"; }, 2000);
+        if (btn) {
+            btn.classList.add('btn-green'); btn.innerHTML = pxIcon('check') + ' ¡Listo!';
+            setTimeout(() => { btn.classList.remove('btn-green', 'btn-danger'); btn.innerHTML = originalText; btn.disabled = false; btn.style.opacity = "1"; }, 2000);
+        }
     } catch (error) {
-        btn.classList.add('btn-danger'); btn.innerHTML = pxIcon('x') + ' Error de red';
-        setTimeout(() => { btn.classList.remove('btn-green', 'btn-danger'); btn.innerHTML = originalText; btn.disabled = false; btn.style.opacity = "1"; }, 3000);
+        showToast('Error de red al buscar el respaldo.', 'error');
+        if (btn) {
+            btn.classList.add('btn-danger'); btn.innerHTML = pxIcon('x') + ' Error de red';
+            setTimeout(() => { btn.classList.remove('btn-green', 'btn-danger'); btn.innerHTML = originalText; btn.disabled = false; btn.style.opacity = "1"; }, 3000);
+        }
     }
 }
 
 actualizarUiCodigoRespaldo();
+
+
+// =================================================================
+// RESPALDO AUTOMÁTICO (sin botones): 2026-11-27
+// Los botones manuales Subir/Bajar están ocultos en la UI; estas
+// funciones sin UI son las que usa el resto de la app.
+// =================================================================
+
+// Sube el respaldo actual sin tocar la UI. NO llama a guardarDatos ni
+// a guardarHorario (sin bucle). Devuelve true si se guardó, false si no.
+async function subirRespaldoSilencioso(codigo) {
+    codigo = codigo || obtenerCodigoGuardado();
+    if (!codigo || !REGEX_CODIGO_RESPALDO.test(codigo)) return false;
+    try {
+        const respuesta = await fetch(`${API_BASE_URL}/api/respaldo/${codigo}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                carrera: localStorage.getItem('carreraSeleccionada') || '',
+                materias: materias,
+                horarioActual: horarioActual
+            })
+        });
+        if (!respuesta.ok) throw new Error();
+        actualizarEstadoRespaldo('ok');
+        return true;
+    } catch (e) {
+        actualizarEstadoRespaldo('offline');
+        return false;
+    }
+}
+
+// Descarga el respaldo de un código. Devuelve { encontrado: true, datos }
+// con 200, { encontrado: false } con 404, y lanza (throw) si no hay red.
+// No toca la UI ni los datos locales: quien llama decide qué hacer.
+async function descargarRespaldoPorCodigo(codigo) {
+    const respuesta = await fetch(`${API_BASE_URL}/api/respaldo/${codigo}`);
+    if (respuesta.status === 404) return { encontrado: false };
+    if (!respuesta.ok) throw new Error('Error en el servidor');
+    const datos = await respuesta.json();
+    return { encontrado: true, datos: datos };
+}
+
+// --- Motor de respaldo automático con debounce (~2 s) ---
+
+let _respaldoTimer = null;
+let _respaldoEnCurso = false;
+let _respaldoPendiente = false;
+
+// Se llama desde guardarDatos()/guardarHorario() (01-variables.js).
+// Solo hace algo si hay código guardado.
+function programarRespaldoAutomatico() {
+    if (!obtenerCodigoGuardado()) return;
+    clearTimeout(_respaldoTimer);
+    _respaldoTimer = setTimeout(ejecutarRespaldoAutomatico, 2000);
+}
+
+async function ejecutarRespaldoAutomatico() {
+    const codigo = obtenerCodigoGuardado();
+    if (!codigo) return;
+    if (_respaldoEnCurso) { _respaldoPendiente = true; return; }
+    _respaldoEnCurso = true;
+    await subirRespaldoSilencioso(codigo);
+    _respaldoEnCurso = false;
+    if (_respaldoPendiente) { _respaldoPendiente = false; ejecutarRespaldoAutomatico(); }
+}
+
+// Actualiza el panel de estado (#lastSync + LED). Silencioso: sin toasts.
+function actualizarEstadoRespaldo(estado) {
+    const lastSyncTxt = document.getElementById('lastSync');
+    const led = document.getElementById('statusLed');
+    if (estado === 'ok') {
+        if (lastSyncTxt) lastSyncTxt.innerText = 'Último respaldo: ' + new Date().toLocaleTimeString();
+        if (led) { led.classList.add('on'); led.title = 'Servidor en línea'; }
+    } else {
+        if (lastSyncTxt) lastSyncTxt.innerText = 'Sin conexión, se reintentará en el próximo cambio';
+        if (led) { led.classList.remove('on'); led.title = 'Servidor fuera de línea'; }
+    }
+}

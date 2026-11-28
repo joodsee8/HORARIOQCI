@@ -107,6 +107,9 @@ function agregarMateria() {
 
 function editarMateria(nrc) {
     const m = materias.find(x => x.nrc === nrc); if (!m) return;
+    // El formulario manual vive dentro de un <details> cerrado: ábrelo
+    // antes de rellenarlo (2026-11-27).
+    const det = document.getElementById('detallesManual'); if (det) det.open = true;
     document.getElementById('nrc').value = m.nrc; document.getElementById('nombre').value = m.nombre; document.getElementById('semestre').value = m.semestre;
     document.getElementById('letra').value = m.letra; document.getElementById('apertura').value = m.apertura || 'ambos'; document.getElementById('creditos').value = m.creditos;
     document.getElementById('estado').value = m.estado || 'pendiente'; document.getElementById('calificacion').value = m.calificacion || '';
@@ -115,6 +118,7 @@ function editarMateria(nrc) {
     document.getElementById('tituloFormulario').innerText = `Editando: ${m.nombre}`;
     const btnGuardar = document.getElementById('btnSubmit'); btnGuardar.innerText = "Actualizar Materia"; btnGuardar.classList.add('btn-warn');
     document.getElementById('btnCancelar').style.display = "block"; document.getElementById('buscadorCatalogo').value = ''; cambiarPagina('form-page');
+    const form = document.querySelector('.formulario'); if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function cancelarEdicion() {
@@ -126,8 +130,11 @@ function cancelarEdicion() {
     actualizarColumnaAutomatica();
 }
 
-function eliminarMateria(nrc) {
-    if (confirm(`¿Eliminar esta materia?`)) { materias.splice(materias.findIndex(m => m.nrc === nrc), 1); guardarDatos(); actualizarVistas(); }
+async function eliminarMateria(nrc) {
+    const mat = materias.find(function (x) { return x.nrc === nrc; });
+    const nombre = mat ? mat.nombre : nrc;
+    const eliminar = await confirmArcade({ titulo: 'Eliminar materia', mensaje: '¿Eliminar "' + nombre + '" de tu malla?', textoConfirmar: 'Sí, eliminar', textoCancelar: 'Cancelar' });
+    if (eliminar) { materias.splice(materias.findIndex(function (x) { return x.nrc === nrc; }), 1); guardarDatos(); actualizarVistas(); showToast('Materia eliminada.', 'info'); }
 }
 
 window.cambiarEstadoSemestre = function(semestre, nuevoEstado) {

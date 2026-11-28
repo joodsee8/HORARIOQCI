@@ -53,12 +53,34 @@ function esClaveOptativa(clave) {
     return !!obtenerInfoOptativa(clave);
 }
 
-const CREDITOS_TOTALES = 418;
-const CREDITOS_DESBLOQUEO = 251;
+// Créditos totales por carrera (del plan oficial de cada una).
+// INQU 418 (368 tronco + 20 prácticas + 30 optativas, plan oficial 2017B),
+// INDU 437 (total oficial del plan) e INME 447 (total oficial del plan).
+// La malla JSON trae 388/401/447 porque las optativas no están en la ruta troncal.
+const CREDITOS_POR_CARRERA = { INQU: 418, INDU: 437, INME: 447 };
+const CARRERAS_SOPORTADAS = ['INQU', 'INDU', 'INME'];
+const NRC_ESPECIALES = ['SSINQU', 'SSINDU', 'SSINME', 'IA896'];
+let CREDITOS_TOTALES = CREDITOS_POR_CARRERA.INQU;
+let CREDITOS_DESBLOQUEO = Math.round(CREDITOS_TOTALES * 0.6);
+
+// Actualiza el total de créditos (y el 60% de desbloqueo de SS/PP)
+// según la carrera activa. Se llama al cargar y al cambiar de carrera.
+function actualizarCreditosCarrera(carrera) {
+    const total = CREDITOS_POR_CARRERA[carrera] || 418;
+    CREDITOS_TOTALES = total;
+    CREDITOS_DESBLOQUEO = Math.round(total * 0.6);
+}
 let editandoNRC = null;
 
-function guardarDatos() { localStorage.setItem('malla_udeg', JSON.stringify(materias)); }
-function guardarHorario() { localStorage.setItem('horario_udeg', JSON.stringify(horarioActual)); }
+function guardarDatos() {
+    localStorage.setItem('malla_udeg', JSON.stringify(materias));
+    // Respaldo automático (silencioso, con debounce) si hay código guardado.
+    if (typeof programarRespaldoAutomatico === 'function') programarRespaldoAutomatico();
+}
+function guardarHorario() {
+    localStorage.setItem('horario_udeg', JSON.stringify(horarioActual));
+    if (typeof programarRespaldoAutomatico === 'function') programarRespaldoAutomatico();
+}
 
 // =================================================================
 // ICONOS PIXEL ART

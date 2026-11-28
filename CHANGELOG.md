@@ -1,0 +1,342 @@
+# CHANGELOG — Mejoras de mayor impacto (2026-11-27)
+
+Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
+`~/workspace/user/files/Horarioqci-arcade.zip` ni
+`~/workspace/horarioqci/original-backup`.
+
+## 1. Onboarding + estados vacíos
+
+- Tarjeta **"Empieza en 3 pasos"** al inicio de Registro (`form-page.html`,
+  `#tarjetaInicio`): 1. Cargar oferta académica, 2. Registrar tu malla,
+  3. Generar tu horario. Cada paso muestra en vivo si está hecho o
+  pendiente según `ofertaAcademica`, `materias.length` y
+  `horarioActual.length`, con un botón que salta a la página correcta con
+  `cambiarPagina()`. Cuando los 3 están listos muestra "Ya tienes oferta,
+  malla y horario" y esconde el botón demo.
+- **"Probar con datos demo"** (`cargarDatosDemo()` en `14-mejoras.js`):
+  carga 6 materias reales de INQU de 1er semestre, sin prerrequisitos,
+  tomadas de `catalogoiq.json` y presentes en `oferta_2026.json`
+  (I5800 Cálculo Diferencial e Integral, I5802 Álgebra Lineal,
+  I5804 Química General II, I5809 Electricidad y Magnetismo,
+  I5873 Algoritmos y Programas, I5814 Elementos de Equipos de Procesos
+  Químicos). No borra nada: solo agrega las que falten y avisa con toast.
+- Estados vacíos con mensaje claro y botones de acción en:
+  Semestres (`renderizarListas`), Malla (`renderizarMalla`),
+  Horario (`renderizarHorario` + `#vacioHorario`, distingue "sin oferta"
+  de "horario vacío") y Dashboard (`renderizarDashboard` +
+  `#vacioDashboard`).
+
+## 2. Toasts + confirmación arcade (adiós a `alert`/`confirm` en los flujos clave)
+
+- Nuevo `frontend/js/14-mejoras.js`, incluido en `index.html` después de
+  `js/12-ux.js`, con su CSS al final de `style.css` (variables del tema).
+- `showToast(mensaje, tipo)` (`ok` | `error` | `info`): contenedor fijo
+  `#contenedorToasts`, auto-cierre a los ~4 s, sin bloquear la página.
+- `confirmArcade({titulo, mensaje, textoConfirmar, textoCancelar})`:
+  devuelve `Promise<boolean>` con un modal que reutiliza
+  `.modal-overlay` / `.modal` del tema arcade. Escape o tocar fuera = no.
+- Reemplazados por toast: `ejecutarGenerador`, `cargarSemestreGenerador`,
+  `agregarCursoGenerador`, `descargarOfertaAPI` (éxito y error de red),
+  `agregarAlHorario`, `descargarRespaldo`, `procesarArchivoCargado`,
+  `descargarTxtDeNrcs` / `exportarNrcTxt`, `eliminarMateria` y
+  `seleccionarNuevoMaestro`.
+- Reemplazados por `confirmArcade` (funciones ahora `async`):
+  `limpiarHorario`, `aplicarHorarioGenerado` y cargar respaldo
+  (`procesarArchivoCargado`).
+
+## 3. Generador: progreso + cancelar + filtros/orden + fijados + puntaje explicado
+
+- `generador-page.html`: barra de progreso (`#progresoGenerador`,
+  `#barraProgresoGenerador`, `#textoProgresoGenerador`) + botón
+  **Cancelar** (oculto hasta generar), sección **★ Horarios fijados**
+  (`#seccionFijados`) y barra de filtros/orden encima de
+  `#resultadosGenerador`.
+- `generarCombinaciones()` ahora es `async`: acepta `onProgress` (avisa
+  al inicio, cada 200 nodos y al final) y revisa `window.generadorCancelado`
+  en el backtrack, cediendo con `await` para no congelar la UI. Devuelve
+  el mismo arreglo de siempre, con una propiedad `.cancelado`. El
+  Comparador (`13-comparador.js`) se actualizó a `await` y resetea la
+  bandera, así que sigue funcionando igual.
+- `ejecutarGenerador()` muestra el progreso por fases (filtrado 5%,
+  cupos 25%, combinaciones 45–95%, listo 100%), restaura el botón al
+  terminar o al cancelar, y al cancelar avisa con toast y conserva los
+  resultados anteriores.
+- Filtros/orden (`14-mejoras.js`, `aplicarFiltrosGenerador()`): orden por
+  Eficiencia, Menos días, Menos huecos, Salida más temprana o Más
+  favoritos; filtros Sin sábado, Sin huecos largos (> 60 min) y Solo
+  fijados. Reordenan/refiltran los resultados ya generados (se guardan
+  copias en `resultadosFavOriginal` / `resultadosEfiOriginal`), sin volver
+  a generar. La elección vive en `window.filtrosGenerador` (memoria).
+- Favoritos fijados: botón **☆ Fijar / ★ Fijado** en cada tarjeta
+  (`cuerpoTarjeta()`), guardados en localStorage
+  `horarios_favoritos_qci` como NRCs unidos por coma. La sección
+  "Fijados" se dibuja arriba de los resultados y sobrevive al recargar
+  la página (`renderizarFijados()` al iniciar y tras generar).
+- Puntaje explicado: `<details>` "¿Cómo se calcula la eficiencia?" con
+  la fórmula real de `calcularPuntajeHorario` y un ejemplo, y en cada
+  tarjeta un desglose: días ocupados, huecos totales en minutos, primera
+  y última clase (`desgloseHorario()`).
+
+## Archivos tocados
+
+- Nuevos: `frontend/js/14-mejoras.js`, `CHANGELOG.md`.
+- Modificados: `frontend/index.html`, `frontend/style.css`,
+  `frontend/js/05-materias-malla.js` (solo `eliminarMateria`),
+  `frontend/js/06-renderizado.js`,
+  `frontend/js/07-respaldos.js`,
+  `frontend/js/08-siiau-horarios.js`,
+  `frontend/js/09-generador.js`,
+  `frontend/js/10-dashboard.js`,
+  `frontend/js/13-comparador.js` (solo `await` + reset de cancelación),
+  `frontend/partials/form-page.html`,
+  `frontend/partials/generador-page.html`,
+  `frontend/partials/horario-page.html`,
+  `frontend/partials/dashboard-page.html`.
+- Sin cambios de nombres de funciones existentes, salvo hacer `async`
+  donde lo exige `confirmArcade` (`eliminarMateria`, `agregarAlHorario`,
+  `limpiarHorario`, `aplicarHorarioGenerado`, `procesarArchivoCargado`,
+  `generarCombinaciones`, `ejecutarGenerador`). IDs existentes preservados.
+
+## Cómo probarlo
+
+Desde la raíz del frontend (aquí está `index.html`):
+
+```bash
+cd Horarioqci/frontend
+python3 -m http.server 8000
+# abrir http://localhost:8000/
+```
+
+1. **Onboarding:** con el navegador en limpio (o borrando el
+   `localStorage` del sitio), abre la app: se ve la tarjeta de 3 pasos.
+   Pulsa **"Probar con datos demo"**: se cargan 6 materias, el paso
+   2 se marca hecho y aparece un toast. Entra a Semestres y a Malla:
+   ya no dicen solo "No hay materias registradas".
+2. **Toasts:** en el generador, pulsa "Generar opciones" sin materias
+   y sin oferta: aparece un toast de error, no un `alert`. Agrega un NRC
+   que no existe en Horarios: toast de error. Pulsa "Borrar horario
+   actual" o "Aplicar" en una opción: se abre el modal arcade de
+   confirmación.
+3. **Generador:** primero descarga la oferta (Horarios → Extraer oferta,
+   ciclo `202620`, centro `D`, carrera `INQU`; necesita el backend) o
+   carga un respaldo, luego en el generador carga el semestre 1 y pulsa
+   "Generar opciones": se ve la barra de progreso y el botón Cancelar.
+   Prueba Cancelar: avisa con toast y conserva lo anterior.
+   Con resultados, cambia el orden a "Menos huecos" y marca "Sin sábado":
+   la lista se reordena/refiltra sin regenerar. Abre el `<details>`
+   "¿Cómo se calcula la eficiencia?" y revisa el desglose de cada
+   tarjeta. Pulsa **☆ Fijar** en una opción: aparece en "Horarios
+   fijados"; recarga la página y sigue ahí.
+4. **Comparador:** sigue igual que antes (usa el mismo motor, ahora
+   `async`); pega NRCs y compara para confirmar que no se rompió.
+
+## Verificación hecha
+
+- `node --check` en los 14 archivos `frontend/js/*.js`: todos OK.
+- Servidor local temporal (`python3 -m http.server` en `frontend/`):
+  `curl` 200 en `index.html`, `loader.js`, `style.css`, `js/14-mejoras.js`,
+  los JS modificados y los partials (`generador`, `form`, `horario`,
+  `dashboard`, `list`, `grid`, `nav`); `index.html` incluye
+  `14-mejoras.js` y los partials contienen los nuevos IDs.
+- Prueba de humo en Node (DOM mínimo, sin navegador): 25 aserciones
+  OK — demo carga 6 materias reales sin duplicar ni usar `alert`,
+  `generarCombinaciones` async devuelve combos y reporta progreso,
+  la cancelación devuelve 0 combos con `cancelado=true`, el desglose
+  y el puntaje coinciden con la fórmula real (≈498.33 en el caso de
+  prueba), los filtros reordenan sin regenerar, fijar/quitar persiste
+  en localStorage y `confirmArcade` resuelve `false` al cancelar.
+- `grep`: cero `alert(` / `confirm(` en `06`, `07`, `08` y `09`
+  (los flujos reemplazados).
+
+## Fuera de alcance (no tocado)
+
+- Quedan `alert`/`confirm` en flujos no pedidos: `04-catalogos.js`
+  (auto-construir catálogo), `11-sync-mongodb.js` (respaldo en nube),
+  `13-comparador.js` (validación de NRCs) y en `05-materias-malla.js`
+  la validación de `agregarMateria`, el aviso de Art. 35 y
+  `cambiarEstadoSemestre` (que además usa `prompt`).
+- El botón de Dashboard sigue comentado en `nav.html`; la página existe
+  y su estado vacío se mejoró, pero no se reactivó el acceso.
+- `loader.js` sigue con XHR síncrono y no se añadió PWA ni modo
+  offline. No se tocó el backend.
+
+
+---
+
+# Cambios 2026-11-27 — Mallas recomendadas, solo código en Registro, oferta y respaldo automáticos
+
+## 1. Mallas curriculares recomendadas (solo INQU, INDU, INME)
+
+- Nuevos archivos `mallas/INQU.json` (62 materias, 388 cr), `mallas/INDU.json`
+  (70 materias, 401 cr) y `mallas/INME.json` (75 materias, 447 cr), copiados
+  también a `frontend/mallas/` para servirlos con `python3 -m http.server`.
+  Formato exacto de materia: `{nrc, nrcOriginal, nombre, semestre, letra,
+  apertura: "ambos", creditos, estado: "pendiente", calificacion: 0,
+  prerequisito, correquisito, color}`. Incluyen Servicio Social y Prácticas
+  (`SSINQU`/`SSINDU`/`SSINME`, `IA896` en INQU/INDU; `I5984` en INME).
+- Fuentes oficiales (mallas de cuci.udg.mx, plan 2017B, y unidades de
+  aprendizaje de pregrado.udg.mx):
+  - **INQU: verificada.** Malla oficial `1_ing_quimica_malla_17b.pdf`: 60
+    materias troncales, 368 créditos, 8 ciclos. Nombres y créditos coinciden
+    con `catalogos/INQU.json`. Un prerequisito se corrigió: I5822 no lleva
+    I5818 (están en el mismo ciclo 3).
+  - **INDU: verificada.** Malla oficial `1_ing_industrial_malla_17b.pdf`:
+    68 materias, 381 créditos, 8 ciclos. Nombres y créditos se tomaron de la
+    página oficial de unidades de aprendizaje de pregrado.udg.mx. Se
+    corrigieron 4 créditos del catálogo viejo (I6494, I6488, I6493, I6491:
+    8 → 7). El catálogo viejo era casi una copia del de INQU (93 entradas,
+    solo ~12 códigos INDU reales), así que `catalogos/INDU.json` se
+    reconstruyó desde pregrado (76 entradas).
+  - **INME: RECOMENDADA, REVISABLE POR JOSE.** No se encontró ningún PDF
+    oficial de la malla de INME en CUCI ni en pregrado. Nombres y créditos
+    (74 unidades, 447 cr) sí son oficiales (página de unidades de
+    aprendizaje de pregrado.udg.mx), pero la asignación de semestre
+    (9 semestres) se construyó por cadenas de prerequisitos y balance de
+    créditos, no por un mapa oficial. Los prerequisitos también son
+    derivados por razonamiento de cadenas (Cálculo → Cálculo Avanzado →
+    Ecuaciones; Estática → Dinámica → Cinemática; Electromagnetismo →
+    Circuitos I → II → Máquinas Eléctricas I → II; Termodinámica → Máquinas
+    Térmicas I → II). Simplificación documentada: I7414 Electromagnetismo
+    usa prerequisito I7416 Tópicos de Física en vez de Cálculo, para
+    mantenerlo en semestre 2.
+- Validación con `tools/validar-mallas.py` (JSON válido, sin duplicados de
+  (semestre, letra), prerequisitos existentes en semestre anterior,
+  correquisitos en el mismo semestre o anterior, créditos por semestre
+  15–65): las 3 mallas pasan.
+- Nuevo `catalogos/INME.json` (74 entradas, plano, colores por área) para
+  que `GET /api/catalogo/INME` funcione. Copias de los 3 catálogos en
+  `frontend/catalogos/` como fallback local de `cambiarCatalogoCarrera()`.
+- Backend: nuevo `GET /api/malla/:carrera` en `backend/server.ts` (lee
+  `./mallas/:carrera.json`, 404 si no existe o la carrera no es
+  INQU/INDU/INME). El frontend lo intenta primero y, si falla, usa
+  `frontend/mallas/:carrera.json`.
+- **Créditos totales por carrera** (`js/01-variables.js`):
+  `CREDITOS_POR_CARRERA = { INQU: 418, INDU: 437, INME: 447 }` (INQU 418 =
+  368 tronco + 20 prácticas + 30 optativas; INDU 437 e INME 447 son los
+  totales oficiales del plan). `CREDITOS_TOTALES` y `CREDITOS_DESBLOQUEO`
+  (60%) ya no son constantes: `actualizarCreditosCarrera(carrera)` los
+  actualiza al cargar y al cambiar de carrera; `js/06` y `js/10` no
+  necesitaron más cambios. Las mallas JSON traen 388/401/447 porque las
+  optativas no están en la ruta troncal.
+- **Discrepancias sin resolver (revisar con Jose):** en INDU el catálogo
+  viejo decía que las prácticas (`IA896`) valen 8 créditos y otra fuente
+  menciona el código `IA900`; se usaron 20 créditos según la leyenda del
+  PDF oficial ("300 hrs. (20)"). En INQU el ciclo 8 suma 63 créditos
+  (43 tronco + 20 prácticas) y los ciclos 2 y 3 son pesados (53 cr cada
+  uno), tal como marca el plan oficial. El demo de la ronda 1 dice que
+  I5800 es de 1er semestre, pero la malla oficial la pone en el ciclo 2
+  (no se corrigió el demo).
+
+## 2. Solo tres carreras + carga automática de malla y oferta
+
+- En toda la UI solo INQU, INDU, INME: `selectorCarrera` (form-page),
+  `carreraCupos` (generador-page), `CARRERAS_DISPONIBLES` (js/08, ahora
+  con INME) y el modal de carrera. INCO, ININ y CUSTOM ya no se ofrecen.
+  `catalogos/ININ.json` y `catalogoiq.json` siguen en disco sin ofrecerse.
+- Al elegir carrera (`seleccionarCarrera()` en el nuevo `js/15-sesion.js`):
+  se carga la malla recomendada (`cargarMallaRecomendada()`), se fusiona
+  por `nrcOriginal` conservando `estado` y `calificacion` de las materias
+  que ya tenías, y si la malla cargada es de otra carrera se pide
+  confirmación con `confirmArcade` antes de reemplazarla. Después se
+  dispara el respaldo automático si ya hay código.
+- **Oferta automática del ciclo actual:** `cicloActual()` (meses 1–6 →
+  `YYYY10`, meses 7–12 → `YYYY20`; ej. noviembre 2026 → `202620`), centro
+  fijo `'D'` (CUCEI). Al iniciar la app y al elegir carrera, si la oferta
+  en caché no coincide con el ciclo/carrera actual (meta en localStorage
+  `oferta_meta_udeg {ciclo, centro, carrera, fecha}`), se descarga sola
+  con `POST /api/extraer-oferta` y se muestra progreso con toast. Si el
+  backend falla, toast de error claro y el botón manual "Extraer oferta"
+  de Horarios queda como reintento, sin bloquear el resto. El paso 1 de
+  la tarjeta de inicio ahora dice que la oferta se descarga sola.
+- `js/08`: `descargarOfertaAPI()` usa el ciclo actual / centro D / carrera
+  activa cuando los campos están vacíos y guarda la meta; `consultarCuposEnVivo()`
+  también usa esos valores por defecto.
+
+## 3. Registro rehecho: solo código, formulario oculto
+
+- `form-page.html` ahora empieza con la tarjeta **"Ingresa tu código"**
+  (input de 9 dígitos + "Ingresar"). Debajo, el bloque de carrera solo
+  aparece cuando toca elegirla (usuario nuevo o "Cambiar carrera") y la
+  tarjeta "Sesión activa" con el código y los enlaces "Cambiar carrera" /
+  "Cambiar código".
+- `ingresarCodigo()` (`js/15-sesion.js`): valida 9 dígitos; `GET
+  /api/respaldo/:codigo` (vía `descargarRespaldoPorCodigo()`, sin UI).
+  Si existe (200): carga carrera, materias y horario, guarda el código,
+  actualiza vistas, muestra toast con la fecha del respaldo y descarga la
+  oferta de esa carrera. Si es 404: no es error, es usuario nuevo: muestra
+  el selector de carrera; al elegirla carga la malla recomendada, guarda
+  el código y se hace el primer respaldo automático. Sin red: toast de
+  error y se permite cargar la malla localmente; el respaldo queda
+  pendiente. "Cambiar código" limpia el código guardado y vuelve a
+  mostrar la tarjeta de ingreso, sin borrar la malla local.
+- El formulario manual completo y el buscador/catálogo quedaron dentro de
+  un `<details id="detallesManual">` cerrado ("Registro manual / editar
+  materia (avanzado)"). `editarMateria()` (js/05) lo abre y hace scroll
+  al formulario antes de rellenarlo; el botón "Registrar" del paso 2
+  (`abrirRegistroManual()`) hace lo mismo.
+- Al iniciar, si hay código guardado pero la malla local está vacía
+  (otro equipo o datos borrados), la app restaura el respaldo desde la
+  nube en silencio (`inicializarSesionYOferta()`).
+- El demo y la tarjeta de inicio siguen funcionando con el nuevo flujo.
+
+## 4. Sin subir/bajar manual, respaldo automático
+
+- Ocultos con `display:none` (funciones intactas por compatibilidad): los
+  botones Cargar/Descargar respaldo del nav y Subir/Bajar del sync-panel.
+  El sync-panel queda solo como estado: LED, código y "Último respaldo".
+- **Respaldo automático tras cada cambio:** `guardarDatos()` y
+  `guardarHorario()` (js/01) llaman a `programarRespaldoAutomatico()`
+  (js/11, debounce ~2 s, bandera de subida en curso para no solapar).
+  Solo si hay código guardado; silencioso (sin toast por guardado, solo
+  actualiza `#lastSync` y el LED). Si falla (offline), `#lastSync` queda
+  en "Sin conexión, se reintentará en el próximo cambio" sin spamear
+  toasts. `subirRespaldoSilencioso()` no llama a `guardarDatos` ni a
+  `guardarHorario` (sin bucle).
+- `js/11-sync-mongodb.js` se refactorizó: `subirRespaldoSilencioso(codigo)`
+  y `descargarRespaldoPorCodigo(codigo)` (devuelve `{encontrado, datos}`
+  o `{encontrado: false}`; lanza si no hay red). `respaldarEnNube()` y
+  `restaurarDesdeNube()` quedaron como envoltorios finos (ya sin `alert`/
+  `confirm`: usan `showToast`/`confirmArcade` y `aplicarDatosRespaldo()`).
+  También hay respaldo automático tras cargar malla, tras restaurar por
+  código y tras cargar demo (pasan por `guardarDatos()`).
+- `js/06` y `js/09` ahora usan `NRC_ESPECIALES` (`SSINQU`, `SSINDU`,
+  `SSINME`, `IA896`) en vez de solo `SSINQU`/`IA896`.
+
+## Archivos tocados
+
+- Nuevos: `mallas/INQU.json`, `mallas/INDU.json`, `mallas/INME.json`,
+  `frontend/mallas/*.json`, `frontend/catalogos/INQU.json`,
+  `frontend/catalogos/INDU.json`, `frontend/catalogos/INME.json`,
+  `catalogos/INME.json`, `frontend/js/15-sesion.js`, `tools/validar-mallas.py`.
+- Modificados: `backend/server.ts` (GET /api/malla/:carrera),
+  `frontend/js/01-variables.js` (créditos por carrera + gancho de
+  auto-respaldo), `frontend/js/02-inicio.js` (inicio asíncrono),
+  `frontend/js/04-catalogos.js` (solo 3 carreras, fallback local, sin
+  CUSTOM), `frontend/js/05-materias-malla.js` (`editarMateria` abre el
+  details), `frontend/js/06-renderizado.js`, `frontend/js/09-generador.js`
+  (NRC especiales), `frontend/js/08-siiau-horarios.js` (INME, ciclo por
+  defecto, meta de oferta), `frontend/js/11-sync-mongodb.js`
+  (funciones sin UI + motor de auto-respaldo), `frontend/js/14-mejoras.js`
+  (texto del toast del demo), `frontend/partials/form-page.html`
+  (tarjeta de código + details manual), `frontend/partials/nav.html`,
+  `frontend/partials/sync-panel.html` (botones ocultos),
+  `frontend/partials/horario-page.html` (nota de oferta automática),
+  `frontend/partials/generador-page.html` (orden de carreras),
+  `frontend/index.html` (script 15-sesion.js), `frontend/style.css`
+  (estilos de código y details), `catalogos/INDU.json` (reconstruido).
+
+## Pendiente
+
+- INME: semestres y prerequisitos son recomendados, no oficiales
+  (ver arriba). Revisar con Jose.
+- INDU: confirmar si las prácticas son `IA896` de 20 créditos o `IA900`
+  de 8 créditos.
+- El botón de Dashboard sigue comentado en `nav.html`.
+- `alert`/`confirm`/`prompt` aún quedan en `05-materias-malla.js`
+  (validación de `agregarMateria`, Art. 35, `cambiarEstadoSemestre`),
+  `07-respaldos.js`, `13-comparador.js` y `03-navegacion.js` (no tocados
+  en esta ronda).
+- Verificación hecha en local (sin backend Render/SIIAU ni Mongo reales):
+  `node --check` en los 15 JS, validación de las 3 mallas con
+  `tools/validar-mallas.py`, servidor temporal en `frontend/` con curl 200
+  y prueba de humo en Node (ver reporte de entrega).
