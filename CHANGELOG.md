@@ -325,6 +325,30 @@ python3 -m http.server 8000
   `frontend/index.html` (script 15-sesion.js), `frontend/style.css`
   (estilos de código y details), `catalogos/INDU.json` (reconstruido).
 
+## Semestre de Proyectos Modulares (2026-11-28, sin push todavía)
+
+- Los proyectos modulares de INDU e INME, que no tienen casilla en los
+  mapas oficiales (pero sí son obligatorios según el plan de estudios de
+  pregrado), ahora viven en un semestre propio al final de la malla, en
+  vez de repartidos en celdas vacías: INDU semestre 9 (I7397-I7401,
+  letras A–E, 10 créditos) e INME semestre 10 (I7474-I7477, letras A–D,
+  8 créditos). Totales sin cambio: INDU 78 materias / 457 créditos,
+  INME 78 / 468.
+- La app ya era dinámica en semestres (el grid, las listas y el
+  generador leen los semestres de los datos), así que el único cambio de
+  código es la etiqueta: en `frontend/js/06-renderizado.js`
+  (`esSemestreProyectos` / `etiquetaSemestre`) ese semestre se muestra
+  como "Proyectos Modulares" en las listas, en el desplegable del
+  generador y en el diálogo de cambio de estado en lote, y en el grid
+  lleva un banner de ancho completo que dice literalmente "Proyectos
+  Modulares" (la esquina de la fila solo marca "PM"). Se detecta por
+  datos (todas sus materias empiezan con "PROYECTO MODULAR"), sin
+  números fijos por carrera.
+- INQU no cambia: sus proyectos modulares (I5869-I5872, 2 cr cada uno)
+  ya van en su semestre respectivo (4A, 6B, 7E, 8H) según su plan.
+- `tools/validar-mallas.py` ahora permite de 8 a 70 créditos por
+  semestre (antes 15-70) por el semestre de proyectos.
+
 ## Corrección malla INME según mapa oficial (2026-11-28)
 
 - La malla de INME se reacomodó completa según el mapa curricular oficial

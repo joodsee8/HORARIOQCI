@@ -46,8 +46,11 @@ for ruta in sorted((RAIZ / 'mallas').glob('*.json')):
                 errores.append(f'{ruta.name}: {m["nrc"]} correq {co} está en semestre posterior')
     print(f'{ruta.name}: {len(malla)} materias, {total} créditos, por semestre {dict(sorted(persem.items()))}')
     for s, c in sorted(persem.items()):
-        if not (15 <= c <= 70):
-            errores.append(f'{ruta.name}: semestre {s} con {c} créditos (fuera de 15-70)')
+        # Mínimo 8: el semestre final de Proyectos Modulares trae solo 8-10
+        # créditos (INME 4 proyectos x 2, INDU 5 x 2). Máximo 70 por el 5to
+        # semestre de INDU según su mapa oficial (66 créditos).
+        if not (8 <= c <= 70):
+            errores.append(f'{ruta.name}: semestre {s} con {c} créditos (fuera de 8-70)')
 if errores:
     print(f'\n{len(errores)} ERROR(ES):')
     for e in errores:

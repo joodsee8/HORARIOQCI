@@ -20,8 +20,18 @@ function actualizarDropdownSemestresGenerador() {
     sel.innerHTML = '<option value="">Cargar de Semestre...</option>';
     if(materias.length === 0) return;
     const semestresUnicos = [...new Set(materias.map(m => m.semestre))].sort((a,b) => a - b);
-    semestresUnicos.forEach(s => { sel.innerHTML += `<option value="${s}">Semestre ${s}</option>`; });
+    semestresUnicos.forEach(s => { sel.innerHTML += `<option value="${s}">${etiquetaSemestre(s)}</option>`; });
 }
+
+// Un semestre es "de Proyectos Modulares" cuando todas sus materias son
+// proyectos modulares (INDU sem. 9, INME sem. 10). En INQU los proyectos
+// van mezclados en su semestre, así que ahí no se etiqueta ninguno.
+function esSemestreProyectos(s) {
+    const n = Number(s);
+    const mat = materias.filter(m => m.semestre === n);
+    return mat.length > 0 && mat.every(m => m.nombre.startsWith('PROYECTO MODULAR'));
+}
+function etiquetaSemestre(s) { return esSemestreProyectos(s) ? 'Proyectos Modulares' : `Semestre ${s}`; }
 
 function getEstadoHtml(m) {
     const etiquetas = { aprobada: 'Aprobada', convalidada: 'Convalidada', reprobada: 'Reprobada', cursando: 'Cursando' };
@@ -47,7 +57,7 @@ function renderizarListas() {
         const details = document.createElement('details'); details.className = 'semestre-block';
         let html = `
             <summary class="semestre-summary">
-                <div class="sem-title">Semestre ${semestre} ${alertaHtml}</div>
+                <div class="sem-title">${etiquetaSemestre(semestre)} ${alertaHtml}</div>
                 <div class="sem-stats">
                     <span>Proyectados: <strong>${credProyectados}</strong></span>
                     <span class="ok">Obtenidos: <strong>${credObtenidos}</strong></span>
@@ -100,7 +110,11 @@ function renderizarMalla() {
 
     for(let s = 1; s <= maxSemestre; s++) {
         let creditosTotales = 0;
-        htmlMalla += `<div class="malla-header malla-sem">${s}</div>`;
+        const esProy = esSemestreProyectos(s);
+        if (esProy) htmlMalla += `<div class="malla-proyectos-banner">Proyectos Modulares</div>`;
+        htmlMalla += esProy
+            ? `<div class="malla-header malla-sem" title="Proyectos Modulares">PM</div>`
+            : `<div class="malla-header malla-sem">${s}</div>`;
         
         let materiasEspecialesSemestre = materias.filter(m => m.semestre === s && NRC_ESPECIALES.includes(m.nrc));
         

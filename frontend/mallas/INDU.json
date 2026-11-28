@@ -644,20 +644,6 @@
     "color": "#b61bee"
   },
   {
-    "nrc": "I7401",
-    "nrcOriginal": "I7401",
-    "nombre": "PROYECTO MODULAR DE EVALUACIÓN",
-    "semestre": 6,
-    "letra": "B",
-    "apertura": "ambos",
-    "creditos": 2,
-    "estado": "pendiente",
-    "calificacion": 0,
-    "prerequisito": "",
-    "correquisito": "",
-    "color": "#f5950f"
-  },
-  {
     "nrc": "I7363",
     "nrcOriginal": "I7363",
     "nombre": "LABORATORIO DE INGENIERÍA DE MÉTODOS",
@@ -796,20 +782,6 @@
     "prerequisito": "",
     "correquisito": "",
     "color": "#b61bee"
-  },
-  {
-    "nrc": "I7397",
-    "nrcOriginal": "I7397",
-    "nombre": "PROYECTO MODULAR DE INGENIERÍA DEL ESTUDIO DEL TRABAJO",
-    "semestre": 7,
-    "letra": "B",
-    "apertura": "ambos",
-    "creditos": 2,
-    "estado": "pendiente",
-    "calificacion": 0,
-    "prerequisito": "",
-    "correquisito": "",
-    "color": "#f5950f"
   },
   {
     "nrc": "OMINDU",
@@ -994,20 +966,6 @@
     "color": "#b61bee"
   },
   {
-    "nrc": "I7398",
-    "nrcOriginal": "I7398",
-    "nombre": "PROYECTO MODULAR DE INGENIERÍA EN PRODUCCIÓN Y MANUFACTURA",
-    "semestre": 8,
-    "letra": "E",
-    "apertura": "ambos",
-    "creditos": 2,
-    "estado": "pendiente",
-    "calificacion": 0,
-    "prerequisito": "",
-    "correquisito": "",
-    "color": "#f5950f"
-  },
-  {
     "nrc": "SSINDU",
     "nrcOriginal": "SSINDU",
     "nombre": "SERVICIO SOCIAL",
@@ -1034,20 +992,6 @@
     "prerequisito": "",
     "correquisito": "",
     "color": "#b61bee"
-  },
-  {
-    "nrc": "I7400",
-    "nrcOriginal": "I7400",
-    "nombre": "PROYECTO MODULAR DE OPTIMIZACIÓN",
-    "semestre": 8,
-    "letra": "H",
-    "apertura": "ambos",
-    "creditos": 2,
-    "estado": "pendiente",
-    "calificacion": 0,
-    "prerequisito": "",
-    "correquisito": "",
-    "color": "#f5950f"
   },
   {
     "nrc": "IA896",
@@ -1078,11 +1022,67 @@
     "color": "#b61bee"
   },
   {
+    "nrc": "I7397",
+    "nrcOriginal": "I7397",
+    "nombre": "PROYECTO MODULAR DE INGENIERÍA DEL ESTUDIO DEL TRABAJO",
+    "semestre": 9,
+    "letra": "A",
+    "apertura": "ambos",
+    "creditos": 2,
+    "estado": "pendiente",
+    "calificacion": 0,
+    "prerequisito": "",
+    "correquisito": "",
+    "color": "#f5950f"
+  },
+  {
+    "nrc": "I7398",
+    "nrcOriginal": "I7398",
+    "nombre": "PROYECTO MODULAR DE INGENIERÍA EN PRODUCCIÓN Y MANUFACTURA",
+    "semestre": 9,
+    "letra": "B",
+    "apertura": "ambos",
+    "creditos": 2,
+    "estado": "pendiente",
+    "calificacion": 0,
+    "prerequisito": "",
+    "correquisito": "",
+    "color": "#f5950f"
+  },
+  {
     "nrc": "I7399",
     "nrcOriginal": "I7399",
     "nombre": "PROYECTO MODULAR DE ADMINISTRACIÓN DE LA CALIDAD",
-    "semestre": 8,
-    "letra": "K",
+    "semestre": 9,
+    "letra": "C",
+    "apertura": "ambos",
+    "creditos": 2,
+    "estado": "pendiente",
+    "calificacion": 0,
+    "prerequisito": "",
+    "correquisito": "",
+    "color": "#f5950f"
+  },
+  {
+    "nrc": "I7400",
+    "nrcOriginal": "I7400",
+    "nombre": "PROYECTO MODULAR DE OPTIMIZACIÓN",
+    "semestre": 9,
+    "letra": "D",
+    "apertura": "ambos",
+    "creditos": 2,
+    "estado": "pendiente",
+    "calificacion": 0,
+    "prerequisito": "",
+    "correquisito": "",
+    "color": "#f5950f"
+  },
+  {
+    "nrc": "I7401",
+    "nrcOriginal": "I7401",
+    "nombre": "PROYECTO MODULAR DE EVALUACIÓN",
+    "semestre": 9,
+    "letra": "E",
     "apertura": "ambos",
     "creditos": 2,
     "estado": "pendiente",

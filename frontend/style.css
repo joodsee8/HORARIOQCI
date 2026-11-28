@@ -449,6 +449,13 @@ details[open] > summary.semestre-summary::after { transform: rotate(90deg); }
     box-shadow: 0 0 0 var(--px) var(--ink), inset var(--px) var(--px) 0 0 var(--yellow-hi), inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--yellow-lo);
 }
 .malla-corner { position: sticky; left: 0; z-index: 4; font-size: 8px; background: var(--bg); }
+.malla-proyectos-banner {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; justify-content: center; padding: 10px 4px;
+    font-family: var(--f-display); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; text-align: center;
+    color: var(--ink); background: var(--yellow);
+    box-shadow: 0 0 0 var(--px) var(--ink), inset var(--px) var(--px) 0 0 var(--yellow-hi), inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--yellow-lo);
+}
 .malla-letra { color: var(--yellow); }
 .malla-cell { min-height: 124px; padding: 0; background: transparent; border: 0; display: flex; }
 .malla-materia {

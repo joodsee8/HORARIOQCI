@@ -139,7 +139,9 @@ async function eliminarMateria(nrc) {
 
 window.cambiarEstadoSemestre = function(semestre, nuevoEstado) {
     if(!nuevoEstado) return;
-    if(!confirm(`¿Cambiar TODAS las materias del Semestre ${semestre} a "${nuevoEstado}"?`)) return;
+    const esProy = esSemestreProyectos(semestre);
+    const nombreSem = esProy ? 'Proyectos Modulares' : `Semestre ${semestre}`;
+    if(!confirm(`¿Cambiar TODAS las materias ${esProy ? 'de' : 'del'} ${nombreSem} a "${nuevoEstado}"?`)) return;
 
     let cambios = false;
     materias.forEach(m => {
