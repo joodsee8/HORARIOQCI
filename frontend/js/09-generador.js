@@ -512,6 +512,15 @@ function formatearHorariosMaestro(horarios) {
     return validos.map(h => `${h.dia}: ${h.inicio} - ${h.fin}`).join(' | ');
 }
 
+// Puntaje del horario completo que quedaría tras un cambio en la tarjeta:
+// el mismo calcularPuntajeHorario() que ordena las tarjetas del generador
+// (menos días ocupados y menos huecos = mejor). `reemplazos` es un mapa
+// posición -> NRC nuevo; las posiciones sin reemplazo conservan su NRC.
+function puntajeConCambios(nrcsBase, reemplazos) {
+    const resultado = nrcsBase.map((nrc, i) => (reemplazos[i] !== undefined ? reemplazos[i] : nrc));
+    return calcularPuntajeHorario(resultado);
+}
+
 // Abre la ventana flotante con todos los grupos/maestros disponibles para
 // la materia en esa posición de la opción generada (uid = tarjeta, posicion = índice dentro del arreglo de esa opción).
 async function abrirSelectorMaestro(uid, posicion, claveMateria) {
@@ -595,9 +604,14 @@ async function abrirSelectorMaestro(uid, posicion, claveMateria) {
         sinChoque = sinChoque.filter(nrc => nrc === nrcActual || ((mapaCupos[nrc] && mapaCupos[nrc].disponibles) || 0) >= minCupos);
     }
 
+    // Orden por encaje: arriba el candidato que deje mejor horario completo
+    // (mismo puntaje que ordena las tarjetas del generador), no por NRC.
+    sinChoque.sort((a, b) => puntajeConCambios(state.nrcs, { [posicion]: b }) - puntajeConCambios(state.nrcs, { [posicion]: a }));
+
     // 4) Con los cupos ya conocidos, resolver el reacomodo de cada candidato con choque
     //    (búsqueda voraz: fija el candidato nuevo + lo que no choca, y va acomodando
-    //    una por una las materias en conflicto contra ese set ya fijado).
+    //    una por una las materias en conflicto, eligiendo en cada paso el
+    //    reemplazo que deje mejor horario en vez del primero que no choca).
     const favoritos = (window.prefsGeneradorGlobal && window.prefsGeneradorGlobal.favoritos) || [];
     let reacomodos = []; // { nrc, cambios: [{ posReal, nrcNuevo }] }
 
@@ -616,20 +630,40 @@ async function abrirSelectorMaestro(uid, posicion, claveMateria) {
             if (mapaCupos) opciones = opciones.filter(k => ((mapaCupos[k] && mapaCupos[k].disponibles) || 0) >= minCupos);
             if (opciones.length === 0) { ok = false; break; }
 
-            // Preferimos, si hay favoritos marcados, mandar primero al profe favorito
-            opciones.sort((a, b) => {
-                const favA = favoritos.includes((ofertaAcademica[a].profesor || '').trim()) ? 1 : 0;
-                const favB = favoritos.includes((ofertaAcademica[b].profesor || '').trim()) ? 1 : 0;
-                return favB - favA;
+            // Elegimos el reemplazo que deje mejor horario, no el primero que
+            // no choca: se puntúa el horario tentativo con este reemplazo (y
+            // con los NRCs originales de los conflictos que faltan por
+            // resolver). Con un solo conflicto el tentativo ES el horario
+            // final, así que la elección es la mejor por puntaje; con varios
+            // es voraz. El profe favorito sigue mandando: entre favoritos
+            // (o entre no favoritos), decide el puntaje.
+            const baseReemplazos = { [posicion]: nrc };
+            cambios.forEach(c => { baseReemplazos[c.posReal] = c.nrcNuevo; });
+            poolsPorConflicto[nrc].forEach(c => { if (baseReemplazos[c.posReal] === undefined) baseReemplazos[c.posReal] = state.nrcs[c.posReal]; });
+            let elegido = null;
+            let mejorClave = -Infinity;
+            opciones.forEach(op => {
+                const esFav = favoritos.includes((ofertaAcademica[op].profesor || '').trim()) ? 1 : 0;
+                const puntaje = puntajeConCambios(state.nrcs, Object.assign({}, baseReemplazos, { [conflicto.posReal]: op }));
+                const clave = esFav * 100000 + puntaje;
+                if (clave > mejorClave) { mejorClave = clave; elegido = op; }
             });
-
-            const elegido = opciones[0];
             fijos.push(elegido);
             cambios.push({ posReal: conflicto.posReal, nrcNuevo: elegido });
         }
 
         if (ok) reacomodos.push({ nrc, cambios });
     });
+
+    // Orden de los reacomodos por el horario final que dejan: puntaje del
+    // horario completo menos 100 por cada materia movida (como el
+    // comparador: mover menos pesa más que un horario marginalmente mejor).
+    reacomodos.forEach(r => {
+        const reemplazos = { [posicion]: r.nrc };
+        r.cambios.forEach(c => { reemplazos[c.posReal] = c.nrcNuevo; });
+        r.puntaje = puntajeConCambios(state.nrcs, reemplazos) - (r.cambios.length * 100);
+    });
+    reacomodos.sort((a, b) => b.puntaje - a.puntaje);
 
     contenedor.innerHTML = construirListaModal(uid, posicion, nrcActual, sinChoque, reacomodos, mapaCupos, usarCuposEnVivo);
 }

@@ -4,6 +4,31 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## Cambiar maestro ordenado por encaje (2026-12-01)
+
+- **El modal "Elegir maestro / horario" del generador ya no ordena por NRC:**
+  antes las dos secciones salían en orden de NRC ascendente (por cómo
+  JavaScript ordena las claves numéricas de la oferta) y el reacomodo
+  tomaba el primer grupo que no chocaba. Ahora cada candidato se puntúa
+  por el horario completo que dejaría, con el mismo
+  `calcularPuntajeHorario()` que ordena las tarjetas del generador
+  (menos días ocupados y menos huecos = mejor), y la lista sale de
+  mejor a peor encaje en las dos secciones.
+- **El reacomodo elige el mejor reemplazo, no el primero que funciona:**
+  al mover otra materia se prueban sus grupos y se queda con el que
+  deje mejor horario. El profe favorito sigue mandando (entre favoritos,
+  o entre no favoritos, decide el puntaje). Con un solo conflicto la
+  elección es la mejor por puntaje; con varios es voraz (se decide un
+  conflicto a la vez).
+- **Mover menos pesa más:** en la sección de reacomodos se restan 100
+  puntos por cada materia movida (igual que el comparador), así que un
+  reacomodo que mueve una materia sale antes que uno que mueve dos con
+  un horario parecido.
+- Solo cambia `frontend/js/09-generador.js`. Verificado con una prueba
+  en Node que carga el modal con una oferta inventada: el orden salió
+  por encaje y no por NRC, y el reacomodo eligió el grupo con menos
+  huecos aunque tenía NRC mayor.
+
 ## Limpieza de código muerto y sin prompt() nativos (2026-12-01)
 
 - **Sin `prompt()` nativos (hecho 2026-11-28, incluido en este cambio):**
