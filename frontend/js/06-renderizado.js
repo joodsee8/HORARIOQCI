@@ -10,7 +10,7 @@ function actualizarVistas() {
         el.innerText = `Obtenidos: ${creditosTotales} / ${CREDITOS_TOTALES}`;
         el.style.setProperty('--pct', pct);   // llena la barra de XP del chip
     });
-    renderizarListas(); renderizarMalla(); renderizarSeccionesBloqueadas(creditosTotales); 
+    renderizarListas(); renderizarMalla();
     actualizarDropdownSemestresGenerador();
 }
 
@@ -164,15 +164,6 @@ function renderizarMalla() {
     }
     htmlMalla += `</div>`;
     contenedor.innerHTML = htmlMalla;
-}
-
-function renderizarSeccionesBloqueadas(creditos) {
-    const faltan = CREDITOS_DESBLOQUEO - creditos;
-    const htmlFinal = faltan > 0 
-        ? `<div class="locked-screen"><h3>Bloqueado</h3><p>Te faltan <strong>${faltan}</strong> créditos aprobados para iniciar trámites.</p></div>`
-        : `<div class="unlocked-screen"><h3>Desbloqueado</h3><p>Has alcanzado los créditos necesarios. Ya puedes iniciar tus trámites oficiales.</p></div>`;
-    document.getElementById('contenidoSocial').innerHTML = htmlFinal;
-    document.getElementById('contenidoPracticas').innerHTML = htmlFinal;
 }
 
 function exportarPDF() {

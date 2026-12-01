@@ -16,9 +16,8 @@
          el diseño no depende de internet para verse arcade. -->
     <link rel="stylesheet" href="fonts.css">
 
-    <!-- Mermaid (dashboard) y html2pdf (exportar PDF) solo se usan bajo
-         demanda, así que van con defer: no bloquean el primer pintado. -->
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@9/dist/mermaid.min.js" defer></script>
+    <!-- html2pdf (exportar PDF de la malla) solo se usa bajo demanda,
+         así que va con defer: no bloquea el primer pintado. -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 
     <link rel="stylesheet" href="style.css">
@@ -39,7 +38,6 @@
     <script src="js/08-siiau-horarios.js" defer></script>
     <script src="js/09-generador.js" defer></script>
     <script src="js/13-comparador.js" defer></script>
-    <script src="js/10-dashboard.js" defer></script>
     <script src="js/11-sync-mongodb.js" defer></script>
     <script src="js/12-ux.js" defer></script>
     <script src="js/14-mejoras.js" defer></script>
@@ -83,9 +81,6 @@
         <div data-include="partials/horario-page.html"></div>
         <div data-include="partials/generador-page.html"></div>
         <div data-include="partials/comparador-page.html"></div>
-        <div data-include="partials/dashboard-page.html"></div>
-        <div data-include="partials/social-page.html"></div>
-        <div data-include="partials/practicas-page.html"></div>
     </div>
 
     <div data-include="partials/sync-panel.html"></div>

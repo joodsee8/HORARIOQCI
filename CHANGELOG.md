@@ -4,6 +4,39 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## Limpieza de código muerto y sin prompt() nativos (2026-12-01)
+
+- **Sin `prompt()` nativos (hecho 2026-11-28, incluido en este cambio):**
+  el modal `inputArcade()` de `14-mejoras.js` ya reemplazaba los 2
+  últimos `prompt()` (calificación en cambio de estado en lote y clave
+  real de optativa en el generador); ver la sección "Sin prompt()
+  nativos" abajo. Con esto no queda ningún `alert()`, `confirm()` ni
+  `prompt()` nativo en el frontend.
+- **Dashboard eliminado:** se borraron `frontend/js/10-dashboard.js`,
+  `frontend/partials/dashboard-page.html`, su `<script>` y su include
+  en `index.html`, el CDN de Mermaid y su CSS, y las llamadas a
+  `renderizarDashboard()` en `03-navegacion.js`, `07-respaldos.js` y
+  `11-sync-mongodb.js`. El exportar a PDF se queda: usa html2pdf, no
+  Mermaid. Todo queda en el historial de Git por si se quiere recuperar.
+- **Servicio Social y Prácticas eliminados:** sus páginas
+  (`social-page.html`, `practicas-page.html`) no tenían botón en el
+  menú, así que eran inalcanzables; se borraron sus includes y la
+  función `renderizarSeccionesBloqueadas()` de `06-renderizado.js`
+  (y `CREDITOS_DESBLOQUEO`, que solo se usaba ahí).
+- **Ruta muerta del backend:** se eliminó `POST /api/verificar-cupos`
+  de `backend/server.ts` (usaba `sspmacr.forma_listado`, a veces no
+  respondía, y el frontend nunca la llamaba) y el `import axios`, que
+  solo se usaba ahí. Los cupos en vivo siguen por
+  `POST /api/consultar-cupos`. `axios` sigue listado en
+  `package.json` (sin uso); se puede quitar con `npm uninstall axios`.
+- **Archivos muertos borrados:** `catalogos/ININ.json` (ININ ya no se
+  ofrece), `catalogoiq.json` y `oferta_2026.json` (oferta vieja, no se
+  cargaba; solo se mencionaba en un comentario de `14-mejoras.js`).
+- **Se queda a propósito:** los botones manuales de respaldo
+  (`Cargar respaldo` / `Descargar` en `nav.html` y `Subir` / `Bajar`
+  en el panel de sync) siguen ocultos pero con su código intacto: son
+  la única vía local de respaldo si Mongo o Render fallan.
+
 ## 1. Onboarding + estados vacíos
 
 - Tarjeta **"Empieza en 3 pasos"** al inicio de Registro (`form-page.html`,
@@ -397,6 +430,32 @@ python3 -m http.server 8000
 - **Spinners:** los inputs numéricos ya no muestran las flechas de
   subir/bajar en Chrome/Safari (`::-webkit-inner-spin-button`).
 
+## Sin prompt() nativos (2026-11-28)
+
+- Nuevo `inputArcade({titulo, mensaje, valorInicial, placeholder, tipo,
+  inputMode, min, max, maxLength, textoConfirmar, textoCancelar})` en
+  `14-mejoras.js`: modal arcade con campo de texto que reutiliza
+  `.modal-overlay` / `.modal` y la clase `.modal-input` (la misma del
+  código de respaldo). Devuelve `Promise<string|null>`: el texto o
+  `null` si se cancela (botón Cancelar, Escape o tocar fuera); Enter
+  confirma. Sin CSS nuevo: los inputs globales y `.modal-input` ya
+  cubren el estilo (16px, sin zoom en iOS).
+- `cambiarEstadoSemestre` (`05-materias-malla.js`): la calificación
+  final del cambio de estado en lote ya no usa `prompt()`; el modal
+  pide un número 0-100 con la calificación anterior como valor
+  inicial (50 si es reprobada, 60 en el resto). Cancelar equivale a
+  "Sin calificación": se conserva la que tenía o queda en 0, y el
+  estado no se revierte, igual que antes. El `forEach` pasó a
+  `for...of` para poder esperar cada modal sin cancelar todo el lote.
+- `cargarSemestreGenerador` (`09-generador.js`, ahora `async`): la
+  clave real de una optativa ya no usa `prompt()`; el modal pide la
+  clave (ej. I5828, máx. 10 caracteres). Cancelar u omitir equivale a
+  dejarla vacía: esa optativa no entra al generado, igual que antes.
+  Se llama solo desde el botón "Cargar" de `generador-page.html`, así
+  que volverla `async` no cambia nada más.
+- Con esto no queda ningún `alert()`, `confirm()` ni `prompt()`
+  nativo en el frontend.
+
 ## Sin alert()/confirm() nativos (2026-11-28, push 8edb9ac)
 
 - Ya no queda ningún `alert()` ni `confirm()` nativo en el frontend
@@ -533,12 +592,14 @@ python3 -m http.server 8000
   provisional (ver arriba).
 - INDU: prácticas confirmadas como `IA896` de 20 créditos (fuente oficial
   + publicación CUCEI); ya está en la malla y en el catálogo.
-- El botón de Dashboard sigue comentado en `nav.html`.
-- `alert`/`confirm`/`prompt` aún quedan en `05-materias-malla.js`
-  (validación de `agregarMateria`, Art. 35, `cambiarEstadoSemestre`),
-  `07-respaldos.js`, `13-comparador.js` y `03-navegacion.js` (no tocados
-  en esta ronda).
+- Dashboard, Servicio Social y Prácticas eliminados del código (ver la
+  sección de limpieza 2026-12-01 arriba); si se quieren de vuelta, están
+  en el historial de Git.
+- No queda ningún `alert()`, `confirm()` ni `prompt()` nativo en el
+  frontend (los 2 últimos `prompt()` se reemplazaron por el modal
+  `inputArcade`; ver arriba).
 - Verificación hecha en local (sin backend Render/SIIAU ni Mongo reales):
-  `node --check` en los 15 JS, validación de las 3 mallas con
-  `tools/validar-mallas.py`, servidor temporal en `frontend/` con curl 200
-  y prueba de humo en Node (ver reporte de entrega).
+  `node --check` en los 14 JS restantes, validación de las 3 mallas con
+  `tools/validar-mallas.py`, sintaxis de `backend/server.ts` y servidor
+  temporal en `frontend/` con curl 200 en los archivos que quedan (y 404
+  en los eliminados).

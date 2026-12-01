@@ -146,11 +146,16 @@ window.cambiarEstadoSemestre = async function(semestre, nuevoEstado) {
     if(!(await confirmArcade({ titulo: 'Cambiar estado del semestre', mensaje: `¿Cambiar TODAS las materias ${esProy ? 'de' : 'del'} ${nombreSem} a "${nuevoEstado}"?`, textoConfirmar: 'Sí, cambiar', textoCancelar: 'Cancelar' }))) return;
 
     let cambios = false;
-    materias.forEach(m => {
+    for (const m of materias) {
         if(m.semestre === parseInt(semestre)) {
             m.estado = nuevoEstado; cambios = true;
             if(nuevoEstado === 'aprobada' || nuevoEstado === 'reprobada' || nuevoEstado === 'convalidada') {
-                let nota = prompt(m.nombre + "\nCalificación final:", m.calificacion || (nuevoEstado === 'reprobada' ? 50 : 60));
+                // Antes: prompt() nativo. Ahora modal arcade; cancelar
+                // equivale a "sin calificación" (igual que antes: se
+                // conserva la que tenía o queda en 0, y el estado no
+                // se revierte). Se pregunta materia por materia, como
+                // antes, sin cancelar todo el lote.
+                let nota = await inputArcade({ titulo: 'Calificación final', mensaje: m.nombre, tipo: 'number', inputMode: 'decimal', min: 0, max: 100, valorInicial: m.calificacion || (nuevoEstado === 'reprobada' ? 50 : 60), textoConfirmar: 'Guardar', textoCancelar: 'Sin calificación' });
                 if (nota !== null && !isNaN(nota) && nota !== "") {
                     m.calificacion = parseFloat(nota);
                     if (m.calificacion >= 60 && nuevoEstado === 'reprobada') m.estado = 'aprobada';
@@ -158,6 +163,6 @@ window.cambiarEstadoSemestre = async function(semestre, nuevoEstado) {
                 } else { m.calificacion = m.calificacion || 0; }
             } else { m.calificacion = 0; }
         }
-    });
+    }
     if(cambios) { guardarDatos(); procesarNormatividadYDependencias(); actualizarVistas(); }
 }

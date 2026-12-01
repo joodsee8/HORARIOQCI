@@ -97,6 +97,91 @@ function confirmArcade(opciones) {
 }
 
 // -----------------------------------------------------------------
+// ENTRADA ARCADE (adiós a `prompt` nativo)
+// -----------------------------------------------------------------
+// Como confirmArcade, pero con un campo de texto: devuelve
+// Promise<string|null> — el texto capturado, o null si se cancela
+// (botón Cancelar, Escape o tocar fuera). Enter confirma.
+function inputArcade(opciones) {
+    opciones = opciones || {};
+    const titulo = opciones.titulo || 'Escribe un valor';
+    const mensaje = opciones.mensaje || '';
+    const valorInicial = (opciones.valorInicial === undefined || opciones.valorInicial === null) ? '' : String(opciones.valorInicial);
+    const placeholder = opciones.placeholder || '';
+    const tipo = opciones.tipo || 'text';
+    const textoConfirmar = opciones.textoConfirmar || 'Guardar';
+    const textoCancelar = opciones.textoCancelar || 'Cancelar';
+    return new Promise(function (resolve) {
+        const overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+        overlay.id = 'modalInputArcade';
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        const head = document.createElement('div');
+        head.className = 'modal-head';
+        const headTxt = document.createElement('div');
+        const h3 = document.createElement('h3');
+        h3.textContent = titulo;
+        const p = document.createElement('p');
+        p.textContent = mensaje;
+        headTxt.appendChild(h3);
+        headTxt.appendChild(p);
+        head.appendChild(headTxt);
+        const body = document.createElement('div');
+        body.className = 'modal-body';
+        const input = document.createElement('input');
+        input.type = tipo;
+        input.className = 'modal-input';
+        input.value = valorInicial;
+        input.placeholder = placeholder;
+        if (opciones.inputMode) input.inputMode = opciones.inputMode;
+        if (opciones.maxLength) input.maxLength = opciones.maxLength;
+        if (opciones.min !== undefined) input.min = opciones.min;
+        if (opciones.max !== undefined) input.max = opciones.max;
+        body.appendChild(input);
+        const filaBotones = document.createElement('div');
+        filaBotones.style.display = 'flex';
+        filaBotones.style.gap = '12px';
+        filaBotones.style.marginTop = '14px';
+        const btnSi = document.createElement('button');
+        btnSi.type = 'button';
+        btnSi.className = 'btn-submit btn-green';
+        btnSi.textContent = textoConfirmar;
+        const btnNo = document.createElement('button');
+        btnNo.type = 'button';
+        btnNo.className = 'btn-blue';
+        btnNo.textContent = textoCancelar;
+        filaBotones.appendChild(btnSi);
+        filaBotones.appendChild(btnNo);
+        body.appendChild(filaBotones);
+        modal.appendChild(head);
+        modal.appendChild(body);
+        overlay.appendChild(modal);
+        let resuelto = false;
+        const cerrar = function (valor) {
+            if (resuelto) return;
+            resuelto = true;
+            document.removeEventListener('keydown', alTecla, true);
+            overlay.remove();
+            resolve(valor);
+        };
+        const alTecla = function (e) {
+            if (e.key === 'Escape') cerrar(null);
+            else if (e.key === 'Enter') cerrar(input.value);
+        };
+        document.addEventListener('keydown', alTecla, true);
+        btnSi.onclick = function () { cerrar(input.value); };
+        btnNo.onclick = function () { cerrar(null); };
+        overlay.onclick = function (e) { if (e.target === overlay) cerrar(null); };
+        document.body.appendChild(overlay);
+        input.focus();
+        input.select();
+    });
+}
+
+// -----------------------------------------------------------------
 // DESGLOSE DE UN HORARIO (para explicar el puntaje y ordenar)
 // -----------------------------------------------------------------
 function formatearMinutos(min) {

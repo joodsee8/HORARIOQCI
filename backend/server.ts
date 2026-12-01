@@ -5,7 +5,6 @@ import mongoose from 'mongoose';
 import 'dotenv/config'; 
 import { PerfilModel } from './Perfil.js';
 import fs from 'fs';
-import axios from 'axios';
 
 const app = express();
 const PUERTO = 3000;
@@ -206,68 +205,11 @@ app.get('/api/malla/:carrera', (req, res) => {
     }
 });
 
-// --- RUTA 5: SNIPER DE CUPOS EN VIVO (REAL) ---
-app.post('/api/verificar-cupos', async (req, res) => {
-    // Ahora recibimos también el centro y la carrera para saber qué página buscar
-    const { nrcs, ciclo, centro, carrera } = req.body;
-    
-    if (!nrcs || !Array.isArray(nrcs) || !centro || !carrera) {
-        return res.status(400).json({ error: "Faltan datos para la consulta" });
-    }
-
-    let cuposResult: any = {};
-
-    try {
-        console.log(`[Sniper] Infiltrando SIIAU para ver cupos reales de ${carrera} en ${centro}...`);
-        
-        // Armamos la URL real del SIIAU con los datos que nos mandó el Frontend
-        const urlSiiau = `http://consulta.siiau.udg.mx/wco/sspmacr.forma_listado?ciclopi=${ciclo}&cupi=${centro}&crsep=${carrera}&mostrarpi=1000`;
-        
-        // Hacemos la petición al SIIAU
-        // Cámbialo por esto bro:
-const respuesta = await axios.get(urlSiiau, {
-    headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-        'Accept-Language': 'es-MX,es;q=0.9,en-US;q=0.8,en;q=0.7',
-        'Connection': 'keep-alive'
-    }
-});
-        const $ = cheerio.load(respuesta.data);
-
-        // Recorremos la tabla gigante de materias
-        $('table[border="1"] > tbody > tr').each((i, row) => {
-            const celdas = $(row).children('td');
-            
-            if (celdas.length >= 8) {
-                const nrcFila = $(celdas[0]).text().trim();
-
-                // Si el NRC de esta fila está en la lista de los que queremos verificar...
-                if (nrcs.includes(nrcFila)) {
-                    // Columna 5 = CUP (Totales)
-                    // Columna 6 = DIS (Disponibles) <-- ¡ESTA ES LA BUENA!
-                    const cuposDisponibles = parseInt($(celdas[6]).text().trim()) || 0;
-                    
-                    cuposResult[nrcFila] = cuposDisponibles;
-                }
-            }
-        });
-
-        console.log(`[Sniper] Extracción exitosa. Encontramos cupos para ${Object.keys(cuposResult).length} materias.`);
-        res.json(cuposResult);
-
-    } catch (error) {
-        console.error("Error al consultar cupos en SIIAU:", error);
-        res.status(500).json({ error: "Error consultando SIIAU" });
-    }
-});
-
-
-// --- RUTA 6: CUPOS EN VIVO (usando la misma página donde se busca la oferta) ---
-// A diferencia de la RUTA 5 (que usa sspmacr.forma_listado y a veces no responde),
-// esta ruta reutiliza sspseca.consulta_oferta, que es el endpoint que SÍ confirmaste
-// funcionando (headers que mandaste). Solo lee las columnas CUP (5) y DIS (6) de la
-// misma tabla que ya se usa en /api/extraer-oferta.
+// --- RUTA 5: CUPOS EN VIVO (usando la misma página donde se busca la oferta) ---
+// Reutiliza sspseca.consulta_oferta, el endpoint que SÍ funciona. Solo lee las
+// columnas CUP (5) y DIS (6) de la misma tabla que ya se usa en /api/extraer-oferta.
+// (La vieja ruta /api/verificar-cupos, que usaba sspmacr.forma_listado y a veces no
+// respondía, se eliminó 2026-12-01: el frontend nunca la llamaba.)
 app.post('/api/consultar-cupos', async (req, res) => {
     const { nrcs, ciclo, centro, carrera } = req.body;
 

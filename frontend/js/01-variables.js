@@ -62,14 +62,12 @@ const CREDITOS_POR_CARRERA = { INQU: 418, INDU: 437, INME: 447 };
 const CARRERAS_SOPORTADAS = ['INQU', 'INDU', 'INME'];
 const NRC_ESPECIALES = ['SSINQU', 'SSINDU', 'SSINME', 'IA896'];
 let CREDITOS_TOTALES = CREDITOS_POR_CARRERA.INQU;
-let CREDITOS_DESBLOQUEO = Math.round(CREDITOS_TOTALES * 0.6);
 
-// Actualiza el total de créditos (y el 60% de desbloqueo de SS/PP)
-// según la carrera activa. Se llama al cargar y al cambiar de carrera.
+// Actualiza el total de créditos según la carrera activa.
+// Se llama al cargar y al cambiar de carrera.
 function actualizarCreditosCarrera(carrera) {
     const total = CREDITOS_POR_CARRERA[carrera] || 418;
     CREDITOS_TOTALES = total;
-    CREDITOS_DESBLOQUEO = Math.round(total * 0.6);
 }
 let editandoNRC = null;
 

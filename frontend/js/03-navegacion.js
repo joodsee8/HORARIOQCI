@@ -20,7 +20,6 @@ function cambiarPagina(pageId) {
     window.scrollTo(0, 0);
     actualizarVistas();
     
-    if(pageId === 'dashboard-page') { setTimeout(() => { renderizarDashboard(); }, 50); }
     if(pageId === 'horario-page') renderizarHorario();
 }
 

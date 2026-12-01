@@ -181,7 +181,6 @@ async function restaurarDesdeNube() {
         if (!ok) { restaurarBoton(); return; }
 
         const carrera = aplicarDatosRespaldo(datos);
-        if (document.getElementById('dashboard-page')?.classList.contains('active')) renderizarDashboard();
         await cambiarCatalogoCarrera();
         await asegurarOfertaActual(carrera);
 

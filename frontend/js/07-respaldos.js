@@ -45,6 +45,5 @@ function aplicarMallaCargada(arregloMaterias, mensajeExito) {
     guardarDatos();
     procesarNormatividadYDependencias();
     actualizarVistas();
-    if (document.getElementById('dashboard-page')?.classList.contains('active')) renderizarDashboard();
     if (mensajeExito) showToast(mensajeExito, 'ok');
 }

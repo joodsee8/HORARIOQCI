@@ -28,7 +28,7 @@ function toggleGeneradorUI() {
     }
 }
 
-function cargarSemestreGenerador() {
+async function cargarSemestreGenerador() {
     const sem = parseInt(document.getElementById('selSemestreGenerador').value);
     if(isNaN(sem)) { showToast("Selecciona un semestre válido de la lista.", 'error'); return; }
     if(Object.keys(ofertaAcademica).length === 0) { showToast("Primero descarga la oferta académica en la pestaña Horarios.", 'error'); return; }
@@ -36,7 +36,10 @@ function cargarSemestreGenerador() {
     if(matSemestre.length === 0) { showToast(`No hay materias pendientes por cursar en el semestre ${sem}.`, 'info'); return; }
     
     let agregadas = 0; let noEncontradas = []; let omitidasOptativas = [];
-    matSemestre.forEach(m => {
+    // Antes: forEach + prompt() nativo. Ahora for...of + inputArcade
+    // (await por optativa); cancelar equivale a dejarla vacía, o sea
+    // omitirla, igual que antes.
+    for (const m of matSemestre) {
         const claveMateria = m.nrcOriginal || m.nrc;
         const infoOptativa = obtenerInfoOptativa(claveMateria);
 
@@ -44,25 +47,25 @@ function cargarSemestreGenerador() {
             // Es un espacio de optativa (OAINQU, etc.), no una clave real del SIIAU:
             // preguntamos cuál optativa concreta va a cursar. Opcional: si no
             // escribe nada, esa materia simplemente no entra a este generado.
-            const claveReal = prompt(`"${m.nombre}" es una optativa (${infoOptativa.nombre}).\n\nEscribe la CLAVE real de la materia que vas a cursar, tal como aparece en la oferta del SIIAU (ej. I5828).\n\nDéjalo vacío para omitirla por ahora.`, '');
-            if (!claveReal || !claveReal.trim()) { omitidasOptativas.push(m.nombre); return; }
+            const claveReal = await inputArcade({ titulo: 'Optativa', mensaje: `"${m.nombre}" es una optativa (${infoOptativa.nombre}). Escribe la CLAVE real de la materia que vas a cursar, tal como aparece en la oferta del SIIAU (ej. I5828). Déjalo vacío para omitirla por ahora.`, placeholder: 'I5828', maxLength: 10, textoConfirmar: 'Agregar', textoCancelar: 'Omitir' });
+            if (!claveReal || !claveReal.trim()) { omitidasOptativas.push(m.nombre); continue; }
 
             const claveRealLimpia = claveReal.trim().toUpperCase();
             const existeEnOferta = Object.values(ofertaAcademica).some(o => o.clave === claveRealLimpia);
-            if (!existeEnOferta) { noEncontradas.push(`${m.nombre} (la clave "${claveRealLimpia}" no está en la oferta que descargaste)`); return; }
+            if (!existeEnOferta) { noEncontradas.push(`${m.nombre} (la clave "${claveRealLimpia}" no está en la oferta que descargaste)`); continue; }
 
             if (!cursosGenerador.find(c => c.clave === claveRealLimpia)) {
                 cursosGenerador.push({ clave: claveRealLimpia, nombre: `${m.nombre} · ${claveRealLimpia}` });
                 agregadas++;
             }
-            return;
+            continue;
         }
 
         let existeEnOferta = Object.values(ofertaAcademica).some(o => o.clave === claveMateria);
         if(existeEnOferta) {
             if(!cursosGenerador.find(c => c.clave === claveMateria)) { cursosGenerador.push({ clave: claveMateria, nombre: m.nombre }); agregadas++; }
         } else { noEncontradas.push(m.nombre); }
-    });
+    }
 
     renderizarListaGenerador(); actualizarListaMaestros();
     if (omitidasOptativas.length > 0 || noEncontradas.length > 0) { showToast('Se agregaron ' + agregadas + ' materias.' + (omitidasOptativas.length > 0 ? ' Optativas omitidas (sin clave capturada): ' + omitidasOptativas.join(', ') : '') + (noEncontradas.length > 0 ? ' Ignoradas (no se ofertaron): ' + noEncontradas.join(', ') : ''), 'info'); } else if (agregadas > 0) { showToast('Se agregaron ' + agregadas + ' materias del semestre ' + sem + '.', 'ok'); }
