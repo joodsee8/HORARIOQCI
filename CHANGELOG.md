@@ -4,6 +4,32 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## Barra y mensajes por tema (2026-12-03)
+
+- **La barra de navegación ya no se parte en dos filas en
+  Terminal:** el botón Inicio se colaba en móvil en todos los
+  temas porque la regla que lo oculta perdía contra la regla
+  móvil de la barra; ahora el selector es más específico y en
+  Win95 sigue apareciendo. El botón Menú ya no lleva corchetes
+  (en columna se apilaban arriba y abajo del icono) y el `> `
+  solo sale en escritorio, porque en móvil hacía saltar de línea
+  a "Comparar".
+- **El hover ya no se queda pegado en iOS:** el vídeo inverso de
+  los botones de Terminal solo aplica en dispositivos con mouse;
+  antes, al tocar un botón en el iPhone, se quedaba verde.
+- **Iconos por tema:** en Terminal el icono del botón de tema y
+  los del menú van en verde fósforo (antes amarillo); en Win95
+  ya iban en azul marino sobre plateado.
+- **Los avisos ya no son arcade:** en Terminal el toast es una
+  línea de consola con etiqueta de texto (`[ OK ]`, `[ !! ]`,
+  `[ -- ]`) en vez del icono pixel y la barra gruesa; en Win95
+  el título de cada diálogo (confirmar, escribir un valor,
+  elegir maestro) es su barra de título azul.
+- Verificado: especificidad calculada en Node (el oculto de
+  Inicio gana a la regla móvil y pierde contra el de Win95),
+  contraste AA en 59 pares y lógica en 26 pruebas, llaves
+  balanceadas. No verificado aún en un navegador real.
+
 ## Estructura propia por tema retro (2026-12-03)
 
 - **Los temas retro ya no son solo paleta: cada uno tiene su

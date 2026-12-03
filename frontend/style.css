@@ -308,9 +308,15 @@ html[data-theme="terminal"] button {
 }
 html[data-theme="terminal"] button::before { content: "[ "; color: var(--green); }
 html[data-theme="terminal"] button::after { content: " ]"; color: var(--green); }
-html[data-theme="terminal"] button:hover:not(:disabled) { background: var(--green); color: var(--bg); filter: none; }
-html[data-theme="terminal"] button:hover:not(:disabled)::before,
-html[data-theme="terminal"] button:hover:not(:disabled)::after { color: var(--bg); }
+/* El vídeo inverso solo en dispositivos con mouse: en iOS el :hover
+   se queda pegado tras tocar y el botón se quedaba verde */
+@media (hover: hover) {
+    html[data-theme="terminal"] button:hover:not(:disabled) { background: var(--green); color: var(--bg); filter: none; }
+    html[data-theme="terminal"] button:hover:not(:disabled)::before,
+    html[data-theme="terminal"] button:hover:not(:disabled)::after { color: var(--bg); }
+    html[data-theme="terminal"] .menu-tema button:hover { background: var(--green); color: var(--bg); }
+    html[data-theme="terminal"] .menu-tema button:hover .nav-icon { color: var(--bg); }
+}
 html[data-theme="terminal"] button:active:not(:disabled) { transform: none; box-shadow: none; }
 html[data-theme="terminal"] .btn-icon-only::before,
 html[data-theme="terminal"] .btn-icon-only::after { content: none; }
@@ -357,9 +363,12 @@ html[data-theme="terminal"] .page-header::after {
 /* Barra de comandos: fondo oscuro, borde verde, opciones con "> " */
 html[data-theme="terminal"] .navbar { background: var(--bg); border-bottom: 1px solid var(--green); border-top: 1px solid var(--green); box-shadow: none; }
 html[data-theme="terminal"] .nav-btn::before,
-html[data-theme="terminal"] .nav-btn::after { content: none; }
-html[data-theme="terminal"] .nav-btn .nav-text::before,
-html[data-theme="terminal"] .nav-btn .nav-short::before { content: "> "; }
+html[data-theme="terminal"] .nav-btn::after,
+html[data-theme="terminal"] .hamburger-btn::before,
+html[data-theme="terminal"] .hamburger-btn::after { content: none; }
+/* "> " solo en escritorio (.nav-text): en móvil el texto es corto
+   (.nav-short) y el prefijo lo hacía saltar de línea */
+html[data-theme="terminal"] .nav-btn .nav-text::before { content: "> "; }
 html[data-theme="terminal"] .nav-main .nav-btn.active { background: var(--green); color: var(--bg); box-shadow: none; }
 /* Campos: borde verde fino, sin bisel */
 html[data-theme="terminal"] input[type="text"],
@@ -373,10 +382,16 @@ html[data-theme="terminal"] input[type="checkbox"]:checked { background-color: v
 html[data-theme="terminal"] .modal { box-shadow: none; border: 1px solid var(--green); }
 html[data-theme="terminal"] .modal-fila { box-shadow: none; border: 1px solid var(--panel-3); }
 html[data-theme="terminal"] .modal-overlay { background: rgba(2,18,10,.92); }
-html[data-theme="terminal"] .toast { box-shadow: none; border: 1px solid var(--green); }
+html[data-theme="terminal"] .toast { border: 1px solid var(--green); border-left: 1px solid var(--green); box-shadow: none; }
+/* En terminal el aviso es una línea de consola: etiqueta de texto
+   en vez del icono pixel y sin la barra gruesa de color */
+html[data-theme="terminal"] .toast-icono { display: none; }
+html[data-theme="terminal"] .toast-ok::before { content: "[ OK ]"; color: var(--green); font-weight: 700; }
+html[data-theme="terminal"] .toast-error::before { content: "[ !! ]"; color: var(--red); font-weight: 700; }
+html[data-theme="terminal"] .toast-info::before { content: "[ -- ]"; color: var(--blue); font-weight: 700; }
 html[data-theme="terminal"] .menu-tema { box-shadow: none; border: 1px solid var(--green); }
-html[data-theme="terminal"] .menu-tema button:hover { background: var(--green); color: var(--bg); }
-html[data-theme="terminal"] .menu-tema button:hover .nav-icon { color: var(--bg); }
+html[data-theme="terminal"] .tema-btn .nav-icon { color: var(--green); }
+html[data-theme="terminal"] .menu-tema .nav-icon { color: var(--green); }
 /* Celdas de calendario y malla: rejilla fina en vez de sombra */
 html[data-theme="terminal"] .cal-celda,
 html[data-theme="terminal"] .mini-celda { border: 1px solid var(--panel-3); }
@@ -481,9 +496,12 @@ html[data-theme="win95"] .nav-main .nav-btn.active {
     background: var(--panel-2); color: #000;
     box-shadow: inset 2px 2px 0 #808080, 0 0 0 1px #000;
 }
-/* Botón Inicio y reloj: solo se ven en Win95 */
-.btn-inicio, .reloj-win95 { display: none; }
-html[data-theme="win95"] .btn-inicio { display: inline-flex; font-weight: 700; }
+/* Botón Inicio y reloj: solo se ven en Win95. El selector lleva
+   .navbar .nav-main para ganarle a la regla móvil que muestra
+   todos los .nav-btn de la barra (sin esto, Inicio se colaba
+   en los demás temas y la barra se partía en dos filas) */
+.navbar .nav-main .btn-inicio, .reloj-win95 { display: none; }
+html[data-theme="win95"] .navbar .nav-main .btn-inicio { display: inline-flex; font-weight: 700; }
 html[data-theme="win95"] .nav-main .btn-inicio { display: flex; flex-direction: column; }
 html[data-theme="win95"] .reloj-win95 {
     display: flex; align-items: center; justify-content: center;
@@ -522,6 +540,14 @@ html[data-theme="win95"] .menu-tema button.activo { background: #000080; color: 
 html[data-theme="win95"] .menu-tema button.activo .nav-icon { color: #fff; }
 /* Ventanas, avisos y celdas: bisel en vez de sombra arcade */
 html[data-theme="win95"] .modal { box-shadow: 0 0 0 1px #000, inset 2px 2px 0 #fff, inset -2px -2px 0 #808080; }
+/* El título del diálogo es su barra de título; el botón de cerrar
+   que ya trae el modal queda como control de ventana */
+html[data-theme="win95"] .modal-head { padding: 8px; }
+html[data-theme="win95"] .modal-head h3 {
+    flex: 1; margin: 0; padding: 4px 8px;
+    background: linear-gradient(90deg, #000080, #0a5ea8); color: #fff;
+    font-size: 13px; text-transform: none; letter-spacing: 0;
+}
 html[data-theme="win95"] .modal-fila { box-shadow: 0 0 0 1px #000, inset 1px 1px 0 #fff, inset -1px -1px 0 #808080; }
 html[data-theme="win95"] .modal-overlay { background: rgba(0,0,0,.45); }
 html[data-theme="win95"] .toast { box-shadow: 0 0 0 1px #000, inset 2px 2px 0 #fff, inset -2px -2px 0 #808080; }
