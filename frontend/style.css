@@ -283,6 +283,257 @@ html[data-theme="win95"] summary.semestre-summary::after {
 .menu-tema .nav-icon { color: var(--yellow); }
 
 /* =========================================================
+   ESTRUCTURA TERMINAL (html[data-theme="terminal"])
+   La app es una sesión de consola: prompt con usuario y
+   cursor parpadeante en la cabecera, botones [ entre
+   corchetes ] con vídeo inverso al pasar el mouse, paneles
+   como bloques de salida con borde fino verde y títulos
+   con "$ ". La navegación es una barra de comandos.
+========================================================= */
+/* Cabecera: prompt de sesión con cursor parpadeante */
+html[data-theme="terminal"] .brand-coin { display: none; }
+html[data-theme="terminal"] .brand-title { text-transform: none; text-shadow: none; }
+html[data-theme="terminal"] .brand-title::before { content: "jose@horarioqci:~$ "; color: var(--green); }
+html[data-theme="terminal"] .brand-title::after {
+    content: "▋"; color: var(--green);
+    animation: cursorParpadeo 1.1s steps(1) infinite;
+}
+@keyframes cursorParpadeo { 50% { opacity: 0; } }
+/* Botones: [ texto ], fondo transparente, vídeo inverso al hover */
+html[data-theme="terminal"] button {
+    --b-ink: var(--text);
+    background: transparent; box-shadow: none;
+    border: 1px solid var(--green);
+    text-transform: none; letter-spacing: 0;
+}
+html[data-theme="terminal"] button::before { content: "[ "; color: var(--green); }
+html[data-theme="terminal"] button::after { content: " ]"; color: var(--green); }
+html[data-theme="terminal"] button:hover:not(:disabled) { background: var(--green); color: var(--bg); filter: none; }
+html[data-theme="terminal"] button:hover:not(:disabled)::before,
+html[data-theme="terminal"] button:hover:not(:disabled)::after { color: var(--bg); }
+html[data-theme="terminal"] button:active:not(:disabled) { transform: none; box-shadow: none; }
+html[data-theme="terminal"] .btn-icon-only::before,
+html[data-theme="terminal"] .btn-icon-only::after { content: none; }
+/* Los botones de acento conservan su color en el borde */
+html[data-theme="terminal"] .btn-submit,
+html[data-theme="terminal"] .btn-warn,
+html[data-theme="terminal"] .btn-pdf,
+html[data-theme="terminal"] .btn-blue,
+html[data-theme="terminal"] .btn-cargar,
+html[data-theme="terminal"] .btn-editar,
+html[data-theme="terminal"] .btn-descargar,
+html[data-theme="terminal"] .btn-green,
+html[data-theme="terminal"] #btnCancelar,
+html[data-theme="terminal"] .btn-eliminar,
+html[data-theme="terminal"] .btn-danger { border-color: var(--b); }
+/* Paneles: bloques de salida con borde fino verde */
+html[data-theme="terminal"] .buscador-container,
+html[data-theme="terminal"] .formulario,
+html[data-theme="terminal"] .gen-box,
+html[data-theme="terminal"] .semestre-block,
+html[data-theme="terminal"] .gen-opcion,
+html[data-theme="terminal"] .panel { box-shadow: none; border: 1px solid var(--green); }
+html[data-theme="terminal"] .semestre-block .gen-opcion,
+html[data-theme="terminal"] .comparador-opcion .gen-opcion,
+html[data-theme="terminal"] .gen-box .panel { box-shadow: none; border: 1px solid var(--panel-3); }
+/* Títulos de panel y de página con "$ " y separador simple */
+html[data-theme="terminal"] .panel-title,
+html[data-theme="terminal"] .buscador-container > h3,
+html[data-theme="terminal"] .gen-box > h3 {
+    background: none; border-bottom: 1px solid var(--panel-3);
+    padding-bottom: 8px;
+}
+html[data-theme="terminal"] .panel-title::before,
+html[data-theme="terminal"] .buscador-container > h3::before,
+html[data-theme="terminal"] .gen-box > h3::before,
+html[data-theme="terminal"] .modal-head h3::before { content: "$ "; color: var(--green); }
+html[data-theme="terminal"] .page-header h2::before {
+    content: "$ "; width: auto; height: auto; background: none;
+    font-family: var(--f-display); font-size: 15px; color: var(--green);
+}
+html[data-theme="terminal"] .page-header::after {
+    background: repeating-linear-gradient(90deg, var(--green) 0 6px, transparent 6px 12px);
+}
+/* Barra de comandos: fondo oscuro, borde verde, opciones con "> " */
+html[data-theme="terminal"] .navbar { background: var(--bg); border-bottom: 1px solid var(--green); border-top: 1px solid var(--green); box-shadow: none; }
+html[data-theme="terminal"] .nav-btn::before,
+html[data-theme="terminal"] .nav-btn::after { content: none; }
+html[data-theme="terminal"] .nav-btn .nav-text::before,
+html[data-theme="terminal"] .nav-btn .nav-short::before { content: "> "; }
+html[data-theme="terminal"] .nav-main .nav-btn.active { background: var(--green); color: var(--bg); box-shadow: none; }
+/* Campos: borde verde fino, sin bisel */
+html[data-theme="terminal"] input[type="text"],
+html[data-theme="terminal"] input[type="number"],
+html[data-theme="terminal"] input[type="search"],
+html[data-theme="terminal"] select,
+html[data-theme="terminal"] textarea { box-shadow: none; border: 1px solid var(--green); }
+html[data-theme="terminal"] input[type="checkbox"] { box-shadow: none; border: 1px solid var(--green); }
+html[data-theme="terminal"] input[type="checkbox"]:checked { background-color: var(--green); box-shadow: none; }
+/* Ventanas, avisos y menú de temas: borde fino, sin sombra */
+html[data-theme="terminal"] .modal { box-shadow: none; border: 1px solid var(--green); }
+html[data-theme="terminal"] .modal-fila { box-shadow: none; border: 1px solid var(--panel-3); }
+html[data-theme="terminal"] .modal-overlay { background: rgba(2,18,10,.92); }
+html[data-theme="terminal"] .toast { box-shadow: none; border: 1px solid var(--green); }
+html[data-theme="terminal"] .menu-tema { box-shadow: none; border: 1px solid var(--green); }
+html[data-theme="terminal"] .menu-tema button:hover { background: var(--green); color: var(--bg); }
+html[data-theme="terminal"] .menu-tema button:hover .nav-icon { color: var(--bg); }
+/* Celdas de calendario y malla: rejilla fina en vez de sombra */
+html[data-theme="terminal"] .cal-celda,
+html[data-theme="terminal"] .mini-celda { border: 1px solid var(--panel-3); }
+html[data-theme="terminal"] .malla-materia { box-shadow: none; border: 1px solid var(--panel-3); border-left: 6px solid var(--color); }
+html[data-theme="terminal"] .malla-cell { border: 1px dashed var(--panel-3); }
+html[data-theme="terminal"] .malla-sem,
+html[data-theme="terminal"] .malla-proyectos-banner { box-shadow: none; }
+html[data-theme="terminal"] .bloque-clase { box-shadow: none; border: 1px solid var(--color); border-left: 5px solid var(--color); }
+/* Pantalla de carga: prompt con cursor */
+html[data-theme="terminal"] .carga-texto::before { content: "$ "; color: var(--green); }
+html[data-theme="terminal"] .carga-texto::after {
+    content: "▋"; color: var(--green);
+    animation: cursorParpadeo 1.1s steps(1) infinite;
+}
+
+/* =========================================================
+   ESTRUCTURA WINDOWS 95 (html[data-theme="win95"])
+   La app es un escritorio: la cabecera es la barra de
+   título de la ventana (azul degradado), cada panel es una
+   ventana con su propia barra de título, y la navegación
+   es una taskbar abajo con botón Inicio, menú y reloj.
+========================================================= */
+/* Cabecera: barra de título a todo lo ancho */
+html[data-theme="win95"] .topbar {
+    max-width: none; margin: 0; padding: 4px 6px;
+    background: linear-gradient(90deg, #000080, #0a5ea8);
+}
+html[data-theme="win95"] .brand-coin { display: none; }
+html[data-theme="win95"] .brand-text { gap: 0; }
+html[data-theme="win95"] .brand-title { font-size: 14px; letter-spacing: 0; text-transform: none; text-shadow: none; }
+html[data-theme="win95"] .brand-sub { display: none; }
+/* Botones: relieve clásico de Win95, sin mayúsculas */
+html[data-theme="win95"] button {
+    font-size: 13px; letter-spacing: 0; text-transform: none;
+    box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #808080, 0 0 0 1px #000;
+}
+html[data-theme="win95"] button:active:not(:disabled) {
+    transform: none;
+    box-shadow: inset 2px 2px 0 #808080, 0 0 0 1px #000;
+}
+html[data-theme="win95"] button:hover:not(:disabled) { filter: none; }
+html[data-theme="win95"] .btn-sm { font-size: 12px; min-height: 32px; }
+/* Paneles: ventanas con bisel de Win95 */
+html[data-theme="win95"] .buscador-container,
+html[data-theme="win95"] .formulario,
+html[data-theme="win95"] .gen-box,
+html[data-theme="win95"] .semestre-block,
+html[data-theme="win95"] .gen-opcion,
+html[data-theme="win95"] .panel { box-shadow: 0 0 0 1px #000, inset 2px 2px 0 #fff, inset -2px -2px 0 #808080; }
+html[data-theme="win95"] .semestre-block .gen-opcion,
+html[data-theme="win95"] .comparador-opcion .gen-opcion,
+html[data-theme="win95"] .gen-box .panel { box-shadow: 0 0 0 1px #000, inset 1px 1px 0 #fff, inset -1px -1px 0 #808080; }
+/* Títulos de panel: barra de título con botón de cerrar */
+html[data-theme="win95"] .panel-title,
+html[data-theme="win95"] .buscador-container > h3,
+html[data-theme="win95"] .gen-box > h3 {
+    display: flex; align-items: center; gap: 8px;
+    margin: -18px -16px 14px; padding: 4px 8px;
+    background: linear-gradient(90deg, #000080, #0a5ea8); color: #fff;
+    font-size: 13px; letter-spacing: 0; text-transform: none;
+}
+html[data-theme="win95"] .panel-title::after,
+html[data-theme="win95"] .buscador-container > h3::after,
+html[data-theme="win95"] .gen-box > h3::after {
+    content: "×"; margin-left: auto; flex: none;
+    padding: 0 6px; font-size: 12px; line-height: 1.5; color: #000;
+    background: var(--panel);
+    box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080, 0 0 0 1px #000;
+}
+/* Campos hundidos */
+html[data-theme="win95"] input[type="text"],
+html[data-theme="win95"] input[type="number"],
+html[data-theme="win95"] input[type="search"],
+html[data-theme="win95"] select,
+html[data-theme="win95"] textarea {
+    box-shadow: inset 2px 2px 0 #808080, inset -2px -2px 0 #fff;
+    border: 1px solid #000; min-height: 40px; font-size: 14px;
+}
+html[data-theme="win95"] input[type="checkbox"] { width: 20px; height: 20px; box-shadow: inset 2px 2px 0 #808080; border: 1px solid #000; }
+html[data-theme="win95"] input[type="checkbox"]:checked { background-color: var(--yellow); box-shadow: inset 2px 2px 0 #808080; }
+/* Taskbar: fija abajo en escritorio y móvil */
+html[data-theme="win95"] .navbar {
+    position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 100;
+    display: flex; align-items: stretch; gap: 6px;
+    padding: 4px 6px calc(4px + var(--safe-b));
+    background: var(--panel);
+    border-top: 2px solid #dfdfdf; border-bottom: 0;
+    box-shadow: inset 0 1px 0 #fff;
+}
+html[data-theme="win95"] .container { padding-bottom: 120px; }
+html[data-theme="win95"] .nav-main { flex: 1; grid-template-columns: auto repeat(4, 1fr) auto; }
+html[data-theme="win95"] .hamburger-btn { display: none; }
+/* Botones de la taskbar: tareas plateadas, la activa hundida */
+html[data-theme="win95"] .nav-btn { --b-ink: #000; }
+html[data-theme="win95"] .nav-btn.active { --b: var(--panel-2); --b-ink: #000; box-shadow: inset 2px 2px 0 #808080, 0 0 0 1px #000; }
+html[data-theme="win95"] .nav-main .nav-btn {
+    font-family: Tahoma, Verdana, sans-serif;
+    background: var(--panel); color: #000;
+    box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #808080, 0 0 0 1px #000;
+}
+html[data-theme="win95"] .nav-main .nav-btn.active {
+    background: var(--panel-2); color: #000;
+    box-shadow: inset 2px 2px 0 #808080, 0 0 0 1px #000;
+}
+/* Botón Inicio y reloj: solo se ven en Win95 */
+.btn-inicio, .reloj-win95 { display: none; }
+html[data-theme="win95"] .btn-inicio { display: inline-flex; font-weight: 700; }
+html[data-theme="win95"] .nav-main .btn-inicio { display: flex; flex-direction: column; }
+html[data-theme="win95"] .reloj-win95 {
+    display: flex; align-items: center; justify-content: center;
+    margin-left: auto; padding: 4px 10px;
+    font-family: Tahoma, Verdana, sans-serif; font-size: 12px; color: #000;
+    background: var(--panel-2);
+    box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #fff;
+}
+/* Menú Inicio: ventana emergente sobre la taskbar */
+html[data-theme="win95"] .nav-sheet {
+    position: absolute; left: 8px; right: auto; bottom: calc(100% + 4px);
+    width: 240px; padding: 4px;
+    display: block;
+    background: var(--panel);
+    box-shadow: 0 0 0 1px #000, inset 2px 2px 0 #fff, inset -2px -2px 0 #808080;
+    opacity: 0; visibility: hidden; transform: translateY(8px);
+    transition: opacity .1s steps(2), transform .1s steps(2), visibility 0s .1s;
+}
+html[data-theme="win95"] .navbar.expanded .nav-sheet { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+html[data-theme="win95"] .nav-sheet .nav-btn {
+    flex-direction: row; justify-content: flex-start; gap: 10px;
+    width: 100%; min-height: 40px; padding: 8px 10px;
+    font-family: Tahoma, Verdana, sans-serif; font-size: 13px; text-transform: none; letter-spacing: 0;
+    color: #000; background: transparent; box-shadow: none;
+}
+html[data-theme="win95"] .nav-sheet .nav-btn:hover { background: #000080; color: #fff; }
+html[data-theme="win95"] .nav-sheet .nav-btn:hover .nav-icon { color: #fff; }
+html[data-theme="win95"] .nav-sheet .nav-btn .nav-text { display: inline; }
+html[data-theme="win95"] .navbar.expanded .nav-backdrop { display: block; position: fixed; inset: 0 0 60px 0; z-index: -1; background: transparent; }
+/* Menú de temas en Win95: menú clásico con hover azul */
+html[data-theme="win95"] .menu-tema { right: 6px; top: calc(100% - 2px); box-shadow: 0 0 0 1px #000, inset 2px 2px 0 #fff, inset -2px -2px 0 #808080; }
+html[data-theme="win95"] .menu-tema button { font-size: 13px; text-transform: none; letter-spacing: 0; box-shadow: none; }
+html[data-theme="win95"] .menu-tema button:hover { background: #000080; color: #fff; }
+html[data-theme="win95"] .menu-tema button:hover .nav-icon { color: #fff; }
+html[data-theme="win95"] .menu-tema button.activo { background: #000080; color: #fff; box-shadow: none; }
+html[data-theme="win95"] .menu-tema button.activo .nav-icon { color: #fff; }
+/* Ventanas, avisos y celdas: bisel en vez de sombra arcade */
+html[data-theme="win95"] .modal { box-shadow: 0 0 0 1px #000, inset 2px 2px 0 #fff, inset -2px -2px 0 #808080; }
+html[data-theme="win95"] .modal-fila { box-shadow: 0 0 0 1px #000, inset 1px 1px 0 #fff, inset -1px -1px 0 #808080; }
+html[data-theme="win95"] .modal-overlay { background: rgba(0,0,0,.45); }
+html[data-theme="win95"] .toast { box-shadow: 0 0 0 1px #000, inset 2px 2px 0 #fff, inset -2px -2px 0 #808080; }
+html[data-theme="win95"] .cal-celda,
+html[data-theme="win95"] .mini-celda { border: 1px solid #808080; }
+html[data-theme="win95"] .malla-materia { box-shadow: 0 0 0 1px #000, inset 6px 0 0 0 var(--color); }
+html[data-theme="win95"] .malla-cell { border: 1px dashed #808080; }
+html[data-theme="win95"] .malla-sem,
+html[data-theme="win95"] .malla-proyectos-banner { box-shadow: 0 0 0 1px #000, inset 1px 1px 0 #fff, inset -1px -1px 0 #808080; }
+html[data-theme="win95"] .bloque-clase { box-shadow: 0 0 0 1px #000, inset 5px 0 0 0 var(--color); }
+
+/* =========================================================
    BASE
 ========================================================= */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }

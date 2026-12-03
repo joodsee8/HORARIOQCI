@@ -39,6 +39,9 @@
     </div>
 
     <div class="nav-main">
+        <button class="nav-btn btn-inicio" onclick="toggleMobileMenu()" title="Inicio">
+            <span class="nav-icon" data-pxi="window"></span><span class="nav-text">Inicio</span><span class="nav-short">Inicio</span>
+        </button>
         <button class="nav-btn" onclick="cambiarPagina('grid-page')" title="Malla Visual">
             <span class="nav-icon" data-pxi="grid"></span><span class="nav-text">Malla Visual</span><span class="nav-short">Malla</span>
         </button>
@@ -54,5 +57,6 @@
         <button class="hamburger-btn" onclick="toggleMobileMenu()" aria-label="Abrir menú">
             <span class="nav-icon" data-pxi="menu"></span><span class="nav-short">Menú</span>
         </button>
+        <span id="relojWin95" class="reloj-win95">--:--</span>
     </div>
 </nav>

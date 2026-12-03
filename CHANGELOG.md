@@ -4,6 +4,29 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## Estructura propia por tema retro (2026-12-03)
+
+- **Los temas retro ya no son solo paleta: cada uno tiene su
+  propia estructura.** El arcade sigue igual; Terminal y Win95
+  reordenan y visten la app como lo que imitan.
+- **Terminal fósforo:** la cabecera es una sesión de consola
+  (`jose@horarioqci:~$` con cursor parpadeante), los botones son
+  `[ entre corchetes ]` con vídeo inverso al pasar el mouse, los
+  paneles son bloques de salida con borde fino verde, los títulos
+  llevan `$ `, la navegación es una barra de comandos con `> ` y
+  las celdas de la malla y el calendario son una rejilla fina.
+- **Windows 95:** la cabecera es la barra de título de la ventana
+  (azul degradado, título en blanco), cada panel es una ventana
+  con su propia barra de título y botón de cerrar, los botones y
+  los campos tienen el relieve clásico (hundidos al presionar) y
+  la navegación es una taskbar fija abajo con botón Inicio (abre
+  el menú con Registro y Semestres), tareas plateadas (la activa
+  hundida) y reloj con la hora actual.
+- Verificado: lógica del reloj y del menú en Node (26 pruebas),
+  contraste AA en 59 pares (el degradado de la barra de título se
+  oscureció a `#0a5ea8` para que el blanco pase en todo su ancho),
+  `node --check` limpio. No verificado aún en un navegador real.
+
 ## Temas retro: Terminal fósforo y Windows 95 (2026-12-03)
 
 - **Dos temas nuevos además del arcade (oscuro y claro):** el botón

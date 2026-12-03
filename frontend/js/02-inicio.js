@@ -7,6 +7,7 @@ window.onload = async function() {
         // data-theme antes del primer pintado; aquí solo se ajustan el
         // icono y los metas).
         try { aplicarTema(localStorage.getItem('tema_qci') || 'oscuro', false); } catch (e) {}
+        actualizarRelojWin95();
         let carrera = 'INQU';
         try {
             // Sesión por código + catálogo + restauración silenciosa desde la nube
@@ -76,6 +77,17 @@ function elegirTema(tema) {
     const menu = document.getElementById('menuTema');
     if (menu) menu.classList.remove('abierto');
 }
+// Reloj de la taskbar (tema Windows 95): se actualiza siempre, pero
+// solo se ve en ese tema (el CSS oculta #relojWin95 en los demás).
+// El intervalo reintenta solo si el nav aún no estaba inyectado.
+function actualizarRelojWin95() {
+    const r = document.getElementById('relojWin95');
+    if (!r) return;
+    const ahora = new Date();
+    r.textContent = String(ahora.getHours()).padStart(2, '0') + ':' + String(ahora.getMinutes()).padStart(2, '0');
+}
+setInterval(actualizarRelojWin95, 30000);
+
 // Cierra el menú al tocar fuera de él (el botón y el menú mismos no lo cierran).
 document.addEventListener('click', function (e) {
     const menu = document.getElementById('menuTema');
