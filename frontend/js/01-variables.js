@@ -335,6 +335,27 @@ const PX_ICONS = {
   ".XXXX.",
   "XXXX..",
   "XX...."
+ ],
+ "sun": [
+  "X...X...X",
+  ".X..X..X.",
+  "..XXXXX..",
+  "..XXXXX..",
+  "XXXXXXXXX",
+  "..XXXXX..",
+  "..XXXXX..",
+  ".X..X..X.",
+  "X...X...X"
+ ],
+ "moon": [
+  "...XXXX..",
+  "..XXXXXX.",
+  "..XXXX...",
+  "..XXX....",
+  "..XXX....",
+  "..XXXX...",
+  "..XXXXXX.",
+  "...XXXX.."
  ]
 };
 

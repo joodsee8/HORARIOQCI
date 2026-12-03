@@ -4,6 +4,33 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## Tema claro (2026-12-03)
+
+- **La app ya tiene tema claro, además del oscuro:** botón con sol/luna
+  en la cabecera (siempre visible), guardado en localStorage
+  (`tema_qci`, por defecto oscuro) y aplicado por un script en el
+  `<head>` antes del primer pintado, para que no parpadee al cargar.
+  También actualiza `color-scheme` y `theme-color` según el tema.
+- **Paleta papel con el mismo estilo arcade:** `html[data-theme="claro"]`
+  redefine solo las variables de `:root` (fondos crema, texto oscuro,
+  acentos oscurecidos). Se añadió `--on-accent` (texto sobre fondos de
+  acento: oscuro en tema oscuro, claro en tema claro) y `--on-ink`
+  (badges sobre `--ink`), y todos los botones, chips y etiquetas que
+  ponían texto oscuro sobre acento ahora usan `--on-accent`, así el
+  tema oscuro queda idéntico y el claro legible.
+- **Detalles que asumían fondo oscuro:** cuadrícula y CRT suavizados
+  en claro, placeholder más oscuro, y las flechas/marcas SVG con color
+  fijo (títulos, selects, checkboxes, desplegables) con su versión
+  oscura en claro. Contraste AA (4.5:1 o más) verificado por cálculo
+  en Node en 39 pares texto/fondo de ambos temas; el amarillo tuvo que
+  oscurecerse a `#6b5400` para pasar en los fondos crema.
+- Archivos: `frontend/style.css`, `frontend/index.html`,
+  `frontend/partials/nav.html`, `frontend/js/01-variables.js` (iconos
+  pixel sol/luna), `frontend/js/02-inicio.js` (`aplicarTema` /
+  `toggleTema`). Verificado con pruebas en Node (contraste y lógica
+  del cambio de tema) y servidor local; no verificado aún en un
+  navegador real.
+
 ## Cambiar maestro ordenado por encaje (2026-12-01)
 
 - **El modal "Elegir maestro / horario" del generador ya no ordena por NRC:**
