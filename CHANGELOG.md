@@ -4,6 +4,26 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## Números en fuente normal (2026-12-03)
+
+- **Solo los números cambiaron de fuente:** las letras siguen pixel
+  (Pixelify Sans y Press Start 2P), pero los dígitos 0-9 ahora se
+  ven en la fuente monoespaciada normal del sistema (ui-monospace),
+  que es más legible y no se confunde (los píxeles del 1, 7 o 0 eran
+  el problema). No se tocó ningún HTML ni JS.
+- **Cómo:** en `frontend/fonts.css` el `unicode-range` de las dos
+  fuentes pasó de `U+0000-00FF` a `U+0000-002F, U+003A-00FF`, o sea
+  que las fuentes pixel ya no cubren los dígitos y el navegador cae
+  al siguiente de la pila (`ui-monospace, 'Courier New', monospace`)
+  solo para esos caracteres. Al ser monoespaciada, las horas y los
+  NRC siguen alineados en columna. Funciona sin internet, como el
+  resto de las fuentes autoalojadas.
+- Verificado por análisis: ambas fuentes traen los 10 glifos de
+  dígitos (antes sí se veían pixel), los rangos nuevos excluyen
+  0x30-0x39 y siguen cubriendo letras y los dos puntos de las horas.
+  No verificado con captura en navegador: el Chromium local no
+  produce salida en modo headless directo.
+
 ## Tema claro (2026-12-03)
 
 - **La app ya tiene tema claro, además del oscuro:** botón con sol/luna
