@@ -117,6 +117,172 @@ html[data-theme="claro"] summary.semestre-summary::after {
 }
 
 /* =========================================================
+   TEMA TERMINAL FÓSFORO (html[data-theme="terminal"])
+   Retro de monitor CRT verde: misma estructura, paleta
+   monocromo verde y todo en monoespaciada. Los acentos
+   semánticos (amarillo, rojo, azul...) se mantienen claros
+   sobre fondo oscuro, como en el arcade.
+========================================================= */
+html[data-theme="terminal"] {
+    --bg: #02120a;
+    --panel: #04220f;
+    --panel-2: #063017;
+    --panel-3: #0a3d20;
+    --well: #01100a;
+    --ink: #010a04;
+    --on-accent: #02120a;
+    --on-ink: #7dffa8;
+
+    --text: #7dffa8;
+    --text-dim: #54e08a;
+    --muted: #2fbf6e;
+    --heading: #c8ffd6;
+
+    --yellow: #ffe14d;  --yellow-hi: #fff3a0;  --yellow-lo: #c9a800;
+    --orange: #ffb000;  --orange-hi: #ffc95e;  --orange-lo: #b27a00;
+    --green:  #33ff66;  --green-hi:  #8affab;  --green-lo:  #14b84a;
+    --blue:   #4dc3ff;  --blue-hi:   #9bdcff;  --blue-lo:   #1a7fc9;
+    --red:    #ff5d5d;  --red-hi:    #ff9d9d;  --red-lo:    #c22424;
+    --purple: #c792ff;  --purple-lo: #8a4fd0;
+    --pink:   #ff7ad9;
+
+    --f-body: ui-monospace, 'Courier New', monospace;
+    --f-display: ui-monospace, 'Courier New', monospace;
+}
+/* CRT más marcado: cuadrícula y scanlines verdes */
+html[data-theme="terminal"] body {
+    background-image:
+        linear-gradient(rgba(51,255,102,.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(51,255,102,.07) 1px, transparent 1px);
+}
+html[data-theme="terminal"] body::before { opacity: .55; }
+html[data-theme="terminal"] input::placeholder,
+html[data-theme="terminal"] textarea::placeholder { color: #2fbf6e; }
+
+/* =========================================================
+   TEMA WINDOWS 95 (html[data-theme="win95"])
+   Retro de escritorio: fondo teal, paneles plateados, letra
+   sans (Tahoma) y sin cuadrícula ni CRT. Los acentos son los
+   mismos oscuros del tema claro para que el texto sobre ellos
+   siga pasando AA; el título de la app y los elementos que
+   quedan sobre el fondo teal van en blanco.
+========================================================= */
+html[data-theme="win95"] {
+    --bg: #008282;
+    --panel: #d4d0c8;
+    --panel-2: #e9e5db;
+    --panel-3: #bdb7a8;
+    --well: #ffffff;
+    --ink: #000000;
+    --on-accent: #ffffff;
+    --on-ink: #ffffff;
+
+    --text: #000000;
+    --text-dim: #1c1c1c;
+    --muted: #3f3f3f;
+    --heading: #000080;
+
+    --yellow: #6b5400;  --yellow-hi: #8a6d00;  --yellow-lo: #544200;
+    --orange: #7c3906;  --orange-hi: #9e4a08;  --orange-lo: #5f2c04;
+    --green:  #1e5b25;  --green-hi:  #2c7d33;  --green-lo:  #143d18;
+    --blue:   #1a3fa0;  --blue-hi:   #3d5fd6;  --blue-lo:   #122c72;
+    --red:    #a8232e;  --red-hi:    #c43a44;  --red-lo:    #7d1721;
+    --purple: #4e35b8;  --purple-lo: #3b2a8e;
+    --pink:   #8a2a60;
+
+    --f-body: Tahoma, Verdana, Geneva, sans-serif;
+    --f-display: Tahoma, Verdana, Geneva, sans-serif;
+}
+/* Sin cuadrícula ni CRT: escritorio limpio */
+html[data-theme="win95"] body { background-image: none; }
+html[data-theme="win95"] body::before,
+html[data-theme="win95"] body::after { display: none; }
+html[data-theme="win95"] input::placeholder,
+html[data-theme="win95"] textarea::placeholder { color: #3f3f3f; }
+/* Elementos que quedan sobre el fondo teal: blanco en vez de acento oscuro */
+html[data-theme="win95"] .brand-title { color: #ffffff; text-shadow: 2px 2px 0 #000080, 4px 4px 0 #000; }
+html[data-theme="win95"] .brand-sub { color: #ffffff; }
+html[data-theme="win95"] .brand-coin { color: #ffffff; }
+html[data-theme="win95"] .carga-texto { color: #ffffff; }
+html[data-theme="win95"] .carga-coin { color: #ffffff; }
+html[data-theme="win95"] .carga-lento { color: #ffffff; }
+/* Encabezados de calendario y malla sobre plateado: azul marino en vez de dorado */
+html[data-theme="win95"] .cal-header,
+html[data-theme="win95"] .mini-header { color: #000080; }
+html[data-theme="win95"] .malla-grid { background: var(--panel); }
+/* El encabezado de página es una barra plateada (ventana) en vez de
+   texto directo sobre el teal; las pistas sueltas de la página van
+   en blanco sobre el teal */
+html[data-theme="win95"] .page-header {
+    background: var(--panel);
+    padding: 12px 14px 14px;
+    box-shadow: 0 0 0 var(--px) var(--ink);
+}
+html[data-theme="win95"] .page > .hint { color: #ffffff; }
+/* Botón de tema: icono azul marino sobre plateado */
+html[data-theme="win95"] .tema-btn .nav-icon { color: #000080; }
+/* Flechas y marcas SVG con color fijo: versión oscura (igual que en claro) */
+html[data-theme="win95"] .page-header h2::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7' shape-rendering='crispEdges'%3E%3Cpath fill='%236b5400' d='M0 0h2v1h-2zM0 1h4v1h-4zM0 2h6v1h-6zM0 3h8v1h-8zM0 4h6v1h-6zM0 5h4v1h-4zM0 6h2v1h-2z'/%3E%3C/svg%3E");
+}
+html[data-theme="win95"] .creditos-globales::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath fill='%236b5400' d='M2 0h6v1h-6zM1 1h8v1h-8zM0 2h3v1h-3zM7 2h3v1h-3zM0 3h2v1h-2zM4 3h2v1h-2zM8 3h2v1h-2zM0 4h2v1h-2zM3 4h4v1h-4zM8 4h2v1h-2zM0 5h2v1h-2zM3 5h4v1h-4zM8 5h2v1h-2zM0 6h2v1h-2zM4 6h2v1h-2zM0 7h3v1h-3zM7 7h3v1h-3zM1 8h8v1h-8zM2 9h6v1h-6z'/%3E%3C/svg%3E");
+}
+html[data-theme="win95"] select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%236b5400' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+}
+html[data-theme="win95"] input[type="checkbox"]:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffffff' d='M10 0h2v1h-2zM9 1h2v1h-2zM8 2h2v1h-2zM0 3h2v1h-2zM7 3h2v1h-2zM1 4h2v1h-2zM6 4h2v1h-2zM2 5h2v1h-2zM5 5h2v1h-2zM3 6h3v1h-3zM4 7h1v1h-1z'/%3E%3C/svg%3E");
+}
+html[data-theme="win95"] .catalogo-section summary::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 8' shape-rendering='crispEdges'%3E%3Cpath fill='%231a3fa0' d='M0 0h2v1h-2zM0 1h4v1h-4zM1 2h4v1h-4zM2 3h4v1h-4zM2 4h4v1h-4zM1 5h4v1h-4zM0 6h4v1h-4zM0 7h2v1h-2z'/%3E%3C/svg%3E");
+}
+html[data-theme="win95"] summary.semestre-summary::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 8' shape-rendering='crispEdges'%3E%3Cpath fill='%236b5400' d='M0 0h2v1h-2zM0 1h4v1h-4zM1 2h4v1h-4zM2 3h4v1h-4zM2 4h4v1h-4zM1 5h4v1h-4zM0 6h4v1h-4zM0 7h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* =========================================================
+   MENÚ DE TEMAS (desplegable del botón de la cabecera)
+========================================================= */
+.topbar { position: relative; }
+.menu-tema {
+    display: none;
+    position: absolute;
+    top: calc(100% - 6px);
+    right: 20px;
+    z-index: 500;
+    min-width: 230px;
+    padding: 6px;
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: 0 0 0 var(--px) var(--ink), calc(var(--px) * 2) calc(var(--px) * 2) 0 0 rgba(0,0,0,.4);
+}
+.menu-tema.abierto { display: block; }
+.menu-tema button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-family: var(--f-body);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: left;
+    color: var(--text);
+    background: transparent;
+    box-shadow: none;
+}
+.menu-tema button:hover { background: var(--panel-3); }
+.menu-tema button.activo {
+    background: var(--panel-2);
+    box-shadow: inset 6px 0 0 0 var(--yellow);
+}
+.menu-tema .nav-icon { color: var(--yellow); }
+
+/* =========================================================
    BASE
 ========================================================= */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }

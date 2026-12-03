@@ -6,9 +6,15 @@
             <span class="brand-sub">Malla · Horarios · Cupos</span>
         </div>
     </div>
-    <button id="btnTema" class="btn-ghost btn-icon-only tema-btn" onclick="toggleTema()" aria-label="Cambiar a tema claro" title="Cambiar tema">
-        <span class="nav-icon" id="iconoTema" data-pxi="sun"></span>
+    <button id="btnTema" class="btn-ghost btn-icon-only tema-btn" onclick="toggleMenuTema()" aria-label="Cambiar tema" title="Cambiar tema">
+        <span class="nav-icon" id="iconoTema" data-pxi="moon"></span>
     </button>
+    <div id="menuTema" class="menu-tema" role="menu">
+        <button type="button" data-tema="oscuro" onclick="elegirTema('oscuro')"><span class="nav-icon" data-pxi="moon"></span>Arcade oscuro</button>
+        <button type="button" data-tema="claro" onclick="elegirTema('claro')"><span class="nav-icon" data-pxi="sun"></span>Arcade claro</button>
+        <button type="button" data-tema="terminal" onclick="elegirTema('terminal')"><span class="nav-icon" data-pxi="terminal"></span>Terminal fósforo</button>
+        <button type="button" data-tema="win95" onclick="elegirTema('win95')"><span class="nav-icon" data-pxi="window"></span>Windows 95</button>
+    </div>
 </header>
 
 <nav class="navbar" id="mainNav">

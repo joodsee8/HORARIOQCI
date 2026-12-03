@@ -356,6 +356,27 @@ const PX_ICONS = {
   "..XXXX...",
   "..XXXXXX.",
   "...XXXX.."
+ ],
+ "terminal": [
+  "XX......",
+  ".XX.....",
+  "..XX....",
+  "...XX...",
+  "..XX....",
+  ".XX.....",
+  "XX......",
+  "........",
+  "XXXXXX.."
+ ],
+ "window": [
+  "XXXXXXXXX",
+  "X.......X",
+  "XXXXXXXXX",
+  "X.......X",
+  "X.......X",
+  "X.......X",
+  "X.......X",
+  "XXXXXXXXX"
  ]
 };
 

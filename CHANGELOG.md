@@ -4,6 +4,30 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## Temas retro: Terminal fósforo y Windows 95 (2026-12-03)
+
+- **Dos temas nuevos además del arcade (oscuro y claro):** el botón
+  de la cabecera ahora abre un menú con 4 opciones (Arcade oscuro,
+  Arcade claro, Terminal fósforo, Windows 95). Cada uno muestra su
+  propio icono en el botón y marca cuál está activo; la elección se
+  guarda en localStorage (`tema_qci`) y se aplica antes del primer
+  pintado, como antes. El arcade actual sigue intacto y sigue siendo
+  el tema por defecto.
+- **Terminal fósforo:** letras verdes sobre negro, todo en
+  monoespaciada, con la cuadrícula y las scanlines CRT más marcadas.
+  Los colores semánticos (amarillo, rojo, azul...) se mantienen
+  claros sobre el fondo oscuro, como en el arcade.
+- **Windows 95:** fondo teal, paneles plateados, letra sans
+  (Tahoma) y sin cuadrícula ni CRT. El encabezado de cada página es
+  una barra plateada; el título y las pistas sueltas sobre el teal
+  van en blanco. Verde, naranja y rosa se oscurecieron respecto al
+  tema claro para que el texto sobre plateado siga legible.
+- Verificado por cálculo en Node: contraste AA en 59 pares de
+  texto/fondo de los dos temas nuevos. Lógica del menú probada en
+  Node (23 pruebas: los 4 temas, valor inválido que cae a oscuro,
+  abrir/cerrar, elegir, clic fuera). `node --check` limpio.
+  No verificado aún en un navegador real.
+
 ## Números en fuente normal (2026-12-03)
 
 - **Solo los números cambiaron de fuente:** las letras siguen pixel

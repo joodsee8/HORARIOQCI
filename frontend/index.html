@@ -8,13 +8,18 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-    <!-- Tema claro/oscuro: se aplica ANTES del primer pintado para no parpadear.
-         Guardado en localStorage ('tema_qci'); por defecto oscuro. -->
+    <!-- Temas: se aplica ANTES del primer pintado para no parpadear.
+         Guardado en localStorage ('tema_qci'): 'oscuro' (por defecto),
+         'claro', 'terminal' o 'win95'. -->
     <script>
         try {
             var __temaQci = localStorage.getItem('tema_qci') || 'oscuro';
-            if (__temaQci === 'claro') document.documentElement.setAttribute('data-theme', 'claro');
-            document.documentElement.style.colorScheme = __temaQci === 'claro' ? 'light' : 'dark';
+            var __temasClarosQci = { claro: 1, win95: 1 };
+            var __coloresTemaQci = { oscuro: '#14122b', claro: '#efe9d6', terminal: '#02120a', win95: '#008282' };
+            if (__coloresTemaQci[__temaQci] && __temaQci !== 'oscuro') document.documentElement.setAttribute('data-theme', __temaQci);
+            document.documentElement.style.colorScheme = __temasClarosQci[__temaQci] ? 'light' : 'dark';
+            var __metaColorQci = document.querySelector('meta[name="theme-color"]');
+            if (__metaColorQci && __coloresTemaQci[__temaQci]) __metaColorQci.setAttribute('content', __coloresTemaQci[__temaQci]);
         } catch (e) {}
     </script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">

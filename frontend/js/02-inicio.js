@@ -36,29 +36,54 @@ function ocultarPantallaCarga() {
     if (p) p.remove();
 }
 
-// ---- Tema claro / oscuro (botón del topbar, nav.html) ----
-// 'claro' pone <html data-theme="claro"> (style.css redefine las
-// variables); 'oscuro' lo quita y vuelve al tema por defecto.
+// ---- Temas (menú del topbar, nav.html) ----
+// 'oscuro' y 'claro' son el arcade de siempre; 'terminal' y 'win95'
+// son los retro nuevos. Cada tema define su icono (el botón muestra
+// el tema activo), si es claro u oscuro y el color del navegador.
+// El menú marca la opción activa; un valor guardado inválido cae
+// a 'oscuro' (el tema por defecto).
+const TEMAS_QCI = {
+    oscuro:   { icono: 'moon',     claro: false, color: '#14122b' },
+    claro:    { icono: 'sun',      claro: true,  color: '#efe9d6' },
+    terminal: { icono: 'terminal', claro: false, color: '#02120a' },
+    win95:    { icono: 'window',   claro: true,  color: '#008282' }
+};
 function aplicarTema(tema, guardar) {
-    const claro = tema === 'claro';
-    if (claro) document.documentElement.setAttribute('data-theme', 'claro');
-    else document.documentElement.removeAttribute('data-theme');
-    document.documentElement.style.colorScheme = claro ? 'light' : 'dark';
+    if (!TEMAS_QCI[tema]) tema = 'oscuro';
+    const cfg = TEMAS_QCI[tema];
+    if (tema === 'oscuro') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', tema);
+    document.documentElement.style.colorScheme = cfg.claro ? 'light' : 'dark';
     const metaColor = document.querySelector('meta[name="theme-color"]');
-    if (metaColor) metaColor.setAttribute('content', claro ? '#efe9d6' : '#14122b');
+    if (metaColor) metaColor.setAttribute('content', cfg.color);
     const metaScheme = document.querySelector('meta[name="color-scheme"]');
-    if (metaScheme) metaScheme.setAttribute('content', claro ? 'light' : 'dark');
-    // El icono muestra el tema al que se cambia: sol en oscuro, luna en claro.
+    if (metaScheme) metaScheme.setAttribute('content', cfg.claro ? 'light' : 'dark');
+    // El icono muestra el tema activo.
     const icono = document.getElementById('iconoTema');
-    if (icono) { icono.dataset.pxi = claro ? 'moon' : 'sun'; icono.innerHTML = pxIcon(icono.dataset.pxi); }
-    const btn = document.getElementById('btnTema');
-    if (btn) btn.setAttribute('aria-label', claro ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro');
+    if (icono) { icono.dataset.pxi = cfg.icono; icono.innerHTML = pxIcon(cfg.icono); }
+    // Marca la opción activa en el menú.
+    document.querySelectorAll('#menuTema [data-tema]').forEach(b => {
+        b.classList.toggle('activo', b.dataset.tema === tema);
+    });
     if (guardar) { try { localStorage.setItem('tema_qci', tema); } catch (e) {} }
 }
-function toggleTema() {
-    const claro = document.documentElement.getAttribute('data-theme') === 'claro';
-    aplicarTema(claro ? 'oscuro' : 'claro', true);
+function toggleMenuTema() {
+    const menu = document.getElementById('menuTema');
+    if (menu) menu.classList.toggle('abierto');
 }
+function elegirTema(tema) {
+    aplicarTema(tema, true);
+    const menu = document.getElementById('menuTema');
+    if (menu) menu.classList.remove('abierto');
+}
+// Cierra el menú al tocar fuera de él (el botón y el menú mismos no lo cierran).
+document.addEventListener('click', function (e) {
+    const menu = document.getElementById('menuTema');
+    if (!menu || !menu.classList.contains('abierto')) return;
+    const btn = document.getElementById('btnTema');
+    if (menu.contains(e.target) || (btn && btn.contains(e.target))) return;
+    menu.classList.remove('abierto');
+});
 
 function sanitizarDatosGuardados() {
     let arreglado = false;
