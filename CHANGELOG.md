@@ -31,6 +31,12 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
   Si lo dejas vacío, se conserva el que ya tenías. También se puede
   cambiar después desde la tarjeta de sesión activa o desde el
   Comparador.
+- **Nombre también en el registro:** al registrarte, junto con la
+  carrera, se pide tu nombre o apodo (opcional). Si ya lo pusiste al
+  ingresar el código sale prellenado; si lo escribes ahí queda guardado
+  y es el que sale por default en tu sesión y al compartir, sin tener
+  que volver a escribirlo. Misma clave y mismo comportamiento que el
+  del inicio de sesión (máx 30, recortado, vacío no borra).
 - Solo es consulta: el horario del compañero se lee en una variable
   aparte y nunca se aplica sobre tu malla ni tu horario. Lo que se
   compara es el horario que cada uno cursa (`horarioActual`, lista de

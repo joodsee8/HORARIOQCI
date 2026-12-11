@@ -43,6 +43,11 @@
                         <option value="INME">Ingeniería Mecánica Eléctrica (INME)</option>
                     </select>
                 </div>
+                <div class="field" style="margin-top:12px;">
+                    <label for="inputNombreRegistro">Tu nombre o apodo (opcional)</label>
+                    <input type="text" id="inputNombreRegistro" maxlength="30" placeholder="Ej. Pepe" autocomplete="off">
+                </div>
+                <p class="hint">Sale por default en lugar del código (en tu sesión y al compartir tu horario), para que tus compañeros sepan de quién es.</p>
                 <p class="hint">Al elegirla se cargará su malla recomendada y se descargará la oferta del ciclo actual.</p>
                 <button type="button" class="btn-green" onclick="cargarMallaDesdeBloque()">Cargar malla recomendada</button>
             </div>

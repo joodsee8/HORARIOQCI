@@ -262,6 +262,13 @@ async function seleccionarCarrera(carrera) {
             if (typeof actualizarVistas === 'function') actualizarVistas();
         }
     }
+    // Nombre/apodo del registro: se pide junto con la carrera. Si el
+    // campo trae algo se guarda (misma clave que el login y el compartir);
+    // vacío conserva el guardado. Después se refresca la sesión para que
+    // el nombre salga por default en lugar del código.
+    const inputNombreRegistro = document.getElementById('inputNombreRegistro');
+    if (inputNombreRegistro) guardarNombrePropio(inputNombreRegistro.value);
+    actualizarEstadoSesion();
     ocultarBloqueCarrera();
     await asegurarOfertaActual(carrera);
     if (typeof actualizarOnboarding === 'function') actualizarOnboarding();
@@ -271,6 +278,10 @@ async function seleccionarCarrera(carrera) {
 function mostrarBloqueCarrera() {
     const b = document.getElementById('bloqueCarrera');
     if (b) { b.style.display = 'block'; b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    // El nombre guardado (puesto al ingresar el código o antes) sale
+    // prellenado en el registro; si no hay, el campo queda vacío.
+    const inputNombre = document.getElementById('inputNombreRegistro');
+    if (inputNombre) inputNombre.value = obtenerNombrePropio() || '';
 }
 
 function ocultarBloqueCarrera() {
