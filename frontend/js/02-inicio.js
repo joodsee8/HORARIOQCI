@@ -2,13 +2,13 @@
 // 2. INICIO Y CARGA DE DATOS
 // =================================================================
 window.onload = async function() {
+    let carrera = 'INQU';
     try {
         // Sincroniza el botón de tema con lo guardado (el <head> ya aplicó
         // data-theme antes del primer pintado; aquí solo se ajustan el
         // icono y los metas).
         try { aplicarTema(localStorage.getItem('tema_qci') || 'oscuro', false); } catch (e) {}
         actualizarRelojWin95();
-        let carrera = 'INQU';
         try {
             // Sesión por código + catálogo + restauración silenciosa desde la nube
             carrera = await inicializarSesionYOferta() || 'INQU';
@@ -23,12 +23,17 @@ window.onload = async function() {
         procesarNormatividadYDependencias();
         actualizarVistas();
         if (typeof actualizarOnboarding === 'function') actualizarOnboarding();
-        // Oferta del ciclo actual: si la caché no coincide, se descarga sola
-        try { await asegurarOfertaActual(carrera); } catch (e) { /* el error ya se muestra como toast */ }
         renderizarHorario();
     } finally {
+        // La pantalla se quita en cuanto el contenido local está pintado,
+        // sin esperar a la red: antes se quedaba pegada mientras se
+        // descargaba la oferta del SIIAU.
         ocultarPantallaCarga();
     }
+    // Oferta del ciclo actual, en segundo plano: si la caché no coincide,
+    // se descarga sola y avisa con toast al terminar (ella misma vuelve
+    // a renderizar el horario). No retiene la pantalla de carga.
+    try { await asegurarOfertaActual(carrera); } catch (e) { /* el error ya se muestra como toast */ }
 };
 
 // Quita la pantalla de carga (index.html) cuando la app ya arrancó.

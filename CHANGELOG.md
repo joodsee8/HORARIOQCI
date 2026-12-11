@@ -4,6 +4,21 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## Pantalla de carga (2026-12-10)
+
+- **La animación de inicio ya no se queda pegada:** antes la pantalla
+  de carga solo se quitaba al final de todo el arranque, después de
+  descargar la oferta del SIIAU; si el backend estaba dormido o la
+  descarga tardaba, el contenido ya estaba pintado pero tapado. Ahora
+  se quita en cuanto el contenido local está listo y la oferta se
+  descarga en segundo plano (avisa con toast al terminar, como ya hacía).
+- **Seguro a los 8 s:** si algo se atora (el backend dormido, una
+  descarga lenta), la pantalla se quita sola; antes lo único que
+  aparecía a los 20 s era el aviso de recargar la página.
+- Verificado: sintaxis con `node --check` y simulación en Node del
+  arranque con una descarga lenta (3 s): la pantalla se quita a los
+  15 ms, antes de que termine la descarga.
+
 ## Barra y mensajes por tema (2026-12-03)
 
 - **La barra de navegación ya no se parte en dos filas en

@@ -73,7 +73,9 @@
 
     <!-- Pantalla de carga: se ve desde el primer pintado (antes de que
          carguen los parciales) y la quita 02-inicio.js al arrancar la
-         app. Si algo tarda más de 20 s, ofrece recargar la página. -->
+         app. Si algo tarda más de 20 s, ofrece recargar la página; y
+         a los 8 s se quita sola por seguridad, para que nunca se
+         quede pegada aunque una descarga se atore. -->
     <div id="pantallaCarga" role="status" aria-label="Cargando Horario QCI">
         <span class="carga-coin"><svg class="pxi" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 0h6v1h-6zM1 1h8v1h-8zM0 2h3v1h-3zM7 2h3v1h-3zM0 3h2v1h-2zM4 3h2v1h-2zM8 3h2v1h-2zM0 4h2v1h-2zM3 4h4v1h-4zM8 4h2v1h-2zM0 5h2v1h-2zM3 5h4v1h-4zM8 5h2v1h-2zM0 6h2v1h-2zM4 6h2v1h-2zM8 6h2v1h-2zM0 7h3v1h-3zM7 7h3v1h-3zM1 8h8v1h-8zM2 9h6v1h-6z"/></svg></span>
         <span class="carga-texto">Cargando…</span>
@@ -85,6 +87,14 @@
             var h = document.getElementById('cargaLento');
             if (h && document.getElementById('pantallaCarga')) h.hidden = false;
         }, 20000);
+        // Seguro: la pantalla nunca debe quedarse pegada. Si a los 8 s
+        // sigue ahí (el backend dormido, una descarga atorada), se quita:
+        // el contenido local ya está pintado y lo que falte (catálogo,
+        // oferta) llega solo y avisa con toast.
+        setTimeout(function () {
+            var p = document.getElementById('pantallaCarga');
+            if (p) p.remove();
+        }, 8000);
     </script>
 
     <div data-include="partials/nav.html"></div>
