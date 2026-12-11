@@ -322,20 +322,65 @@ function aplicarDatosRespaldo(datos) {
 // -----------------------------------------------------------------
 // SESIÓN POR CÓDIGO
 // -----------------------------------------------------------------
+// Nombre/apodo del alumno: pertenece a la persona, no al código. Vive
+// en localStorage con la misma clave 'nombre_qci' que usa el bloque
+// "Comparte tu horario" del Comparador, así que el nombre puesto al
+// iniciar sesión es el que sale por default al compartir. Cambiar de
+// código o cerrar sesión no lo borra.
+const CLAVE_NOMBRE_QCI = 'nombre_qci';
+const MAX_NOMBRE_QCI = 30;
+
+function obtenerNombrePropio() {
+    try { return (localStorage.getItem(CLAVE_NOMBRE_QCI) || '').trim() || null; } catch (e) { return null; }
+}
+
+// Guarda el nombre recortado (máx 30). Si viene vacío, conserva el
+// guardado: no lo borra. Devuelve el nombre guardado o null.
+function guardarNombrePropio(nombre) {
+    const limpio = String(nombre || '').trim().slice(0, MAX_NOMBRE_QCI);
+    if (!limpio) return obtenerNombrePropio();
+    try { localStorage.setItem(CLAVE_NOMBRE_QCI, limpio); } catch (e) {}
+    return limpio;
+}
+
 function actualizarEstadoSesion() {
     const codigo = (typeof obtenerCodigoGuardado === 'function') ? obtenerCodigoGuardado() : null;
+    const nombre = obtenerNombrePropio();
     const tarjeta = document.getElementById('tarjetaCodigo');
     const sesion = document.getElementById('sesionActiva');
     const texto = document.getElementById('codigoSesionTexto');
+    const detalle = document.getElementById('codigoSesionDetalle');
+    const inputNombre = document.getElementById('inputNombreSesion');
+    const inputNombreActiva = document.getElementById('inputNombreSesionActiva');
     if (codigo) {
         if (tarjeta) tarjeta.style.display = 'none';
         if (sesion) sesion.style.display = 'block';
-        if (texto) texto.textContent = 'Sesión: código ' + codigo;
+        // El nombre sale por default en lugar del puro código; el código
+        // queda como dato secundario. Sin nombre, se muestra el código.
+        if (texto) texto.textContent = nombre ? 'Sesión: ' + nombre : 'Sesión: código ' + codigo;
+        if (detalle) {
+            detalle.style.display = nombre ? 'block' : 'none';
+            if (nombre) detalle.textContent = 'Código: ' + codigo;
+        }
+        if (inputNombreActiva) inputNombreActiva.value = nombre || '';
     } else {
         if (tarjeta) tarjeta.style.display = 'block';
         if (sesion) sesion.style.display = 'none';
+        // Al volver a pedir el código, el nombre guardado sale prellenado.
+        if (inputNombre) inputNombre.value = nombre || '';
     }
     if (typeof actualizarUiCodigoRespaldo === 'function') actualizarUiCodigoRespaldo();
+}
+
+// Cambia el nombre/apodo desde la tarjeta de sesión activa. Vacío:
+// no borra el guardado, solo avisa.
+function guardarNombreDesdeSesion() {
+    const input = document.getElementById('inputNombreSesionActiva');
+    const nombre = input ? input.value.trim().slice(0, MAX_NOMBRE_QCI) : '';
+    if (!nombre) { showToast('Escribe tu nombre o apodo.', 'error'); return; }
+    guardarNombrePropio(nombre);
+    actualizarEstadoSesion();
+    showToast('Nombre guardado: ' + nombre, 'ok');
 }
 
 function mostrarTarjetaCodigo() {
@@ -360,6 +405,7 @@ function cambiarCodigoSesion() {
 // Sin red: se guarda el código, se muestra la carrera y el respaldo queda pendiente.
 async function ingresarCodigo() {
     const input = document.getElementById('inputCodigoSesion');
+    const inputNombre = document.getElementById('inputNombreSesion');
     const err = document.getElementById('errorCodigoSesion');
     const btn = document.getElementById('btnIngresarCodigo');
     const codigo = input ? input.value.trim() : '';
@@ -369,6 +415,10 @@ async function ingresarCodigo() {
         return;
     }
     if (err) err.style.display = 'none';
+    // El nombre se guarda al ingresar, con el código: si viene vacío se
+    // conserva el guardado (guardarNombrePropio no borra). Así queda por
+    // default para compartir aunque no haya conexión en este momento.
+    if (inputNombre) guardarNombrePropio(inputNombre.value);
     if (btn) { btn.disabled = true; btn.textContent = 'Buscando…'; }
     let res;
     try {

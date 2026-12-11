@@ -367,3 +367,316 @@ function renderizarComparadorOpciones(top, nrcsOriginales, mapaCupos, nrcsNoEnco
 
     contenedor.innerHTML = html;
 }
+// =================================================================
+// COMPARTIR HORARIO CON COMPAÑEROS (solo consulta)
+// =================================================================
+// Lee el horario de un compañero por su código de 9 dígitos (el mismo
+// del respaldo en la nube) y muestra qué clases comparten. El horario
+// del compañero vive SOLO en variables locales de estas funciones:
+// nunca se aplica sobre `materias` ni `horarioActual` (no se llama a
+// aplicarDatosRespaldo, guardarDatos ni guardarHorario).
+//
+// Lo que se compara es el horario que cada uno cursa este ciclo:
+// `horarioActual` (lista de NRC del SIIAU, la misma que renderiza la
+// página de Horario), NO la malla (`materias`). Los nombres, días y
+// horas de cada NRC salen de la oferta local (ofertaAcademica); si un
+// NRC del compañero no está en tu oferta descargada, se muestra solo
+// el NRC con un aviso.
+// =================================================================
+
+/**
+ * Función pura: compara dos horarios (listas de NRC).
+ * `resolver(nrc)` devuelve la entrada de la oferta ({clave, materia,
+ * horarios}) o null si no está en la oferta local.
+ * Devuelve { mismoNrc: [nrc], mismaClave: [{clave, materia, miNrc, suNrc}], total }.
+ */
+function compararHorarios(misNrcs, susNrcs, resolver) {
+    const mios = Array.from(new Set((misNrcs || []).map(String)));
+    const suyos = Array.from(new Set((susNrcs || []).map(String)));
+    const setMios = new Set(mios);
+    const mismoNrc = [];
+    const restoSuyos = [];
+    suyos.forEach(function (nrc) {
+        if (setMios.has(nrc)) mismoNrc.push(nrc);
+        else restoSuyos.push(nrc);
+    });
+    // Misma clave, distinto NRC (misma materia, otro grupo).
+    const clavesMias = {};
+    mios.forEach(function (nrc) {
+        const c = resolver(nrc);
+        if (c && c.clave && !clavesMias[c.clave]) clavesMias[c.clave] = nrc;
+    });
+    const mismaClave = [];
+    restoSuyos.forEach(function (nrc) {
+        const c = resolver(nrc);
+        if (c && c.clave && clavesMias[c.clave]) {
+            mismaClave.push({ clave: c.clave, materia: c.materia || c.clave, miNrc: clavesMias[c.clave], suNrc: nrc });
+        }
+    });
+    return { mismoNrc: mismoNrc, mismaClave: mismaClave, total: mismoNrc.length };
+}
+
+/** Info de un NRC desde la oferta local, o solo el NRC si no está descargada. */
+function infoNrcCompartir(nrc) {
+    const c = (typeof ofertaAcademica !== 'undefined') ? ofertaAcademica[nrc] : null;
+    if (!c) return { nrc: nrc, clave: null, materia: null, profesor: null, horarios: [] };
+    return { nrc: nrc, clave: c.clave || null, materia: c.materia || null, profesor: c.profesor || null, horarios: Array.isArray(c.horarios) ? c.horarios : [] };
+}
+
+/** "Lun 07:00-09:00, Mié 07:00-09:00" a partir de horarios [{dia, inicio, fin}]. */
+function formatearHorariosCompartir(horarios) {
+    const partes = [];
+    (horarios || []).forEach(function (h) {
+        if (!h || h.inicio === '00:00' || h.inicio === '0:00') return;
+        const idx = DIAS_LETRA.indexOf(h.dia);
+        const dia = idx !== -1 ? DIAS_NOMBRE[idx].slice(0, 3) : h.dia;
+        partes.push(dia + ' ' + h.inicio + '-' + h.fin);
+    });
+    return partes.join(', ');
+}
+
+/** Escapa un nombre/apodo para meterlo en el HTML sin romper nada. */
+function escaparHtmlCompartir(texto) {
+    return String(texto || '').replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
+
+/** Rellena el bloque "Comparte tu horario" con mi código (o el aviso si no
+    hay) y refresca la lista de quienes me compartieron su horario. Se llama
+    cada vez que se abre el Comparador (03-navegacion.js). */
+function actualizarBloqueCompartir() {
+    const codigoEl = document.getElementById('miCodigoCompartir');
+    if (!codigoEl) return; // el parcial del Comparador aún no está en el DOM
+    const codigo = (typeof obtenerCodigoGuardado === 'function') ? obtenerCodigoGuardado() : null;
+    const ayuda = document.getElementById('ayudaCodigoCompartir');
+    const inputDestino = document.getElementById('inputCodigoDestino');
+    const inputNombre = document.getElementById('inputMiNombre');
+    const btnEnviar = document.getElementById('btnCompartirApp');
+    if (codigo) {
+        codigoEl.textContent = codigo;
+        if (ayuda) ayuda.hidden = true;
+        if (inputDestino) inputDestino.disabled = false;
+        if (inputNombre) {
+            inputNombre.disabled = false;
+            if (!inputNombre.value) {
+                // El nombre puesto al iniciar sesión sale por default.
+                try { inputNombre.value = (typeof obtenerNombrePropio === 'function') ? (obtenerNombrePropio() || '') : (localStorage.getItem('nombre_qci') || ''); } catch (e) {}
+            }
+        }
+        if (btnEnviar) btnEnviar.disabled = false;
+    } else {
+        codigoEl.textContent = 'Sin código configurado';
+        if (ayuda) ayuda.hidden = false;
+        if (inputDestino) inputDestino.disabled = true;
+        if (inputNombre) inputNombre.disabled = true;
+        if (btnEnviar) btnEnviar.disabled = true;
+    }
+    cargarCompartidosRecibidos();
+}
+
+/** Comparte mi horario con un compañero dentro de la app: se registra en
+    el servidor con mi nombre para que el compañero sepa de quién es. */
+async function compartirHorarioEnApp() {
+    const miCodigo = (typeof obtenerCodigoGuardado === 'function') ? obtenerCodigoGuardado() : null;
+    if (!miCodigo) { showToast('Primero configura tu código en Registro (respaldo en la nube).', 'error'); return; }
+    const inputDestino = document.getElementById('inputCodigoDestino');
+    const inputNombre = document.getElementById('inputMiNombre');
+    const destino = inputDestino ? inputDestino.value.trim() : '';
+    const nombre = inputNombre ? inputNombre.value.trim() : '';
+    const regex = (typeof REGEX_CODIGO_RESPALDO !== 'undefined') ? REGEX_CODIGO_RESPALDO : /^\d{9}$/;
+    if (!regex.test(destino)) { showToast('El código de tu compañero son 9 dígitos exactos.', 'error'); return; }
+    if (destino === miCodigo) { showToast('Ese es tu propio código. Escribe el de tu compañero.', 'error'); return; }
+    if (!nombre) { showToast('Escribe tu nombre o apodo para que tu compañero sepa de quién es.', 'error'); return; }
+    let respuesta;
+    try {
+        respuesta = await fetch(API_BASE_URL + '/api/compartir', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ de: miCodigo, para: destino, nombre: nombre })
+        });
+    } catch (e) {
+        showToast('No se pudo conectar con el servidor. Revisa tu conexión.', 'error');
+        return;
+    }
+    if (!respuesta.ok) {
+        let msg = 'No se pudo compartir. Inténtalo de nuevo.';
+        try { const d = await respuesta.json(); if (d && d.error) msg = d.error; } catch (e) {}
+        showToast(msg, 'error');
+        return;
+    }
+    if (typeof guardarNombrePropio === 'function') guardarNombrePropio(nombre);
+    else { try { localStorage.setItem('nombre_qci', nombre); } catch (e) {} }
+    if (inputDestino) inputDestino.value = '';
+    showToast('Tu horario se compartió en la app. Tu compañero lo verá en su Comparador.', 'ok');
+}
+
+/** Lista de quienes me compartieron su horario: cada uno es un botón que
+    ejecuta la comparación con su código. Se refresca al abrir el Comparador. */
+let _compartidosRecibidos = [];
+async function cargarCompartidosRecibidos() {
+    const cont = document.getElementById('listaCompartidos');
+    if (!cont) return;
+    const miCodigo = (typeof obtenerCodigoGuardado === 'function') ? obtenerCodigoGuardado() : null;
+    if (!miCodigo) {
+        _compartidosRecibidos = [];
+        cont.innerHTML = '<p class="hint">Configura tu código en Registro (respaldo en la nube) para que tus compañeros puedan compartirte su horario.</p>';
+        return;
+    }
+    cont.innerHTML = '<p class="hint">Buscando quién te compartió su horario…</p>';
+    let lista;
+    try {
+        const respuesta = await fetch(API_BASE_URL + '/api/compartir/' + miCodigo);
+        if (!respuesta.ok) throw new Error('Error en el servidor');
+        lista = await respuesta.json();
+    } catch (e) {
+        cont.innerHTML = '<div class="fallo">No se pudo cargar la lista. Revisa tu conexión e inténtalo de nuevo.</div>';
+        return;
+    }
+    if (!Array.isArray(lista) || lista.length === 0) {
+        _compartidosRecibidos = [];
+        cont.innerHTML = '<p class="hint">Nadie te ha compartido su horario todavía.</p>';
+        return;
+    }
+    _compartidosRecibidos = lista;
+    let html = '';
+    lista.forEach(function (c) {
+        const fecha = c.actualizadoEn ? new Date(c.actualizadoEn).toLocaleDateString() : null;
+        // Solo se pasa el código: el nombre se resuelve en
+        // ejecutarComparacionCompañero desde _compartidosRecibidos.
+        html += '<button class="btn-submit btn-block" style="margin-bottom: 8px; text-align: left;" onclick="ejecutarComparacionCompañero(\'' + c.de + '\')">'
+            + escaparHtmlCompartir(c.nombre) + ' · ' + escaparHtmlCompartir(c.de)
+            + (fecha ? ' <small>· ' + fecha + '</small>' : '')
+            + '</button>';
+    });
+    cont.innerHTML = html;
+}
+
+/** Apodos locales: nombre que YO le pongo a un código que busco a mano.
+    Solo viven en este equipo (localStorage 'apodos_qci'). */
+function leerApodosCompañeros() {
+    try { return JSON.parse(localStorage.getItem('apodos_qci') || '{}') || {}; } catch (e) { return {}; }
+}
+function guardarApodoCompañero(codigo, apodo) {
+    const apodos = leerApodosCompañeros();
+    if (apodo) apodos[codigo] = apodo;
+    else delete apodos[codigo];
+    try { localStorage.setItem('apodos_qci', JSON.stringify(apodos)); } catch (e) {}
+}
+
+/** Compara mi horario con el del código dado (o el del input). Solo lectura. */
+async function ejecutarComparacionCompañero(codigoForzado, nombreForzado) {
+    const cont = document.getElementById('resultadosCompartir');
+    const input = document.getElementById('inputCodigoCompañero');
+    const codigo = String(codigoForzado || (input ? input.value : '') || '').trim();
+    const regex = (typeof REGEX_CODIGO_RESPALDO !== 'undefined') ? REGEX_CODIGO_RESPALDO : /^\d{9}$/;
+    if (!regex.test(codigo)) {
+        showToast('El código son 9 dígitos exactos.', 'error');
+        if (cont) cont.innerHTML = '<div class="fallo">Escribe el código de 9 dígitos de tu compañero.</div>';
+        return;
+    }
+    const miCodigo = (typeof obtenerCodigoGuardado === 'function') ? obtenerCodigoGuardado() : null;
+    if (miCodigo && codigo === miCodigo) {
+        if (cont) cont.innerHTML = '<div class="fallo">Ese es tu propio código. Pídele el suyo a tu compañero para comparar.</div>';
+        return;
+    }
+    // Nombre a mostrar en el resultado: el que pasó quien llamó, el nombre
+    // que el compañero puso al compartir, o el apodo que yo le puse a mano.
+    // El apodo del input solo se guarda en búsqueda manual: si el código
+    // vino forzado (compartido recibido o enlace), el input se ignora para
+    // no pegarle un apodo viejo a otro código.
+    const inputApodo = document.getElementById('inputApodoCompañero');
+    const apodoEscrito = (!codigoForzado && inputApodo) ? inputApodo.value.trim() : '';
+    if (apodoEscrito) guardarApodoCompañero(codigo, apodoEscrito);
+    let nombreMostrar = nombreForzado || null;
+    if (!nombreMostrar) {
+        const recibido = _compartidosRecibidos.find(function (c) { return c.de === codigo; });
+        if (recibido) nombreMostrar = recibido.nombre;
+    }
+    if (!nombreMostrar) nombreMostrar = leerApodosCompañeros()[codigo] || null;
+    if (!horarioActual || horarioActual.length === 0) {
+        if (cont) cont.innerHTML = '<div class="fallo">Tu horario está vacío. Agrega NRC en la página de Horario (o genera uno) para poder comparar.</div>';
+        return;
+    }
+    if (typeof descargarRespaldoPorCodigo !== 'function') {
+        showToast('No se pudo cargar el respaldo del compañero.', 'error');
+        return;
+    }
+    if (cont) cont.innerHTML = '<p class="hint">Buscando el horario de tu compañero…</p>';
+    let res;
+    try {
+        res = await descargarRespaldoPorCodigo(codigo);
+    } catch (e) {
+        showToast('No se pudo conectar con el servidor. Revisa tu conexión.', 'error');
+        if (cont) cont.innerHTML = '<div class="fallo">No se pudo conectar con el servidor. Inténtalo de nuevo.</div>';
+        return;
+    }
+    if (!res.encontrado) {
+        if (cont) cont.innerHTML = '<div class="fallo">No existe ningún respaldo con ese código. Revisa los 9 dígitos y que tu compañero ya haya guardado su respaldo en la nube.</div>';
+        return;
+    }
+    // SOLO LECTURA: el horario del compañero queda en esta variable local.
+    // Nunca se asigna a `horarioActual` ni a `materias`.
+    const horarioCompañero = Array.isArray(res.datos.horarioActual) ? res.datos.horarioActual.map(String) : [];
+    if (horarioCompañero.length === 0) {
+        if (cont) cont.innerHTML = '<div class="fallo">Tu compañero tiene respaldo, pero su horario está vacío este ciclo.</div>';
+        return;
+    }
+    const ofertaVacia = Object.keys(ofertaAcademica || {}).length === 0;
+    const r = compararHorarios(horarioActual, horarioCompañero, infoNrcCompartir);
+    renderizarComparacionCompañero(r, res.datos, ofertaVacia, nombreMostrar);
+}
+
+function renderizarComparacionCompañero(r, datos, ofertaVacia, nombreMostrar) {
+    const cont = document.getElementById('resultadosCompartir');
+    if (!cont) return;
+    let html = '';
+    const fecha = datos.actualizadoEn ? new Date(datos.actualizadoEn).toLocaleDateString() : null;
+    html += '<h3 style="margin-bottom:4px;">Comparten ' + r.total + ' clase' + (r.total === 1 ? '' : 's') + ' juntos</h3>';
+    if (nombreMostrar) {
+        html += '<p class="hint">Horario de ' + escaparHtmlCompartir(nombreMostrar) + (fecha ? ' · actualizado el ' + fecha : '') + '.</p>';
+    } else if (fecha) {
+        html += '<p class="hint">Horario de tu compañero actualizado el ' + fecha + '.</p>';
+    }
+    if (r.mismoNrc.length > 0) {
+        html += '<h4 style="margin:14px 0 8px;">Misma clase (mismo NRC)</h4>';
+        r.mismoNrc.forEach(function (nrc) {
+            const info = infoNrcCompartir(nrc);
+            const nombre = info.materia || ('NRC ' + nrc);
+            const horas = formatearHorariosCompartir(info.horarios);
+            html += '<div class="cambio"><strong>' + nombre + '</strong><br>'
+                + 'NRC ' + nrc
+                + (info.clave ? ' · ' + info.clave : '')
+                + (info.profesor ? ' · ' + info.profesor : '')
+                + (horas ? '<br><small>' + horas + '</small>' : '')
+                + '</div>';
+        });
+    }
+    if (r.mismaClave.length > 0) {
+        html += '<h4 style="margin:14px 0 8px;">Misma materia, otro grupo</h4>';
+        r.mismaClave.forEach(function (c) {
+            html += '<div class="cambio"><strong>' + c.materia + '</strong><br>'
+                + 'Tú: NRC ' + c.miNrc + ' · Tu compañero: NRC ' + c.suNrc + '</div>';
+        });
+    }
+    if (r.total === 0 && r.mismaClave.length === 0) {
+        html += '<p class="hint">No comparten clases este ciclo.</p>';
+    }
+    if (ofertaVacia) {
+        html += '<p class="hint">Sin la oferta descargada solo se compararon los NRC. Descarga la oferta en Armador de Horarios para ver nombres, días y horas.</p>';
+    } else if (r.mismoNrc.some(function (nrc) { return !infoNrcCompartir(nrc).materia; })) {
+        html += '<p class="hint">Algunos NRC de tu compañero no están en la oferta que descargaste, por eso se ven sin nombre.</p>';
+    }
+    cont.innerHTML = html;
+}
+
+/** Si la URL trae ?ver=CODIGO (enlace compartido), abre el Comparador y compara solo. */
+function abrirEnlaceCompartido() {
+    let codigo = null;
+    try { codigo = new URLSearchParams(location.search).get('ver'); } catch (e) { codigo = null; }
+    if (!codigo || !/^\d{9}$/.test(codigo)) return;
+    if (typeof cambiarPagina === 'function') cambiarPagina('comparador-page');
+    const input = document.getElementById('inputCodigoCompañero');
+    if (input) input.value = codigo;
+    ejecutarComparacionCompañero(codigo);
+}

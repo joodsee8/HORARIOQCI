@@ -4,6 +4,7 @@ import * as cheerio from 'cheerio';
 import mongoose from 'mongoose'; 
 import 'dotenv/config'; 
 import { PerfilModel } from './Perfil.js';
+import { CompartidoModel } from './Compartido.js';
 import fs from 'fs';
 
 const app = express();
@@ -82,6 +83,63 @@ app.get('/api/respaldo/:codigo', async (req, res) => {
     } catch (error) {
         console.error("Error al leer respaldo:", error);
         res.status(500).json({ error: "No se pudo leer la base de datos" });
+    }
+});
+
+
+// --- RUTA: COMPARTIR HORARIO DENTRO DE LA APP ---
+// Registra que el código `de` compartió su horario con el código `para`,
+// con el nombre/apodo que `de` escribió. Un registro por pareja: si ya
+// existía, actualiza nombre y fecha. El horario no se guarda aquí.
+app.post('/api/compartir', async (req, res) => {
+    const { de, para, nombre } = req.body || {};
+
+    if (!REGEX_CODIGO.test(String(de || '')) || !REGEX_CODIGO.test(String(para || ''))) {
+        return res.status(400).json({ error: 'Los códigos deben ser exactamente 9 dígitos.' });
+    }
+    if (de === para) {
+        return res.status(400).json({ error: 'No puedes compartir tu horario contigo mismo.' });
+    }
+    const nombreLimpio = String(nombre || '').trim();
+    if (!nombreLimpio) {
+        return res.status(400).json({ error: 'Escribe tu nombre o apodo para que tu compañero sepa de quién es.' });
+    }
+    if (nombreLimpio.length > 30) {
+        return res.status(400).json({ error: 'El nombre o apodo debe tener 30 caracteres como máximo.' });
+    }
+
+    try {
+        await CompartidoModel.findOneAndUpdate(
+            { de: de, para: para },
+            { de: de, para: para, nombre: nombreLimpio, actualizadoEn: new Date() },
+            { upsert: true, new: true }
+        );
+        res.json({ mensaje: 'Horario compartido en la app' });
+    } catch (error) {
+        console.error('Error al compartir horario:', error);
+        res.status(500).json({ error: 'No se pudo guardar en la base de datos' });
+    }
+});
+
+// --- RUTA: QUIÉNES ME COMPARTIERON SU HORARIO ---
+// Devuelve solo quién compartió (código, nombre y fecha), más recientes
+// primero. El horario se lee aparte con GET /api/respaldo/:codigo cuando
+// el compañero toca un compartido en el Comparador.
+app.get('/api/compartir/:codigo', async (req, res) => {
+    const { codigo } = req.params;
+
+    if (!REGEX_CODIGO.test(codigo)) {
+        return res.status(400).json({ error: 'El código debe ser exactamente 9 dígitos.' });
+    }
+
+    try {
+        const lista = await CompartidoModel.find({ para: codigo }).sort({ actualizadoEn: -1 }).lean();
+        res.json(lista.map(function (c) {
+            return { de: c.de, nombre: c.nombre, actualizadoEn: c.actualizadoEn };
+        }));
+    } catch (error) {
+        console.error('Error al leer compartidos:', error);
+        res.status(500).json({ error: 'No se pudo leer la base de datos' });
     }
 });
 

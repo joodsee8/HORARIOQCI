@@ -49,7 +49,12 @@ function actualizarUiCodigoRespaldo() {
     const texto = document.getElementById('codigoRespaldoTexto');
     if (!texto) return;
     const codigo = obtenerCodigoGuardado();
-    texto.textContent = codigo ? `Código: ${codigo}` : 'Sin código configurado';
+    if (!codigo) { texto.textContent = 'Sin código configurado'; return; }
+    // El nombre sale por default en lugar del puro código; el código
+    // queda como dato secundario. Sin nombre, se muestra el código.
+    let nombre = null;
+    try { nombre = (localStorage.getItem('nombre_qci') || '').trim() || null; } catch (e) {}
+    texto.textContent = nombre ? nombre + ' · ' + codigo : 'Código: ' + codigo;
 }
 
 /**
@@ -90,6 +95,7 @@ function pedirCodigoRespaldo() {
                 </div>
                 <div class="modal-body">
                     <input type="text" id="inputCodigoRespaldo" class="modal-input" inputmode="numeric" pattern="[0-9]*" maxlength="9" placeholder="000000000">
+                    <input type="text" id="inputNombreRespaldo" class="modal-input" maxlength="30" placeholder="Tu nombre o apodo (opcional)" style="margin-top:12px;" autocomplete="off">
                     <p id="errorCodigoRespaldo" class="modal-err">Debe ser exactamente 9 dígitos.</p>
                     <button id="btnConfirmarCodigo" class="btn-submit btn-block" style="margin-top:20px;">Continuar</button>
                 </div>
@@ -97,15 +103,26 @@ function pedirCodigoRespaldo() {
         document.body.appendChild(overlay);
 
         const input = overlay.querySelector('#inputCodigoRespaldo');
+        const inputNombre = overlay.querySelector('#inputNombreRespaldo');
         const error = overlay.querySelector('#errorCodigoRespaldo');
         const boton = overlay.querySelector('#btnConfirmarCodigo');
 
         input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, '').slice(0, 9); });
         input.focus();
+        // El nombre guardado sale prellenado; si se escribe uno nuevo se
+        // guarda al confirmar (vacío: conserva el guardado, no lo borra).
+        if (inputNombre) {
+            try { inputNombre.value = localStorage.getItem('nombre_qci') || ''; } catch (e) {}
+        }
 
         const confirmar = () => {
             const valor = input.value.trim();
             if (!REGEX_CODIGO_RESPALDO.test(valor)) { error.style.display = 'block'; return; }
+            const nombre = inputNombre ? inputNombre.value.trim().slice(0, 30) : '';
+            if (nombre) {
+                if (typeof guardarNombrePropio === 'function') guardarNombrePropio(nombre);
+                else { try { localStorage.setItem('nombre_qci', nombre); } catch (e) {} }
+            }
             cerrarModalCodigo();
             resolve(valor);
         };

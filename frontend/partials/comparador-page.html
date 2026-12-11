@@ -18,4 +18,30 @@
             <button class="btn-submit btn-block btn-generar" id="btnComparar" onclick="ejecutarComparador()">Comparar horario</button>
 
             <div id="resultadosComparador" style="margin-top: 30px;"></div>
+
+            <div class="buscador-container">
+                <h3>3. Compara con un compañero</h3>
+                <p class="hint">Escribe el código de 9 dígitos de tu compañero (el mismo de su respaldo en la nube) para ver qué clases comparten. Solo es consulta: no se mueve nada de tu horario ni del suyo.</p>
+                <input type="text" id="inputCodigoCompañero" inputmode="numeric" maxlength="9" placeholder="Ej. 123456789" autocomplete="off" style="max-width: 200px;">
+                <input type="text" id="inputApodoCompañero" maxlength="30" placeholder="Ponle un nombre o apodo (opcional)" autocomplete="off" style="max-width: 260px; margin-top: 8px;">
+                <button class="btn-submit btn-generar" onclick="ejecutarComparacionCompañero()" style="margin-top: 12px;">Ver qué compartimos</button>
+                <div id="resultadosCompartir" style="margin-top: 20px;"></div>
+            </div>
+
+            <div class="buscador-container">
+                <h3>Te compartieron su horario</h3>
+                <p class="hint">Compañeros que te compartieron su horario dentro de la app. Toca uno para ver qué clases comparten.</p>
+                <div id="listaCompartidos"><p class="hint">Cargando…</p></div>
+            </div>
+
+            <div class="buscador-container">
+                <h3>Comparte tu horario</h3>
+                <p class="hint">Mándale tu horario a un compañero dentro de la app: le llegará con tu nombre para que sepa de quién es.</p>
+                <p>Mi código: <strong id="miCodigoCompartir">Sin código configurado</strong></p>
+                <p class="hint" id="ayudaCodigoCompartir" hidden>Configura tu código en Registro (respaldo en la nube) para poder compartir tu horario.</p>
+                <input type="text" id="inputCodigoDestino" inputmode="numeric" maxlength="9" placeholder="Código de tu compañero" autocomplete="off" style="max-width: 200px;">
+                <input type="text" id="inputMiNombre" maxlength="30" placeholder="Tu nombre o apodo" autocomplete="off" style="max-width: 260px; margin-top: 8px;">
+                <button class="btn-submit btn-green" id="btnCompartirApp" onclick="compartirHorarioEnApp()" style="margin-top: 12px;">Compartir en la app</button>
+                <button class="btn-submit" onclick="cambiarPagina('form-page'); if (typeof mostrarTarjetaCodigo === 'function') mostrarTarjetaCodigo();">Configurar mi código</button>
+            </div>
         </div>

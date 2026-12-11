@@ -4,6 +4,43 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## Compartir horario con compañeros (2026-12-11)
+
+- **Nuevo en el Comparador: "Compara con un compañero":** escribe el
+  código de 9 dígitos de un compañero y ves qué clases comparten: mismo
+  NRC (misma clase, grupo y horario), misma materia en otro grupo, y el
+  total, con día y hora de cada clase. Si el código no tiene respaldo,
+  avisa "No existe ningún respaldo con ese código".
+- **"Te compartieron su horario":** en el mismo Comparador ves los
+  horarios que tus compañeros te compartieron dentro de la app, con su
+  nombre y la fecha; tocas uno y ves qué clases comparten.
+- **"Comparte tu horario":** escribe el código de tu compañero y tu
+  nombre o apodo; le llega dentro de la app con tu nombre para que sepa
+  de quién es. Tu nombre se guarda para la próxima vez. El registro de
+  quién compartió con quién vive en el servidor (nueva colección
+  `Compartido`, rutas `POST /api/compartir` y `GET /api/compartir/:codigo`).
+- **Nombres y apodos:** a cualquier código que busques a mano le puedes
+  poner un nombre o apodo (se guarda solo en tu equipo) y así aparece
+  en el resultado en vez del código. El enlace `?ver=CÓDIGO` sigue
+  funcionando como respaldo silencioso, sin anunciarse en la pantalla.
+- **Nombre al iniciar sesión:** al ingresar tu código también puedes
+  poner tu nombre o apodo; queda guardado (misma clave que usa el
+  compartir) y sale por default en tu sesión, en el panel de respaldo
+  y en el bloque de compartir, en lugar del puro código. El nombre
+  pertenece a la persona, no al código: cambiar de código no lo borra.
+  Si lo dejas vacío, se conserva el que ya tenías. También se puede
+  cambiar después desde la tarjeta de sesión activa o desde el
+  Comparador.
+- Solo es consulta: el horario del compañero se lee en una variable
+  aparte y nunca se aplica sobre tu malla ni tu horario. Lo que se
+  compara es el horario que cada uno cursa (`horarioActual`, lista de
+  NRC), no la malla; los nombres y horarios salen de la oferta local,
+  y si un NRC no está en tu oferta se muestra solo el NRC.
+- Verificado: sintaxis con `node --check`, backend con `tsc --noEmit`,
+  y simulación en Node de la comparación (mismo NRC, misma clave en otro
+  grupo, sin coincidencias y con oferta vacía) y del flujo de compartir
+  (enviar, recibir, apodos). No verificado en navegador real ni en vivo.
+
 ## Pantalla de carga (2026-12-10)
 
 - **La animación de inicio ya no se queda pegada:** antes la pantalla

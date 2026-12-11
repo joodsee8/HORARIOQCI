@@ -21,6 +21,7 @@ function cambiarPagina(pageId) {
     actualizarVistas();
     
     if(pageId === 'horario-page') renderizarHorario();
+    if(pageId === 'comparador-page' && typeof actualizarBloqueCompartir === 'function') actualizarBloqueCompartir();
 }
 
 function actualizarColorPreview() {

@@ -12,13 +12,23 @@
                     <button type="button" id="btnIngresarCodigo" class="btn-submit" onclick="ingresarCodigo()">Ingresar</button>
                 </div>
                 <p id="errorCodigoSesion" class="modal-err" style="display:none;">Debe ser exactamente 9 dígitos.</p>
+                <div class="field" style="margin-top:12px;">
+                    <label for="inputNombreSesion">Tu nombre o apodo (opcional)</label>
+                    <input type="text" id="inputNombreSesion" maxlength="30" placeholder="Ej. Pepe" autocomplete="off">
+                </div>
+                <p class="hint">Sale por default en lugar del código (en tu sesión y al compartir tu horario), para que tus compañeros sepan de quién es.</p>
             </div>
 
             <div id="sesionActiva" class="buscador-container" style="display:none;">
                 <h3>Sesión activa</h3>
                 <p class="hint"><span id="codigoSesionTexto">Sesión: código —</span></p>
+                <p class="hint" id="codigoSesionDetalle" style="display:none;"></p>
                 <p class="hint">Respaldo automático activado: tu malla y tu horario se guardan solos después de cada cambio.</p>
-                <div class="inicio-acciones">
+                <div class="fila-agregar" style="margin-top:12px;">
+                    <input type="text" id="inputNombreSesionActiva" maxlength="30" placeholder="Tu nombre o apodo" autocomplete="off">
+                    <button type="button" class="btn-blue btn-sm" onclick="guardarNombreDesdeSesion()">Guardar nombre</button>
+                </div>
+                <div class="inicio-acciones" style="margin-top:12px;">
                     <button type="button" class="btn-blue btn-sm" onclick="mostrarBloqueCarrera()">Cambiar carrera</button>
                     <button type="button" class="btn-blue btn-sm" onclick="cambiarCodigoSesion()">Cambiar código</button>
                 </div>
