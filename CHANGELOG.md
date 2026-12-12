@@ -4,6 +4,17 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## Ver el horario completo del compañero (2026-12-11)
+
+- Al comparar con un compañero ya no salen solo las clases que
+  comparten: se muestra **su horario completo** (rejilla semanal +
+  lista de todas sus clases con nombre, NRC, profesor, días y horas),
+  marcando con "· juntos" las que cursan en el mismo NRC y "misma
+  materia, otro grupo" las demás coincidencias. El botón ahora dice
+  "Ver su horario". Ya no se exige tener horario propio para consultar
+  el de un compañero. Los NRC que no están en la oferta descargada se
+  ven sin nombre y fuera de la rejilla, con aviso.
+
 ## Compartir horario con compañeros (2026-12-11)
 
 - **Nuevo en el Comparador: "Compara con un compañero":** escribe el

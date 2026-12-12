@@ -371,7 +371,8 @@ function renderizarComparadorOpciones(top, nrcsOriginales, mapaCupos, nrcsNoEnco
 // COMPARTIR HORARIO CON COMPAÑEROS (solo consulta)
 // =================================================================
 // Lee el horario de un compañero por su código de 9 dígitos (el mismo
-// del respaldo en la nube) y muestra qué clases comparten. El horario
+// del respaldo en la nube) y muestra su horario COMPLETO (rejilla
+// semanal + todas sus clases) marcando cuáles comparten. El horario
 // del compañero vive SOLO en variables locales de estas funciones:
 // nunca se aplica sobre `materias` ni `horarioActual` (no se llama a
 // aplicarDatosRespaldo, guardarDatos ni guardarHorario).
@@ -594,10 +595,8 @@ async function ejecutarComparacionCompañero(codigoForzado, nombreForzado) {
         if (recibido) nombreMostrar = recibido.nombre;
     }
     if (!nombreMostrar) nombreMostrar = leerApodosCompañeros()[codigo] || null;
-    if (!horarioActual || horarioActual.length === 0) {
-        if (cont) cont.innerHTML = '<div class="fallo">Tu horario está vacío. Agrega NRC en la página de Horario (o genera uno) para poder comparar.</div>';
-        return;
-    }
+    // Ya no se exige tener horario propio: se puede ver el horario
+    // completo del compañero aunque el mío esté vacío (comparten 0).
     if (typeof descargarRespaldoPorCodigo !== 'function') {
         showToast('No se pudo cargar el respaldo del compañero.', 'error');
         return;
@@ -632,30 +631,46 @@ function renderizarComparacionCompañero(r, datos, ofertaVacia, nombreMostrar) {
     if (!cont) return;
     let html = '';
     const fecha = datos.actualizadoEn ? new Date(datos.actualizadoEn).toLocaleDateString() : null;
+    // TODAS las clases del compañero, no solo las que comparten.
+    const susNrcs = Array.from(new Set((Array.isArray(datos.horarioActual) ? datos.horarioActual : []).map(String)));
+    const setJuntos = new Set(r.mismoNrc);
+    const otroGrupo = {};
+    r.mismaClave.forEach(function (c) { otroGrupo[c.suNrc] = true; });
+
     html += '<h3 style="margin-bottom:4px;">Comparten ' + r.total + ' clase' + (r.total === 1 ? '' : 's') + ' juntos</h3>';
     if (nombreMostrar) {
         html += '<p class="hint">Horario de ' + escaparHtmlCompartir(nombreMostrar) + (fecha ? ' · actualizado el ' + fecha : '') + '.</p>';
     } else if (fecha) {
         html += '<p class="hint">Horario de tu compañero actualizado el ' + fecha + '.</p>';
     }
-    if (r.mismoNrc.length > 0) {
-        html += '<h4 style="margin:14px 0 8px;">Misma clase (mismo NRC)</h4>';
-        r.mismoNrc.forEach(function (nrc) {
-            const info = infoNrcCompartir(nrc);
-            const nombre = info.materia || ('NRC ' + nrc);
-            const horas = formatearHorariosCompartir(info.horarios);
-            html += '<div class="cambio"><strong>' + nombre + '</strong><br>'
-                + 'NRC ' + nrc
-                + (info.clave ? ' · ' + info.clave : '')
-                + (info.profesor ? ' · ' + info.profesor : '')
-                + (horas ? '<br><small>' + horas + '</small>' : '')
-                + '</div>';
-        });
+
+    // Su horario completo: rejilla semanal (solo NRC que sí están en la
+    // oferta local; dibujarMiniCalendario no tolera NRC desconocidos) y
+    // la lista de todas sus clases, marcando las que cursan juntos.
+    html += '<h4 style="margin:14px 0 8px;">Su horario completo (' + susNrcs.length + ' clase' + (susNrcs.length === 1 ? '' : 's') + ')</h4>';
+    const enOferta = susNrcs.filter(function (nrc) { return !!infoNrcCompartir(nrc).materia; });
+    if (!ofertaVacia && enOferta.length > 0 && typeof dibujarMiniCalendario === 'function') {
+        html += '<div class="mini-cal">' + dibujarMiniCalendario(enOferta) + '</div>';
     }
+    susNrcs.forEach(function (nrc) {
+        const info = infoNrcCompartir(nrc);
+        const nombre = info.materia || ('NRC ' + nrc);
+        const horas = formatearHorariosCompartir(info.horarios);
+        let marca = '';
+        if (setJuntos.has(nrc)) marca = ' <span class="nuevo">· juntos</span>';
+        else if (otroGrupo[nrc]) marca = ' <small>· misma materia, otro grupo</small>';
+        html += '<div class="cambio"><strong>' + escaparHtmlCompartir(nombre) + '</strong>' + marca + '<br>'
+            + 'NRC ' + nrc
+            + (info.clave ? ' · ' + escaparHtmlCompartir(info.clave) : '')
+            + (info.profesor ? ' · ' + escaparHtmlCompartir(info.profesor) : '')
+            + (horas ? '<br><small>' + horas + '</small>' : '')
+            + '</div>';
+    });
+
     if (r.mismaClave.length > 0) {
         html += '<h4 style="margin:14px 0 8px;">Misma materia, otro grupo</h4>';
         r.mismaClave.forEach(function (c) {
-            html += '<div class="cambio"><strong>' + c.materia + '</strong><br>'
+            html += '<div class="cambio"><strong>' + escaparHtmlCompartir(c.materia) + '</strong><br>'
                 + 'Tú: NRC ' + c.miNrc + ' · Tu compañero: NRC ' + c.suNrc + '</div>';
         });
     }
@@ -663,9 +678,9 @@ function renderizarComparacionCompañero(r, datos, ofertaVacia, nombreMostrar) {
         html += '<p class="hint">No comparten clases este ciclo.</p>';
     }
     if (ofertaVacia) {
-        html += '<p class="hint">Sin la oferta descargada solo se compararon los NRC. Descarga la oferta en Armador de Horarios para ver nombres, días y horas.</p>';
-    } else if (r.mismoNrc.some(function (nrc) { return !infoNrcCompartir(nrc).materia; })) {
-        html += '<p class="hint">Algunos NRC de tu compañero no están en la oferta que descargaste, por eso se ven sin nombre.</p>';
+        html += '<p class="hint">Sin la oferta descargada solo se ven los NRC. Descarga la oferta en Armador de Horarios para ver nombres, días y horas.</p>';
+    } else if (enOferta.length < susNrcs.length) {
+        html += '<p class="hint">Algunos NRC de tu compañero no están en la oferta que descargaste, por eso se ven sin nombre y no salen en la rejilla.</p>';
     }
     cont.innerHTML = html;
 }
