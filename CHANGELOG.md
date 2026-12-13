@@ -4,6 +4,23 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## Cambiar o eliminar materia del horario planeado (2026-12-13)
+
+- En el Armador, al tocar una materia del calendario (o de la nueva
+  lista "Materias en tu horario" bajo la rejilla) se abre una ventana
+  con la misma lógica del generador: **"Disponibles sin mover nada"**
+  (grupos que entran sin chocar con el resto) y **"Requieren
+  reacomodar otra materia"**, con el detalle de cuál materia se mueve
+  y a qué grupo/profesor/horario. Ordenados por el encaje del horario
+  resultante, respetando veto, restricciones y favoritos del generador
+  si ya se generaron opciones alguna vez.
+- Cupos en vivo como referencia en cada grupo (badge), sin filtrar
+  opciones; si la consulta falla se avisa y se muestran todas.
+- Botón **"Eliminar del horario"** en la misma ventana, con
+  confirmación. La lista también muestra NRC que ya no están en la
+  oferta descargada para poder eliminarlos (no se pueden cambiar de
+  grupo sin datos de la oferta).
+
 ## Ver el horario completo del compañero (2026-12-11)
 
 - Al comparar con un compañero ya no salen solo las clases que
