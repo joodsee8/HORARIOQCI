@@ -6,8 +6,15 @@ async function descargarOfertaAPI() {
     // vacíos usa el ciclo actual (ver 15-sesion.js), centro CUCEI y la
     // carrera activa.
     const ciclo = document.getElementById('apiCiclo').value || (typeof cicloActual === 'function' ? cicloActual() : '202620');
-    const centro = document.getElementById('apiCentro').value || 'D';
     const carrera = (document.getElementById('apiCarrera').value.trim().toUpperCase()) || (typeof obtenerCarreraActual === 'function' ? obtenerCarreraActual() : 'INQU');
+    // Las carreras soportadas tienen centro fijo (CUCEI 'D', LIRH en CUCEA 'C'):
+    // se usa ese aunque el selector traiga otro. Para una carrera escrita a
+    // mano se respeta el selector.
+    let centro = document.getElementById('apiCentro').value || 'D';
+    if (typeof CENTRO_POR_CARRERA !== 'undefined' && CENTRO_POR_CARRERA[carrera]) {
+        centro = CENTRO_POR_CARRERA[carrera];
+        document.getElementById('apiCentro').value = centro;
+    }
     const estado = document.getElementById('estadoOferta');
 
     if(!carrera) { estado.className = 'estado-msg err'; estado.innerText = "Por favor ingresa la clave de la carrera."; return; }
@@ -114,7 +121,7 @@ function reubicarMateriaInteligente(claveOriginal, nrcIgnorar) {
 // { "42298": { cupos: 40, disponibles: 39 }, "42295": { cupos: 20, disponibles: 20 }, ... }
 async function consultarCuposEnVivo(nrcs) {
     const ciclo = document.getElementById('apiCiclo') && document.getElementById('apiCiclo').value ? document.getElementById('apiCiclo').value : (typeof cicloActual === 'function' ? cicloActual() : '202620');
-    const centro = document.getElementById('apiCentro') && document.getElementById('apiCentro').value ? document.getElementById('apiCentro').value : 'D';
+    let centro = document.getElementById('apiCentro') && document.getElementById('apiCentro').value ? document.getElementById('apiCentro').value : 'D';
     let carrera = document.getElementById('apiCarrera') ? document.getElementById('apiCarrera').value.trim().toUpperCase() : '';
 
     // Si falta la carrera (el campo apiCarrera está vacío), en vez de tronar el
@@ -124,6 +131,12 @@ async function consultarCuposEnVivo(nrcs) {
         carrera = await pedirCarrera();
         const campo = document.getElementById('apiCarrera');
         if (campo) campo.value = carrera; // se queda guardado para las próximas consultas
+    }
+    // Centro fijo por carrera soportada (LIRH va a CUCEA 'C', no CUCEI 'D').
+    if (typeof CENTRO_POR_CARRERA !== 'undefined' && CENTRO_POR_CARRERA[carrera]) {
+        centro = CENTRO_POR_CARRERA[carrera];
+        const campoCentro = document.getElementById('apiCentro');
+        if (campoCentro) campoCentro.value = centro;
     }
 
     const respuesta = await fetch(`${API_BASE_URL}/api/consultar-cupos`, {
@@ -141,7 +154,8 @@ async function consultarCuposEnVivo(nrcs) {
 const CARRERAS_DISPONIBLES = [
     { id: 'INQU', nombre: 'Ingeniería Química' },
     { id: 'INDU', nombre: 'Ingeniería Industrial' },
-    { id: 'INME', nombre: 'Ingeniería Mecánica Eléctrica' }
+    { id: 'INME', nombre: 'Ingeniería Mecánica Eléctrica' },
+    { id: 'LIRH', nombre: 'Lic. en Recursos Humanos (CUCEA)' }
 ];
 
 function pedirCarrera() {

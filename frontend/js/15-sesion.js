@@ -5,7 +5,7 @@
 // Flujo nuevo (2026-11-27):
 //   1. El usuario entra con su código de 9 dígitos (o inventa uno nuevo).
 //   2. Si el código existe en Mongo, se cargan su carrera, malla y horario.
-//   3. Si no existe, elige carrera (INQU / INDU / INME) y se carga la
+//   3. Si no existe, elige carrera (INQU / INDU / INME / LIRH) y se carga la
 //      malla recomendada de mallas/:carrera.json + la oferta del ciclo
 //      actual, y se crea su primer respaldo.
 //   4. Después de cada cambio, guardarDatos()/guardarHorario() programan
@@ -126,7 +126,7 @@ async function descargarOfertaAutomatica(carrera) {
     if (_descargandoOferta) return false;
     _descargandoOferta = true;
     const ciclo = cicloActual();
-    const centro = 'D'; // CUCEI
+    const centro = (typeof centroDeCarrera === 'function') ? centroDeCarrera(carrera) : 'D';
     const estado = document.getElementById('estadoOferta');
     const campoCiclo = document.getElementById('apiCiclo');
     const campoCentro = document.getElementById('apiCentro');
@@ -169,13 +169,14 @@ async function asegurarOfertaActual(carrera) {
     carrera = carrera || obtenerCarreraActual();
     const meta = leerMetaOferta();
     const ciclo = cicloActual();
+    const centro = (typeof centroDeCarrera === 'function') ? centroDeCarrera(carrera) : 'D';
     const campoCiclo = document.getElementById('apiCiclo');
     const campoCentro = document.getElementById('apiCentro');
     const campoCarrera = document.getElementById('apiCarrera');
     if (campoCiclo && !campoCiclo.value) campoCiclo.value = ciclo;
-    if (campoCentro && !campoCentro.value) campoCentro.value = 'D';
+    if (campoCentro) campoCentro.value = centro;
     if (campoCarrera && !campoCarrera.value) campoCarrera.value = carrera;
-    if (meta && meta.ciclo === ciclo && meta.centro === 'D' && meta.carrera === carrera && Object.keys(ofertaAcademica).length > 0) {
+    if (meta && meta.ciclo === ciclo && meta.centro === centro && meta.carrera === carrera && Object.keys(ofertaAcademica).length > 0) {
         const estado = document.getElementById('estadoOferta');
         if (estado) { estado.className = 'estado-msg ok'; estado.innerText = 'Oferta ' + formatearCiclo(ciclo) + ' en memoria lista.'; }
         if (typeof cargarDatalistOferta === 'function') cargarDatalistOferta();

@@ -1,7 +1,7 @@
 // =================================================================
 // 4. CATÁLOGOS Y FORMULARIOS
 // =================================================================
-// Solo INQU / INDU / INME. CUSTOM e ININ/INCO ya no se ofrecen (2026-11-27).
+// INQU / INDU / INME (CUCEI) y LIRH (CUCEA, desde 2026-12-15). CUSTOM e ININ/INCO ya no se ofrecen (2026-11-27).
 async function cambiarCatalogoCarrera() {
     const sel = document.getElementById('selectorCarrera');
     let carrera = sel ? sel.value : (localStorage.getItem('carreraSeleccionada') || 'INQU');

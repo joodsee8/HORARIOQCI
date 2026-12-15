@@ -4,6 +4,23 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## Licenciatura en Recursos Humanos (LIRH, CUCEA) (2026-12-15)
+
+- Nueva carrera soportada: **LIRH** con su malla recomendada de 8
+  semestres (56 materias) tomada del mapa curricular de CUCEA, con
+  créditos y prerrequisitos del plan oficial (388 créditos totales;
+  V2455 vale 0 y Formación Integral 4). Especializante Selectiva y
+  Optativa Abierta van como espacios comodín (ESLIRH / OALIRH), igual
+  que en las demás carreras, y el catálogo trae además las selectivas
+  y optativas reales del plan (IA778–IA789) e Inglés I–IV.
+- La oferta y los cupos en vivo ahora se descargan del centro de la
+  carrera: CUCEI (`D`) para INQU/INDU/INME y **CUCEA (`C`) para
+  LIRH**, también en la descarga manual y en la consulta de cupos.
+- Backend: la ruta de malla acepta LIRH y la extracción de oferta
+  pide hasta 2000 grupos al SIIAU (antes 500): en CUCEA las materias
+  comunes tienen decenas de grupos y con 500 la oferta de LIRH salía
+  truncada, sin materias de semestres avanzados.
+
 ## Cambiar o eliminar materia del horario planeado (2026-12-13)
 
 - En el Armador, al tocar una materia del calendario (o de la nueva

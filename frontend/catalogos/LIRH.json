@@ -1,0 +1,450 @@
+{
+  "I0942": {
+    "nombre": "ADMINISTRACIÓN I",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I5085": {
+    "nombre": "UNIVERSIDAD Y SIGLO XXI",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I5087": {
+    "nombre": "ECONOMÍA I",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I0868": {
+    "nombre": "MATEMÁTICAS I",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "D1470": {
+    "nombre": "EXPRESIÓN ORAL Y ESCRITA",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#ff75d3"
+  },
+  "I5086": {
+    "nombre": "CONTABILIDAD GENERAL",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#0A84FF"
+  },
+  "I5093": {
+    "nombre": "TECNOLOGÍAS DE LA INFORMACIÓN",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "V2455": {
+    "nombre": "ANÁLISIS DE PROBLEMAS GLOBALES DEL SIGLO XXI",
+    "creditos": 0,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I5082": {
+    "nombre": "ADMINISTRACIÓN II",
+    "creditos": 8,
+    "prereq": "I0942",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I5652": {
+    "nombre": "TALLER DE ESTRATEGIAS DE APRENDIZAJE GRUPAL",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I5088": {
+    "nombre": "ECONOMÍA II",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#ff75d3"
+  },
+  "I0869": {
+    "nombre": "MATEMÁTICAS II",
+    "creditos": 8,
+    "prereq": "I0868",
+    "correq": "",
+    "color": "#0A84FF"
+  },
+  "I5089": {
+    "nombre": "ESTADÍSTICA I",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I5092": {
+    "nombre": "ÉTICA PROFESIONAL",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I5083": {
+    "nombre": "CONCEPTOS JURÍDICOS FUNDAMENTALES",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I5139": {
+    "nombre": "ADMINISTRACIÓN ESTRATÉGICA",
+    "creditos": 8,
+    "prereq": "I0942",
+    "correq": "",
+    "color": "#ff75d3"
+  },
+  "I5650": {
+    "nombre": "RECURSOS HUMANOS I",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#0A84FF"
+  },
+  "I5655": {
+    "nombre": "ECONOMÍA LABORAL",
+    "creditos": 8,
+    "prereq": "I5088",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "AD134": {
+    "nombre": "RELACIONES PÚBLICAS Y COMUNICACIÓN",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I5090": {
+    "nombre": "ESTADÍSTICA II",
+    "creditos": 8,
+    "prereq": "I5089",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I5647": {
+    "nombre": "MARCO JURÍDICO DE LAS EMPRESAS",
+    "creditos": 8,
+    "prereq": "I5083",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I5099": {
+    "nombre": "ADMINISTRACIÓN FINANCIERA",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#ff75d3"
+  },
+  "I5651": {
+    "nombre": "RECURSOS HUMANOS II",
+    "creditos": 8,
+    "prereq": "I5650",
+    "correq": "",
+    "color": "#0A84FF"
+  },
+  "I5649": {
+    "nombre": "PSICOLOGÍA DEL TRABAJO",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I5660": {
+    "nombre": "RELACIONES LABORALES I",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I5100": {
+    "nombre": "INVESTIGACIÓN DE OPERACIONES I",
+    "creditos": 8,
+    "prereq": "I5089",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I5663": {
+    "nombre": "SEGURIDAD Y SALUD EN EL TRABAJO",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I5118": {
+    "nombre": "DERECHO LABORAL",
+    "creditos": 8,
+    "prereq": "I5083",
+    "correq": "",
+    "color": "#ff75d3"
+  },
+  "I5095": {
+    "nombre": "DESARROLLO ORGANIZACIONAL",
+    "creditos": 6,
+    "prereq": "I0942",
+    "correq": "",
+    "color": "#0A84FF"
+  },
+  "I5097": {
+    "nombre": "GESTIÓN DE LA CALIDAD",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I5654": {
+    "nombre": "AUDITORÍA DE RECURSOS HUMANOS",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I5661": {
+    "nombre": "RELACIONES LABORALES II",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I5656": {
+    "nombre": "ASPECTOS FISCALES DE SUELDOS Y SALARIOS",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I5658": {
+    "nombre": "PLANEACIÓN DE LOS RECURSOS HUMANOS",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#ff75d3"
+  },
+  "I5662": {
+    "nombre": "SEGURIDAD SOCIAL",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#0A84FF"
+  },
+  "I5084": {
+    "nombre": "METODOLOGÍA Y PRÁCTICA DE LA INVESTIGACIÓN",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I5098": {
+    "nombre": "FORMULACIÓN Y EVALUACIÓN DE PROYECTOS",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I5648": {
+    "nombre": "NEGOCIACIÓN Y MANEJO DE CONFLICTOS",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I5107": {
+    "nombre": "DOTACIÓN E INDUCCIÓN DE RECURSOS HUMANOS",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I5108": {
+    "nombre": "PROMOCIÓN Y EVALUACIÓN DE LA PRODUCTIVIDAD",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#ff75d3"
+  },
+  "I5659": {
+    "nombre": "PSICOMETRÍA DE SELECCIÓN",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#0A84FF"
+  },
+  "I5113": {
+    "nombre": "DESARROLLO DE EMPRENDEDORES",
+    "creditos": 8,
+    "prereq": "I0942",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I5106": {
+    "nombre": "CAPACITACIÓN Y DESARROLLO DE PERSONAL",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I5665": {
+    "nombre": "PRÁCTICAS PROFESIONALES",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#ff75d3"
+  },
+  "I5657": {
+    "nombre": "ADMINISTRACIÓN DE LAS COMPENSACIONES",
+    "creditos": 6,
+    "prereq": "I5661",
+    "correq": "",
+    "color": "#0A84FF"
+  },
+  "I5114": {
+    "nombre": "LIDERAZGO Y HABILIDADES DIRECTIVAS",
+    "creditos": 8,
+    "prereq": "I0942",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I5653": {
+    "nombre": "SEMINARIO DE TITULACIÓN EN RECURSOS HUMANOS",
+    "creditos": 6,
+    "prereq": "I5084",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "I5664": {
+    "nombre": "SOFTWARE APLICADO A LOS RECURSOS HUMANOS",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#ff75d3"
+  },
+  "IA781": {
+    "nombre": "SELECTIVA A-I ADMINISTRACIÓN DE CONFLICTOS Y LEGITIMIDAD ORGANIZACIONAL",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "IA782": {
+    "nombre": "SELECTIVA A-II CREATIVIDAD E INNOVACIÓN PARA EL CAMBIO ORGANIZACIONAL",
+    "creditos": 8,
+    "prereq": "IA781",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "IA783": {
+    "nombre": "SELECTIVA A-III GESTIÓN DE LA CULTURA Y RESPONSABILIDAD SOCIAL DE LA ORGANIZACIÓN",
+    "creditos": 8,
+    "prereq": "IA782",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "IA778": {
+    "nombre": "SELECTIVA B-I RIESGOS Y CONDICIONES DE SEGURIDAD LABORAL",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "IA779": {
+    "nombre": "SELECTIVA B-II TÉCNICAS DE SEGUIMIENTO Y CONTROL DE RIESGO LABORAL",
+    "creditos": 8,
+    "prereq": "IA778",
+    "correq": "",
+    "color": "#ff75d3"
+  },
+  "IA780": {
+    "nombre": "SELECTIVA B-III GESTIÓN DE LA PREVENCIÓN EN EL TRABAJO",
+    "creditos": 8,
+    "prereq": "IA779",
+    "correq": "",
+    "color": "#0A84FF"
+  },
+  "IA788": {
+    "nombre": "OPTATIVA A-I ALTA DIRECCIÓN",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "IA787": {
+    "nombre": "OPTATIVA A-II SISTEMAS DE GESTIÓN",
+    "creditos": 8,
+    "prereq": "IA788",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "IA789": {
+    "nombre": "OPTATIVA A-III CONSULTORÍA",
+    "creditos": 8,
+    "prereq": "IA787",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "IA784": {
+    "nombre": "OPTATIVA B-I IMPLICACIONES FINANCIERAS DEL CAPITAL HUMANO",
+    "creditos": 8,
+    "prereq": "",
+    "correq": "",
+    "color": "#0ff5f1"
+  },
+  "IA785": {
+    "nombre": "OPTATIVA B-II COACHING EMPRESARIAL",
+    "creditos": 8,
+    "prereq": "IA784",
+    "correq": "",
+    "color": "#ff75d3"
+  },
+  "IA786": {
+    "nombre": "OPTATIVA B-III PROMOCIÓN DE EQUIPOS DE ALTO RENDIMIENTO",
+    "creditos": 8,
+    "prereq": "IA785",
+    "correq": "",
+    "color": "#0A84FF"
+  },
+  "I5134": {
+    "nombre": "INGLÉS I",
+    "creditos": 6,
+    "prereq": "",
+    "correq": "",
+    "color": "#58db33"
+  },
+  "I5135": {
+    "nombre": "INGLÉS II",
+    "creditos": 6,
+    "prereq": "I5134",
+    "correq": "",
+    "color": "#b61bee"
+  },
+  "I5136": {
+    "nombre": "INGLÉS III",
+    "creditos": 6,
+    "prereq": "I5135",
+    "correq": "",
+    "color": "#f5950f"
+  },
+  "I5137": {
+    "nombre": "INGLÉS IV",
+    "creditos": 6,
+    "prereq": "I5136",
+    "correq": "",
+    "color": "#0ff5f1"
+  }
+}

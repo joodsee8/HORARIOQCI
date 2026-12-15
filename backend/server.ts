@@ -161,7 +161,7 @@ app.post('/api/extraer-oferta', async (req, res) => {
     formData.append('edifp', '');
     formData.append('aulap', '');
     formData.append('ordenp', '0');
-    formData.append('mostrarp', '500');
+    formData.append('mostrarp', '2000'); // CUCEA (LIRH) pasa de 500 grupos: con 500 la oferta salía truncada
 
     try {
         const response = await fetch(url, {
@@ -250,7 +250,7 @@ app.get('/api/catalogo/:carrera', (req, res) => {
 // (un arreglo de materias).
 app.get('/api/malla/:carrera', (req, res) => {
     const carrera = req.params.carrera;
-    if (!['INQU', 'INDU', 'INME'].includes(carrera)) {
+    if (!['INQU', 'INDU', 'INME', 'LIRH'].includes(carrera)) {
         return res.status(404).json({ error: "Carrera no soportada" });
     }
     const rutaArchivo = `./mallas/${carrera}.json`;
@@ -289,7 +289,7 @@ app.post('/api/consultar-cupos', async (req, res) => {
     formData.append('edifp', '');
     formData.append('aulap', '');
     formData.append('ordenp', '0');
-    formData.append('mostrarp', '500');
+    formData.append('mostrarp', '2000'); // CUCEA (LIRH) pasa de 500 grupos: con 500 la oferta salía truncada
 
     try {
         const response = await fetch(url, {

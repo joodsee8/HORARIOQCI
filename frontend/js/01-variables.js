@@ -36,6 +36,11 @@ const CLAVES_OPTATIVAS = {
     INDU: [
         { clave: 'OAINDU', nombre: 'Optativa Abierta' },
         { clave: 'OMINDU', nombre: 'Optativa de Movilidad' }
+    ],
+    LIRH: [
+        { clave: 'OALIRH', nombre: 'Optativa Abierta' },
+        { clave: 'ESLIRH', nombre: 'Especializante Selectiva' },
+        { clave: 'FILIRH', nombre: 'Formación Integral' }
     ]
 };
 
@@ -58,9 +63,16 @@ function esClaveOptativa(clave) {
 // INDU 437 (total oficial del plan) e INME 447 (total oficial del plan).
 // La malla JSON trae 388/457/468; INDU incluye sus 8 optativas del mapa oficial
 // e INME sus 3 optativas.
-const CREDITOS_POR_CARRERA = { INQU: 418, INDU: 437, INME: 447 };
-const CARRERAS_SOPORTADAS = ['INQU', 'INDU', 'INME'];
-const NRC_ESPECIALES = ['SSINQU', 'SSINDU', 'SSINME', 'IA896'];
+// LIRH (Lic. en Recursos Humanos, CUCEA) 388 (total oficial del plan); su
+// malla JSON suma 386 e incluye Formación Integral (4) y V2455 (0 créditos).
+const CREDITOS_POR_CARRERA = { INQU: 418, INDU: 437, INME: 447, LIRH: 388 };
+const CARRERAS_SOPORTADAS = ['INQU', 'INDU', 'INME', 'LIRH'];
+// Centro universitario de cada carrera en el SIIAU: CUCEI = 'D', CUCEA = 'C'.
+// La oferta y los cupos se descargan del centro de la carrera elegida.
+const CENTRO_POR_CARRERA = { INQU: 'D', INDU: 'D', INME: 'D', LIRH: 'C' };
+function centroDeCarrera(carrera) { return CENTRO_POR_CARRERA[carrera] || 'D'; }
+// I5665 = Prácticas Profesionales de LIRH: no se agenda como grupo normal.
+const NRC_ESPECIALES = ['SSINQU', 'SSINDU', 'SSINME', 'SSLIRH', 'IA896', 'I5665'];
 let CREDITOS_TOTALES = CREDITOS_POR_CARRERA.INQU;
 
 // Actualiza el total de créditos según la carrera activa.
