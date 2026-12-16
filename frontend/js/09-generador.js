@@ -136,7 +136,14 @@ function obtenerPreferencias() {
     document.querySelectorAll('.chk-fav:checked').forEach(chk => favoritos.push(chk.value));
     let prefs = { type: isGlobal ? 'global' : 'daily', limites: {}, vetados: vetados, favoritos: favoritos };
 
-    if(isGlobal) { prefs.turno = document.getElementById('selTurnoGlobal').value; } 
+    if(isGlobal) {
+        // Horario deseado único: entrada y salida con ±1 hora de margen.
+        // `exentas` = claves que el alumno aceptó fuera de ese rango
+        // (se llena en ejecutarGenerador con la alerta por materia).
+        prefs.entrada = convertirHoraAMinutos(document.getElementById('horaEntradaDeseada').value);
+        prefs.salida = convertirHoraAMinutos(document.getElementById('horaSalidaDeseada').value);
+        prefs.exentas = [];
+    }
     else {
         ['L', 'M', 'I', 'J', 'V', 'S'].forEach(letra => {
             let isDescanso = document.getElementById(`desc-${letra}`).checked;
@@ -152,8 +159,13 @@ function respetaRestricciones(curso, prefs) {
     for(let h of curso.horarios) {
         let ini = convertirHoraAMinutos(h.inicio); let fin = convertirHoraAMinutos(h.fin);
         if(prefs.type === 'global') {
-            if(prefs.turno === 'matutino' && fin > 895) return false;
-            if(prefs.turno === 'vespertino' && ini < 750) return false;
+            // Ventana deseada con ±1 hora de margen. Las materias exentas
+            // (aceptadas fuera de rango en la alerta) no se filtran por hora.
+            // prefs.turno === 'mixto' es el default viejo del Comparador:
+            // sin restricción de hora.
+            if(prefs.turno !== 'mixto' && !(prefs.exentas && prefs.exentas.includes(curso.clave))) {
+                if(ini < prefs.entrada - 60 || fin > prefs.salida + 60) return false;
+            }
         } else {
             let restDia = prefs.limites[h.dia];
             if(!restDia || restDia === 'descanso') return false; 
@@ -198,7 +210,11 @@ function calcularPuntajeFavoritos(nrcs, favoritos) {
 // las materias que sí cumplen, y un pool de alternativas para las que no).
 async function generarCombinaciones(gruposMaterias, prefs, { limite = 1500, onProgress } = {}) {
     const resultados = [];
-    const esMixto = (prefs.type === 'global' && prefs.turno === 'mixto');
+    // La regla de "no más de 7 horas seguidas" no aplica si el alumno
+    // pidió una ventana amplia (10+ horas entre entrada y salida
+    // deseadas): él mismo aceptó días largos. Antes esto era el turno
+    // "mixto", que ya no existe como opción.
+    const esMixto = (prefs.type === 'global' && (prefs.turno === 'mixto' || (prefs.salida - prefs.entrada) >= 600));
     let nodos = 0;
     if (typeof onProgress === 'function') onProgress({ resultados: 0, nodos: 0, limite: limite });
 
@@ -262,12 +278,59 @@ async function ejecutarGenerador() {
 
     let prefs = obtenerPreferencias(); let gruposMaterias = []; let errorFaltaOferta = false;
 
-    cursosGenerador.forEach(c => {
+    if (prefs.type === 'global' && prefs.salida <= prefs.entrada) {
+        restaurarBoton(); ocultarProgresoGenerador();
+        showToast('Tu salida deseada debe ser después de tu entrada deseada.', 'error');
+        return;
+    }
+
+    const fmtHora = function (min) { const h = Math.floor(min / 60), m = min % 60; return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m; };
+    const omitidasFueraDeHorario = [];
+    const cursosEnGenerado = []; // paralelo a gruposMaterias (sin las omitidas)
+
+    for (const c of cursosGenerador) {
         let nrcsDisponibles = Object.keys(ofertaAcademica).filter(k => ofertaAcademica[k].clave === c.clave);
         let nrcsFiltrados = nrcsDisponibles.filter(nrc => respetaRestricciones(ofertaAcademica[nrc], prefs));
+
+        if (nrcsFiltrados.length === 0 && prefs.type === 'global') {
+            // ¿Hay grupos si solo se quita el filtro de hora (veto sigue)?
+            // Si sí, la materia no encaja en el horario deseado: se le
+            // pregunta al alumno si la agrega fuera de rango o la deja
+            // fuera de este generado.
+            const sinFiltroHora = nrcsDisponibles.filter(nrc => {
+                const curso = ofertaAcademica[nrc];
+                return !(prefs.vetados.length > 0 && curso.profesor && prefs.vetados.includes(curso.profesor.trim()));
+            });
+            if (sinFiltroHora.length > 0) {
+                const agregarla = await confirmArcade({
+                    titulo: 'Fuera de tu horario deseado',
+                    mensaje: '"' + c.nombre + '" no tiene ningún grupo entre las ' + fmtHora(prefs.entrada - 60) + ' y las ' + fmtHora(prefs.salida + 60) + ' (tu horario deseado ' + fmtHora(prefs.entrada) + ' a ' + fmtHora(prefs.salida) + ' con ±1 hora de margen). ¿La agrego de todos modos fuera de ese rango, o la dejo fuera de este generado?',
+                    textoConfirmar: 'Agregarla',
+                    textoCancelar: 'Dejarla fuera'
+                });
+                if (agregarla) {
+                    prefs.exentas.push(c.clave);
+                    nrcsFiltrados = sinFiltroHora;
+                } else {
+                    omitidasFueraDeHorario.push(c.nombre);
+                    continue;
+                }
+            }
+        }
+
         if(nrcsFiltrados.length === 0) { errorFaltaOferta = c.nombre; }
         gruposMaterias.push(nrcsFiltrados);
-    });
+        cursosEnGenerado.push(c);
+    }
+
+    if (gruposMaterias.length === 0) {
+        restaurarBoton(); ocultarProgresoGenerador();
+        showToast('Dejaste fuera todas las materias. Ajusta tu horario deseado o agrégalas fuera de rango.', 'error');
+        return;
+    }
+    if (omitidasFueraDeHorario.length > 0) {
+        showToast('Fuera de este generado (sin grupos en tu horario): ' + omitidasFueraDeHorario.join(', '), 'info');
+    }
 
     if(errorFaltaOferta) {
         restaurarBoton(); ocultarProgresoGenerador();
@@ -289,7 +352,7 @@ async function ejecutarGenerador() {
                 gruposMaterias[i] = gruposMaterias[i].filter(nrc => ((dictCupos[nrc] && dictCupos[nrc].disponibles) || 0) >= minCupos);
                 if (gruposMaterias[i].length === 0) {
                     restaurarBoton(); ocultarProgresoGenerador();
-                    showToast('Sin cupo: "' + cursosGenerador[i].nombre + '". Ningún grupo disponible tiene ' + minCupos + ' cupo(s) en este momento.', 'error');
+                    showToast('Sin cupo: "' + cursosEnGenerado[i].nombre + '". Ningún grupo disponible tiene ' + minCupos + ' cupo(s) en este momento.', 'error');
                     return;
                 }
             }

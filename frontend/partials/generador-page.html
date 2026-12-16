@@ -39,12 +39,18 @@
                     </label>
 
                     <div id="turnoFijoContainer" style="margin-top: 18px;">
-                        <label for="selTurnoGlobal">Turno deseado</label>
-                        <select id="selTurnoGlobal">
-                            <option value="matutino">Matutino (07:00 a 14:55)</option>
-                            <option value="vespertino">Vespertino (13:00 a 20:55)</option>
-                            <option value="mixto">Mixto (cualquier horario)</option>
-                        </select>
+                        <label>Horario deseado</label>
+                        <div class="horario-deseado">
+                            <div class="field">
+                                <label for="horaEntradaDeseada">Entrada deseada</label>
+                                <select id="horaEntradaDeseada"><option value="06:00">06:00</option><option value="07:00" selected>07:00</option><option value="08:00">08:00</option><option value="09:00">09:00</option><option value="10:00">10:00</option><option value="11:00">11:00</option><option value="12:00">12:00</option><option value="13:00">13:00</option><option value="14:00">14:00</option><option value="15:00">15:00</option><option value="16:00">16:00</option><option value="17:00">17:00</option><option value="18:00">18:00</option><option value="19:00">19:00</option><option value="20:00">20:00</option></select>
+                            </div>
+                            <div class="field">
+                                <label for="horaSalidaDeseada">Salida deseada</label>
+                                <select id="horaSalidaDeseada"><option value="08:00">08:00</option><option value="09:00">09:00</option><option value="10:00">10:00</option><option value="11:00">11:00</option><option value="12:00">12:00</option><option value="13:00">13:00</option><option value="14:00" selected>14:00</option><option value="15:00">15:00</option><option value="16:00">16:00</option><option value="17:00">17:00</option><option value="18:00">18:00</option><option value="19:00">19:00</option><option value="20:00">20:00</option><option value="21:00">21:00</option><option value="22:00">22:00</option></select>
+                            </div>
+                        </div>
+                        <p class="hint">Con ±1 hora de margen: se aceptan clases que empiecen desde 1 hora antes de tu entrada y terminen hasta 1 hora después de tu salida. Si una materia no tiene ningún grupo en ese rango, te preguntamos si la agregas fuera de horario o la dejas fuera.</p>
                     </div>
 
                     <div id="turnoDiasContainer" style="display:none; margin-top: 18px;">
@@ -115,8 +121,8 @@
                 </div>
                 <details class="explica-puntaje">
                     <summary>¿Cómo se calcula la eficiencia?</summary>
-                    <p>Eficiencia = (6 − días ocupados) × 100 + 200 si no hay clases el sábado − (huecos totales en minutos ÷ 30) × 10.</p>
-                    <p>Ejemplo: un horario de 4 días, sin sábado y con 60 minutos de huecos suma (6 − 4) × 100 + 200 − (60 ÷ 30) × 10 = 380. Más puntos = menos días, menos huecos y sin sábado.</p>
+                    <p>Eficiencia = (6 − días ocupados) × 45 + 90 si no hay clases el sábado − huecos totales en minutos.</p>
+                    <p>Ejemplo: un horario de 4 días, sin sábado y con 60 minutos de huecos suma (6 − 4) × 45 + 90 − 60 = 120. Primero mandan los huecos: cada minuto de hueco resta 1 punto, y ahorrar un día vale 45.</p>
                 </details>
             </div>
 

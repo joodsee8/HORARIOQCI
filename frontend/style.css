@@ -1088,6 +1088,8 @@ details[open] > summary.semestre-summary::after { transform: rotate(90deg); }
 
 .turno-info { margin: 0 0 12px; }
 .dias-avanzado { display: grid; gap: 14px; }
+.horario-deseado { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.horario-deseado select { min-height: 44px; padding: 8px 32px 8px 10px; font-size: 15px; width: 100%; }
 .dia-row { display: grid; grid-template-columns: 34px 1fr; gap: 10px 12px; align-items: center; padding: 12px; background: var(--well); box-shadow: 0 0 0 var(--px) var(--ink); }
 .dia-row .dia-letra { font-family: var(--f-display); font-size: 13px; color: var(--yellow); text-align: center; }
 .dia-row .dia-desc { grid-column: 2; }

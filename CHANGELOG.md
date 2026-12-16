@@ -4,6 +4,23 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## Horario deseado con entrada y salida (2026-12-15)
+
+- El "Turno deseado" ya no es Matutino/Vespertino/Mixto: ahora son
+  dos selectores, **entrada deseada** y **salida deseada**, con
+  **±1 hora de margen** (se aceptan clases desde 1 hora antes de la
+  entrada hasta 1 hora después de la salida).
+- Si una materia no tiene ningún grupo en ese rango, al generar
+  salta una alerta por materia: el alumno decide **agregarla fuera
+  de horario** (esa materia queda exenta del filtro, las demás no)
+  o **dejarla fuera** de ese generado. El veto de profesores sigue
+  aplicando igual.
+- La regla de "no más de 7 horas seguidas" deja de aplicar cuando
+  la ventana pedida es amplia (10+ horas entre entrada y salida),
+  como antes con el turno mixto.
+- De paso, la explicación del puntaje de eficiencia en pantalla
+  quedó actualizada a los pesos nuevos (menos huecos primero).
+
 ## El generador prioriza menos huecos (2026-12-15)
 
 - El puntaje de eficiencia pesaba al revés: ahorrar un día valía 100
