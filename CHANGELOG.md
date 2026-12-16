@@ -4,6 +4,14 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## NRC sin horario definido no cuentan (2026-12-15)
+
+- Los grupos sin horario definido (sin horas o 00:00) ya no entran
+  al generador, al cambiar maestro ni a los reacomodos: antes un
+  grupo así nunca chocaba y el generador lo prefería como si fuera
+  perfecto. Si una materia solo tiene grupos así, avisa directo sin
+  pasar por la alerta de horario deseado.
+
 ## Horario deseado con entrada y salida (2026-12-15)
 
 - El "Turno deseado" ya no es Matutino/Vespertino/Mixto: ahora son

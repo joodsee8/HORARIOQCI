@@ -151,7 +151,14 @@ function obtenerPreferencias() {
     return prefs;
 }
 
+function tieneHorarioDefinido(curso) {
+    return !!(curso && curso.horarios && curso.horarios.some(h =>
+        h.inicio && h.inicio !== '00:00' && h.inicio !== '0:00' &&
+        h.fin && h.fin !== '00:00' && h.fin !== '0:00'));
+}
+
 function respetaRestricciones(curso, prefs) {
+    if(!tieneHorarioDefinido(curso)) return false;
     if(prefs.vetados && prefs.vetados.length > 0 && curso.profesor) { if(prefs.vetados.includes(curso.profesor.trim())) return false; }
     for(let h of curso.horarios) {
         let ini = convertirHoraAMinutos(h.inicio); let fin = convertirHoraAMinutos(h.fin);
@@ -285,7 +292,8 @@ async function ejecutarGenerador() {
         if (nrcsFiltrados.length === 0 && prefs.type === 'global') {
             const sinFiltroHora = nrcsDisponibles.filter(nrc => {
                 const curso = ofertaAcademica[nrc];
-                return !(prefs.vetados.length > 0 && curso.profesor && prefs.vetados.includes(curso.profesor.trim()));
+                return tieneHorarioDefinido(curso) &&
+                    !(prefs.vetados.length > 0 && curso.profesor && prefs.vetados.includes(curso.profesor.trim()));
             });
             if (sinFiltroHora.length > 0) {
                 const agregarla = await confirmArcade({

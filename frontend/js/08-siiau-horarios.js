@@ -381,6 +381,7 @@ async function abrirOpcionesMateriaHorario(nrcActual) {
     // Grupos de la misma materia, sin repetir NRC que ya están en el horario.
     const candidatos = Object.keys(ofertaAcademica)
         .filter(k => ofertaAcademica[k].clave === claveMateria)
+        .filter(k => k === nrcActual || tieneHorarioDefinido(ofertaAcademica[k]))
         .filter(k => k === nrcActual || !horarioActual.includes(k));
 
     // 1) Separar: sin choque contra el resto vs. con choque.
