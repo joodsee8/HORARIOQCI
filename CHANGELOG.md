@@ -4,6 +4,16 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## El generador prioriza menos huecos (2026-12-15)
+
+- El puntaje de eficiencia pesaba al revés: ahorrar un día valía 100
+  puntos y cada hora de hueco restaba solo 20, así que un horario de
+  4 días con 3 h de huecos le ganaba a uno de 5 días sin huecos.
+  Ahora cada minuto de hueco resta 1 punto, ahorrar un día vale 45
+  (minutos de hueco) y el sábado libre 90: primero menos huecos, y
+  los días desempatan. Aplica también al cambiar maestro y a los
+  reacomodos, que usan el mismo puntaje.
+
 ## Licenciatura en Recursos Humanos (LIRH, CUCEA) (2026-12-15)
 
 - Nueva carrera soportada: **LIRH** con su malla recomendada de 8

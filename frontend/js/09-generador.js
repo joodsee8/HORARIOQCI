@@ -357,14 +357,20 @@ function calcularPuntajeHorario(nrcs) {
     let horarioPorDia = { 'L': [], 'M': [], 'I': [], 'J': [], 'V': [], 'S': [] };
     nrcs.forEach(nrc => { ofertaAcademica[nrc].horarios.forEach(h => { if(h.inicio !== "00:00" && h.inicio !== "0:00") { diasOcupados.add(h.dia); horarioPorDia[h.dia].push({ ini: convertirHoraAMinutos(h.inicio), fin: convertirHoraAMinutos(h.fin) }); } }); });
 
-    score += (6 - diasOcupados.size) * 100;
-    if(!diasOcupados.has('S')) score += 200;
+    // Prioridad: MENOS HUECOS primero (1 punto por minuto de hueco).
+    // Ahorrar un día vale 45 min de huecos y el sábado libre 90: un
+    // horario de 5 días sin huecos le gana a uno de 4 días con 3 h de
+    // huecos, pero uno de 4 días con solo 30 min de hueco sigue arriba.
+    // (Antes un día valía 100 y cada hora de hueco restaba 20, o sea
+    // que ahorrar un día compensaba hasta 5 h de huecos: al revés.)
+    score += (6 - diasOcupados.size) * 45;
+    if(!diasOcupados.has('S')) score += 90;
 
     for(let dia in horarioPorDia) {
         let clases = horarioPorDia[dia].sort((x, y) => x.ini - y.ini);
         for(let i = 0; i < clases.length - 1; i++) { let gap = clases[i+1].ini - clases[i].fin; if(gap > 0) gapsTotales += gap; }
     }
-    score -= (gapsTotales / 30) * 10; 
+    score -= gapsTotales;
     return score;
 }
 
