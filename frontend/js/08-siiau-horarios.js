@@ -7,9 +7,6 @@ async function descargarOfertaAPI() {
     // carrera activa.
     const ciclo = document.getElementById('apiCiclo').value || (typeof cicloActual === 'function' ? cicloActual() : '202620');
     const carrera = (document.getElementById('apiCarrera').value.trim().toUpperCase()) || (typeof obtenerCarreraActual === 'function' ? obtenerCarreraActual() : 'INQU');
-    // Las carreras soportadas tienen centro fijo (CUCEI 'D', LIRH en CUCEA 'C'):
-    // se usa ese aunque el selector traiga otro. Para una carrera escrita a
-    // mano se respeta el selector.
     let centro = document.getElementById('apiCentro').value || 'D';
     if (typeof CENTRO_POR_CARRERA !== 'undefined' && CENTRO_POR_CARRERA[carrera]) {
         centro = CENTRO_POR_CARRERA[carrera];
@@ -132,7 +129,6 @@ async function consultarCuposEnVivo(nrcs) {
         const campo = document.getElementById('apiCarrera');
         if (campo) campo.value = carrera; // se queda guardado para las próximas consultas
     }
-    // Centro fijo por carrera soportada (LIRH va a CUCEA 'C', no CUCEI 'D').
     if (typeof CENTRO_POR_CARRERA !== 'undefined' && CENTRO_POR_CARRERA[carrera]) {
         centro = CENTRO_POR_CARRERA[carrera];
         const campoCentro = document.getElementById('apiCentro');

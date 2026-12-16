@@ -161,7 +161,7 @@ app.post('/api/extraer-oferta', async (req, res) => {
     formData.append('edifp', '');
     formData.append('aulap', '');
     formData.append('ordenp', '0');
-    formData.append('mostrarp', '2000'); // CUCEA (LIRH) pasa de 500 grupos: con 500 la oferta salía truncada
+    formData.append('mostrarp', '2000');
 
     try {
         const response = await fetch(url, {
@@ -289,7 +289,7 @@ app.post('/api/consultar-cupos', async (req, res) => {
     formData.append('edifp', '');
     formData.append('aulap', '');
     formData.append('ordenp', '0');
-    formData.append('mostrarp', '2000'); // CUCEA (LIRH) pasa de 500 grupos: con 500 la oferta salía truncada
+    formData.append('mostrarp', '2000');
 
     try {
         const response = await fetch(url, {

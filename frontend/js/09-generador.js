@@ -137,9 +137,6 @@ function obtenerPreferencias() {
     let prefs = { type: isGlobal ? 'global' : 'daily', limites: {}, vetados: vetados, favoritos: favoritos };
 
     if(isGlobal) {
-        // Horario deseado único: entrada y salida con ±1 hora de margen.
-        // `exentas` = claves que el alumno aceptó fuera de ese rango
-        // (se llena en ejecutarGenerador con la alerta por materia).
         prefs.entrada = convertirHoraAMinutos(document.getElementById('horaEntradaDeseada').value);
         prefs.salida = convertirHoraAMinutos(document.getElementById('horaSalidaDeseada').value);
         prefs.exentas = [];
@@ -159,10 +156,6 @@ function respetaRestricciones(curso, prefs) {
     for(let h of curso.horarios) {
         let ini = convertirHoraAMinutos(h.inicio); let fin = convertirHoraAMinutos(h.fin);
         if(prefs.type === 'global') {
-            // Ventana deseada con ±1 hora de margen. Las materias exentas
-            // (aceptadas fuera de rango en la alerta) no se filtran por hora.
-            // prefs.turno === 'mixto' es el default viejo del Comparador:
-            // sin restricción de hora.
             if(prefs.turno !== 'mixto' && !(prefs.exentas && prefs.exentas.includes(curso.clave))) {
                 if(ini < prefs.entrada - 60 || fin > prefs.salida + 60) return false;
             }
@@ -210,10 +203,6 @@ function calcularPuntajeFavoritos(nrcs, favoritos) {
 // las materias que sí cumplen, y un pool de alternativas para las que no).
 async function generarCombinaciones(gruposMaterias, prefs, { limite = 1500, onProgress } = {}) {
     const resultados = [];
-    // La regla de "no más de 7 horas seguidas" no aplica si el alumno
-    // pidió una ventana amplia (10+ horas entre entrada y salida
-    // deseadas): él mismo aceptó días largos. Antes esto era el turno
-    // "mixto", que ya no existe como opción.
     const esMixto = (prefs.type === 'global' && (prefs.turno === 'mixto' || (prefs.salida - prefs.entrada) >= 600));
     let nodos = 0;
     if (typeof onProgress === 'function') onProgress({ resultados: 0, nodos: 0, limite: limite });
@@ -286,17 +275,14 @@ async function ejecutarGenerador() {
 
     const fmtHora = function (min) { const h = Math.floor(min / 60), m = min % 60; return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m; };
     const omitidasFueraDeHorario = [];
-    const cursosEnGenerado = []; // paralelo a gruposMaterias (sin las omitidas)
+    const cursosEnGenerado = [];
+
 
     for (const c of cursosGenerador) {
         let nrcsDisponibles = Object.keys(ofertaAcademica).filter(k => ofertaAcademica[k].clave === c.clave);
         let nrcsFiltrados = nrcsDisponibles.filter(nrc => respetaRestricciones(ofertaAcademica[nrc], prefs));
 
         if (nrcsFiltrados.length === 0 && prefs.type === 'global') {
-            // ¿Hay grupos si solo se quita el filtro de hora (veto sigue)?
-            // Si sí, la materia no encaja en el horario deseado: se le
-            // pregunta al alumno si la agrega fuera de rango o la deja
-            // fuera de este generado.
             const sinFiltroHora = nrcsDisponibles.filter(nrc => {
                 const curso = ofertaAcademica[nrc];
                 return !(prefs.vetados.length > 0 && curso.profesor && prefs.vetados.includes(curso.profesor.trim()));
@@ -420,12 +406,6 @@ function calcularPuntajeHorario(nrcs) {
     let horarioPorDia = { 'L': [], 'M': [], 'I': [], 'J': [], 'V': [], 'S': [] };
     nrcs.forEach(nrc => { ofertaAcademica[nrc].horarios.forEach(h => { if(h.inicio !== "00:00" && h.inicio !== "0:00") { diasOcupados.add(h.dia); horarioPorDia[h.dia].push({ ini: convertirHoraAMinutos(h.inicio), fin: convertirHoraAMinutos(h.fin) }); } }); });
 
-    // Prioridad: MENOS HUECOS primero (1 punto por minuto de hueco).
-    // Ahorrar un día vale 45 min de huecos y el sábado libre 90: un
-    // horario de 5 días sin huecos le gana a uno de 4 días con 3 h de
-    // huecos, pero uno de 4 días con solo 30 min de hueco sigue arriba.
-    // (Antes un día valía 100 y cada hora de hueco restaba 20, o sea
-    // que ahorrar un día compensaba hasta 5 h de huecos: al revés.)
     score += (6 - diasOcupados.size) * 45;
     if(!diasOcupados.has('S')) score += 90;
 
