@@ -6,11 +6,10 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 
 ## NRC sin horario definido no cuentan (2026-12-15)
 
-- Los grupos sin horario definido (sin horas o 00:00) ya no entran
-  al generador, al cambiar maestro ni a los reacomodos: antes un
-  grupo así nunca chocaba y el generador lo prefería como si fuera
-  perfecto. Si una materia solo tiene grupos así, avisa directo sin
-  pasar por la alerta de horario deseado.
+- Los grupos sin día ni hora definidos ya no entran al generador,
+  al cambiar maestro ni a los reacomodos. Los de 00:00 con día sí
+  cuentan: así ponen las virtuales, y no se filtran por el horario
+  deseado.
 
 ## Horario deseado con entrada y salida (2026-12-15)
 

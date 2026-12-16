@@ -153,14 +153,15 @@ function obtenerPreferencias() {
 
 function tieneHorarioDefinido(curso) {
     return !!(curso && curso.horarios && curso.horarios.some(h =>
-        h.inicio && h.inicio !== '00:00' && h.inicio !== '0:00' &&
-        h.fin && h.fin !== '00:00' && h.fin !== '0:00'));
+        (h.dia && String(h.dia).trim() !== '') ||
+        (h.inicio && h.inicio !== '00:00' && h.inicio !== '0:00')));
 }
 
 function respetaRestricciones(curso, prefs) {
     if(!tieneHorarioDefinido(curso)) return false;
     if(prefs.vetados && prefs.vetados.length > 0 && curso.profesor) { if(prefs.vetados.includes(curso.profesor.trim())) return false; }
     for(let h of curso.horarios) {
+        if(!h.inicio || h.inicio === '00:00' || h.inicio === '0:00') continue;
         let ini = convertirHoraAMinutos(h.inicio); let fin = convertirHoraAMinutos(h.fin);
         if(prefs.type === 'global') {
             if(prefs.turno !== 'mixto' && !(prefs.exentas && prefs.exentas.includes(curso.clave))) {
