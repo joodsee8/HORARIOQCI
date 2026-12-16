@@ -50,7 +50,6 @@
                                 <select id="horaSalidaDeseada"><option value="08:00">08:00</option><option value="09:00">09:00</option><option value="10:00">10:00</option><option value="11:00">11:00</option><option value="12:00">12:00</option><option value="13:00">13:00</option><option value="14:00" selected>14:00</option><option value="15:00">15:00</option><option value="16:00">16:00</option><option value="17:00">17:00</option><option value="18:00">18:00</option><option value="19:00">19:00</option><option value="20:00">20:00</option><option value="21:00">21:00</option><option value="22:00">22:00</option></select>
                             </div>
                         </div>
-                        <p class="hint">Con ±1 hora de margen: se aceptan clases que empiecen desde 1 hora antes de tu entrada y terminen hasta 1 hora después de tu salida. Si una materia no tiene ningún grupo en ese rango, te preguntamos si la agregas fuera de horario o la dejas fuera.</p>
                     </div>
 
                     <div id="turnoDiasContainer" style="display:none; margin-top: 18px;">
@@ -119,11 +118,6 @@
                     <label class="chk"><input type="checkbox" id="chkSinHuecosLargos"> <span>Sin huecos largos (&gt; 60 min)</span></label>
                     <label class="chk"><input type="checkbox" id="chkSoloFijados"> <span>Solo fijados</span></label>
                 </div>
-                <details class="explica-puntaje">
-                    <summary>¿Cómo se calcula la eficiencia?</summary>
-                    <p>Eficiencia = (6 − días ocupados) × 45 + 90 si no hay clases el sábado − huecos totales en minutos.</p>
-                    <p>Ejemplo: un horario de 4 días, sin sábado y con 60 minutos de huecos suma (6 − 4) × 45 + 90 − 60 = 120. Primero mandan los huecos: cada minuto de hueco resta 1 punto, y ahorrar un día vale 45.</p>
-                </details>
             </div>
 
             <div id="resultadosGenerador"></div>
