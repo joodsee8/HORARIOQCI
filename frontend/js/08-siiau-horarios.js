@@ -91,7 +91,7 @@ function verificarConflictoHorario(nrcNuevo) {
 
 function reubicarMateriaInteligente(claveOriginal, nrcIgnorar) {
     if(Object.keys(ofertaAcademica).length === 0) return null;
-    let candidatos = Object.keys(ofertaAcademica).filter(k => ofertaAcademica[k].clave === claveOriginal && k !== nrcIgnorar);
+    let candidatos = Object.keys(ofertaAcademica).filter(k => ofertaAcademica[k].clave === claveOriginal && k !== nrcIgnorar && tieneHorarioDefinido(ofertaAcademica[k]));
     for(let i = 0; i < candidatos.length; i++) {
         let candidatoNrc = candidatos[i]; let choca = false; let cursoCandidato = ofertaAcademica[candidatoNrc];
         horarioActual.forEach(hgNrc => {

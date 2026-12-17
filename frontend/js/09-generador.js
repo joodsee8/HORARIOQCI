@@ -100,7 +100,7 @@ function actualizarListaMaestros() {
     contenedor.innerHTML = ''; let hayProfesoresEnTotal = false;
 
     cursosGenerador.forEach(c => {
-        let nrcs = Object.keys(ofertaAcademica).filter(k => ofertaAcademica[k].clave === c.clave);
+        let nrcs = Object.keys(ofertaAcademica).filter(k => ofertaAcademica[k].clave === c.clave && tieneHorarioDefinido(ofertaAcademica[k]));
         let profesDeLaMateria = new Set();
         nrcs.forEach(nrc => { let prof = ofertaAcademica[nrc].profesor; if(prof && prof.trim() !== '' && prof.toLowerCase() !== 'por definir') { profesDeLaMateria.add(prof.trim()); hayProfesoresEnTotal = true; } });
 
@@ -176,27 +176,6 @@ function respetaRestricciones(curso, prefs) {
     return true;
 }
 
-function tieneMasDe7HorasSeguidas(nrcs) {
-    let horarioPorDia = { 'L': [], 'M': [], 'I': [], 'J': [], 'V': [], 'S': [] };
-    nrcs.forEach(nrc => { ofertaAcademica[nrc].horarios.forEach(h => { if(h.inicio !== "00:00" && h.inicio !== "0:00") horarioPorDia[h.dia].push({ ini: convertirHoraAMinutos(h.inicio), fin: convertirHoraAMinutos(h.fin) }); }); });
-
-    for(let dia in horarioPorDia) {
-        let clases = horarioPorDia[dia].sort((a,b) => a.ini - b.ini);
-        if(clases.length === 0) continue;
-        let bloqueInicio = clases[0].ini; let bloqueFin = clases[0].fin;
-        for(let i = 1; i < clases.length; i++) {
-            let c = clases[i];
-            if(c.ini - bloqueFin <= 30) { bloqueFin = Math.max(bloqueFin, c.fin); } 
-            else {
-                if(bloqueFin - bloqueInicio > 420) return true; 
-                bloqueInicio = c.ini; bloqueFin = c.fin;
-            }
-        }
-        if(bloqueFin - bloqueInicio > 420) return true;
-    }
-    return false;
-}
-
 function calcularPuntajeFavoritos(nrcs, favoritos) {
     let count = 0; nrcs.forEach(nrc => { let prof = ofertaAcademica[nrc].profesor; if(prof && favoritos.includes(prof.trim())) count++; });
     return count;
@@ -204,14 +183,12 @@ function calcularPuntajeFavoritos(nrcs, favoritos) {
 
 // Motor de backtracking: arma todas las combinaciones posibles de un NRC por
 // grupo (un grupo = un arreglo de NRC candidatos para una misma "posición" del
-// horario), descartando choques de horario y respetando la regla de "no más
-// de 7 horas seguidas" (salvo turno mixto). Es EL MISMO motor que usa el
+// horario), descartando choques de horario. Es EL MISMO motor que usa el
 // Generador de Horarios; el Comparador de Horarios lo reutiliza tal cual,
 // simplemente armando sus propios `gruposMaterias` (con un solo NRC fijo para
 // las materias que sí cumplen, y un pool de alternativas para las que no).
 async function generarCombinaciones(gruposMaterias, prefs, { limite = 1500, onProgress } = {}) {
     const resultados = [];
-    const esMixto = (prefs.type === 'global' && (prefs.turno === 'mixto' || (prefs.salida - prefs.entrada) >= 600));
     let nodos = 0;
     if (typeof onProgress === 'function') onProgress({ resultados: 0, nodos: 0, limite: limite });
 
@@ -219,9 +196,7 @@ async function generarCombinaciones(gruposMaterias, prefs, { limite = 1500, onPr
         if (window.generadorCancelado) return;
         if (resultados.length >= limite) return;
         if (index === gruposMaterias.length) {
-            const masDe7h = tieneMasDe7HorasSeguidas(horarioTemp);
-            if (masDe7h && !esMixto) return;
-            resultados.push({ nrcs: [...horarioTemp], masDe7h });
+            resultados.push({ nrcs: [...horarioTemp] });
             return;
         }
         for (const nrc of gruposMaterias[index]) {
@@ -378,7 +353,7 @@ async function ejecutarGenerador() {
     let poolEfi = []; let poolFav = [];
 
     todosLosResultados.forEach(res => {
-        if (!res.masDe7h) { poolEfi.push(res.nrcs); }
+        poolEfi.push(res.nrcs);
         poolFav.push(res.nrcs);
     });
 
@@ -495,7 +470,7 @@ function mostrarMasResultados() {
     const cargarMasBtn = document.getElementById('contenedorCargarMas');
     
     if(window.resultadosFav.length === 0 && window.resultadosEfi.length === 0) {
-        container.innerHTML = `<div class="locked-screen"><h3>Sin combinaciones</h3><p>Las materias chocan entre sí, no hay cupos o rompieron la regla de las 7 horas seguidas.</p></div>`;
+        container.innerHTML = `<div class="locked-screen"><h3>Sin combinaciones</h3><p>Las materias chocan entre sí o no hay cupos.</p></div>`;
         cargarMasBtn.style.display = 'none'; return;
     }
 
@@ -585,7 +560,9 @@ async function abrirSelectorMaestro(uid, posicion, claveMateria) {
     const state = window.cardState[uid];
     if (!state) return;
     const nrcActual = state.nrcs[posicion];
-    const candidatosDirectos = Object.keys(ofertaAcademica).filter(k => ofertaAcademica[k].clave === claveMateria);
+    const candidatosDirectos = Object.keys(ofertaAcademica)
+        .filter(k => ofertaAcademica[k].clave === claveMateria)
+        .filter(k => k === nrcActual || tieneHorarioDefinido(ofertaAcademica[k]));
 
     cerrarModalMaestro();
     const overlay = document.createElement('div');

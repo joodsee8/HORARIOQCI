@@ -4,6 +4,15 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## Profes sin salón ni hora fuera de cambiar maestro (2026-12-16)
+
+- El selector de cambiar maestro en una opción generada, la lista de
+  vetar/favorito y la reubicación inteligente ya ignoran grupos sin
+  día ni hora definidos, igual que el generador.
+- Se quitó la regla de no más de 7 horas seguidas: con horario
+  deseado 9-17 descartaba 9 de 10 combinaciones y dejaba solo la
+  peor. Ahora todas se muestran ordenadas por eficiencia.
+
 ## NRC sin horario definido no cuentan (2026-12-15)
 
 - Los grupos sin día ni hora definidos ya no entran al generador,
