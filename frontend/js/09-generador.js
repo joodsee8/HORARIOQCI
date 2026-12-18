@@ -606,8 +606,7 @@ async function abrirSelectorMaestro(uid, posicion, claveMateria) {
             if (choca(ofertaAcademica[nrc], [nrcOtra])) {
                 const clave = ofertaAcademica[nrcOtra].clave;
                 const pool = Object.keys(ofertaAcademica)
-                    .filter(k => k !== nrcOtra && ofertaAcademica[k].clave === clave)
-                    .filter(k => respetaRestricciones(ofertaAcademica[k], window.prefsGeneradorGlobal || { vetados: [], limites: {} }));
+                    .filter(k => k !== nrcOtra && ofertaAcademica[k].clave === clave && tieneHorarioDefinido(ofertaAcademica[k]));
                 if (pool.length === 0) { posible = false; return; }
                 pool.forEach(p => universoCupos.add(p));
                 conflictos.push({ posReal: idxReal, pool });
@@ -635,10 +634,6 @@ async function abrirSelectorMaestro(uid, posicion, claveMateria) {
     const contenedor = document.getElementById('listaMaestrosModal');
     if (!contenedor) return; // el modal se pudo haber cerrado mientras esperábamos
 
-    if (mapaCupos) {
-        sinChoque = sinChoque.filter(nrc => nrc === nrcActual || ((mapaCupos[nrc] && mapaCupos[nrc].disponibles) || 0) >= minCupos);
-    }
-
     // Orden por encaje: arriba el candidato que deje mejor horario completo
     // (mismo puntaje que ordena las tarjetas del generador), no por NRC.
     sinChoque.sort((a, b) => puntajeConCambios(state.nrcs, { [posicion]: b }) - puntajeConCambios(state.nrcs, { [posicion]: a }));
@@ -648,46 +643,10 @@ async function abrirSelectorMaestro(uid, posicion, claveMateria) {
     //    una por una las materias en conflicto, eligiendo en cada paso el
     //    reemplazo que deje mejor horario en vez del primero que no choca).
     const favoritos = (window.prefsGeneradorGlobal && window.prefsGeneradorGlobal.favoritos) || [];
-    let reacomodos = []; // { nrc, cambios: [{ posReal, nrcNuevo }] }
-
+    let reacomodos = [];
     conChoque.forEach(nrc => {
-        if (!poolsPorConflicto[nrc]) return; // ya se descartó: ninguna alternativa posible
-        if (mapaCupos && ((mapaCupos[nrc] && mapaCupos[nrc].disponibles) || 0) < minCupos) return; // el candidato mismo no tiene cupo
-
-        const posicionesEnConflicto = poolsPorConflicto[nrc].map(c => c.posReal);
-        let fijos = [nrc, ...state.nrcs.filter((_, i) => i !== posicion && !posicionesEnConflicto.includes(i))];
-
-        const cambios = [];
-        let ok = true;
-
-        for (const conflicto of poolsPorConflicto[nrc]) {
-            let opciones = conflicto.pool.filter(k => !choca(ofertaAcademica[k], fijos));
-            if (mapaCupos) opciones = opciones.filter(k => ((mapaCupos[k] && mapaCupos[k].disponibles) || 0) >= minCupos);
-            if (opciones.length === 0) { ok = false; break; }
-
-            // Elegimos el reemplazo que deje mejor horario, no el primero que
-            // no choca: se puntúa el horario tentativo con este reemplazo (y
-            // con los NRCs originales de los conflictos que faltan por
-            // resolver). Con un solo conflicto el tentativo ES el horario
-            // final, así que la elección es la mejor por puntaje; con varios
-            // es voraz. El profe favorito sigue mandando: entre favoritos
-            // (o entre no favoritos), decide el puntaje.
-            const baseReemplazos = { [posicion]: nrc };
-            cambios.forEach(c => { baseReemplazos[c.posReal] = c.nrcNuevo; });
-            poolsPorConflicto[nrc].forEach(c => { if (baseReemplazos[c.posReal] === undefined) baseReemplazos[c.posReal] = state.nrcs[c.posReal]; });
-            let elegido = null;
-            let mejorClave = -Infinity;
-            opciones.forEach(op => {
-                const esFav = favoritos.includes((ofertaAcademica[op].profesor || '').trim()) ? 1 : 0;
-                const puntaje = puntajeConCambios(state.nrcs, Object.assign({}, baseReemplazos, { [conflicto.posReal]: op }));
-                const clave = esFav * 100000 + puntaje;
-                if (clave > mejorClave) { mejorClave = clave; elegido = op; }
-            });
-            fijos.push(elegido);
-            cambios.push({ posReal: conflicto.posReal, nrcNuevo: elegido });
-        }
-
-        if (ok) reacomodos.push({ nrc, cambios });
+        const cambios = resolverReacomodo(nrc, state.nrcs, posicion, favoritos);
+        if (cambios) reacomodos.push({ nrc, cambios });
     });
 
     // Orden de los reacomodos por el horario final que dejan: puntaje del
@@ -700,11 +659,88 @@ async function abrirSelectorMaestro(uid, posicion, claveMateria) {
     });
     reacomodos.sort((a, b) => b.puntaje - a.puntaje);
 
-    contenedor.innerHTML = construirListaModal(uid, posicion, nrcActual, sinChoque, reacomodos, mapaCupos, usarCuposEnVivo);
+    const noDisponibles = gruposNoDisponibles(candidatosDirectos, sinChoque, reacomodos, state.nrcs, posicion, null, minCupos);
+    contenedor.innerHTML = construirListaModal(uid, posicion, nrcActual, sinChoque, reacomodos, mapaCupos, usarCuposEnVivo, noDisponibles);
+}
+
+
+
+function resolverReacomodo(nrcCandidato, nrcsBase, posicion, favoritos) {
+    const conflictos = [];
+    nrcsBase.forEach((nrcOtra, idxReal) => {
+        if (idxReal === posicion) return;
+        if (choca(ofertaAcademica[nrcCandidato], [nrcOtra])) {
+            const clave = ofertaAcademica[nrcOtra].clave;
+            const pool = Object.keys(ofertaAcademica)
+                .filter(k => k !== nrcOtra && ofertaAcademica[k].clave === clave && tieneHorarioDefinido(ofertaAcademica[k]));
+            conflictos.push({ posReal: idxReal, pool });
+        }
+    });
+    if (conflictos.length === 0) return [];
+    if (conflictos.some(c => c.pool.length === 0)) return null;
+    const posiciones = conflictos.map(c => c.posReal);
+    const fijos = [nrcCandidato, ...nrcsBase.filter((_, i) => i !== posicion && !posiciones.includes(i))];
+    let mejor = null;
+    let mejorClave = -Infinity;
+    const asignados = [];
+    (function buscar(idx) {
+        if (idx === conflictos.length) {
+            const reemplazos = { [posicion]: nrcCandidato };
+            asignados.forEach(c => { reemplazos[c.posReal] = c.nrcNuevo; });
+            const favs = asignados.filter(c => favoritos.includes((ofertaAcademica[c.nrcNuevo].profesor || '').trim())).length;
+            const clave = favs * 100000 + puntajeConCambios(nrcsBase, reemplazos);
+            if (clave > mejorClave) { mejorClave = clave; mejor = [...asignados]; }
+            return;
+        }
+        for (const op of conflictos[idx].pool) {
+            if (choca(ofertaAcademica[op], [...fijos, ...asignados.map(c => c.nrcNuevo)])) continue;
+            asignados.push({ posReal: conflictos[idx].posReal, nrcViejo: nrcsBase[conflictos[idx].posReal], nrcNuevo: op });
+            buscar(idx + 1);
+            asignados.pop();
+        }
+    })(0);
+    return mejor;
+}
+
+function detalleCambiosHtml(cambios, mapaCupos) {
+    const prefs = window.prefsGeneradorGlobal;
+    return cambios.map(c => {
+        const m = ofertaAcademica[c.nrcNuevo];
+        let avisos = '';
+        if (prefs && prefs.vetados && prefs.vetados.includes((m.profesor || '').trim())) avisos += ' · profe vetado';
+        else if (prefs && prefs.type && !respetaRestricciones(m, prefs)) avisos += ' · fuera de tu horario deseado';
+        if (mapaCupos && mapaCupos[c.nrcNuevo]) avisos += ' · ' + mapaCupos[c.nrcNuevo].disponibles + ' cupo(s)';
+        return `<div class="cambio-detalle">→ Mueve <strong>${m.materia}</strong> a Prof: ${m.profesor || 'Por definir'} (${formatearHorariosMaestro(m.horarios)})${avisos}</div>`;
+    }).join('');
+}
+
+function gruposNoDisponibles(candidatos, sinChoque, reacomodos, nrcsBase, posicion, mapaCupos, minCupos) {
+    const mostrados = new Set([...sinChoque, ...reacomodos.map(r => r.nrc)]);
+    return candidatos.filter(nrc => !mostrados.has(nrc)).map(nrc => {
+        let motivo;
+        if (mapaCupos && ((mapaCupos[nrc] && mapaCupos[nrc].disponibles) || 0) < minCupos) {
+            motivo = 'Sin cupo';
+        } else {
+            const choques = nrcsBase
+                .filter((n, i) => i !== posicion && choca(ofertaAcademica[nrc], [n]))
+                .map(n => ofertaAcademica[n].materia);
+            motivo = choques.length > 0 ? 'Choca con ' + [...new Set(choques)].join(', ') : 'No se puede reacomodar';
+        }
+        return { nrc, motivo };
+    });
+}
+
+function seccionNoDisponibles(noDisponibles, nrcActual, mapaCupos) {
+    if (noDisponibles.length === 0) return '';
+    let html = `<div class="modal-sec">${pxIcon('x')} No entran en esta opción</div>`;
+    noDisponibles.forEach(({ nrc, motivo }) => {
+        html += filaMaestro(nrc, nrcActual, mapaCupos, '', `<div class="cambio-detalle">${motivo}</div>`, 'no-disponible');
+    });
+    return html;
 }
 
 // Pinta las dos secciones del modal: sin choques primero, con reacomodo después.
-function construirListaModal(uid, posicion, nrcActual, sinChoque, reacomodos, mapaCupos, usarCuposEnVivo) {
+function construirListaModal(uid, posicion, nrcActual, sinChoque, reacomodos, mapaCupos, usarCuposEnVivo, noDisponibles) {
     window.reacomodosTemp = reacomodos; // se lee por índice desde aplicarReacomodo()
 
     let html = `<div class="modal-sec ok">${pxIcon('check')} Disponibles sin mover nada</div>`;
@@ -721,19 +757,17 @@ function construirListaModal(uid, posicion, nrcActual, sinChoque, reacomodos, ma
         html += `<p class="hint">No hay forma de reacomodar ningún otro grupo sin chocar (o sus reemplazos están vetados o sin cupo).</p>`;
     } else {
         reacomodos.forEach((r, idx) => {
-            const detalleCambios = r.cambios.map(c => {
-                const m = ofertaAcademica[c.nrcNuevo];
-                return `<div class="cambio-detalle">→ Mueve <strong>${m.materia}</strong> a Prof: ${m.profesor || 'Por definir'} (${formatearHorariosMaestro(m.horarios)})</div>`;
-            }).join('');
+            const detalleCambios = detalleCambiosHtml(r.cambios, mapaCupos);
             html += filaMaestro(r.nrc, nrcActual, mapaCupos, `onclick="aplicarReacomodo('${uid}', ${posicion}, ${idx})"`, detalleCambios);
         });
     }
 
+    html += seccionNoDisponibles(noDisponibles || [], nrcActual, mapaCupos);
     return html;
 }
 
 // Fila reutilizable de "maestro/horario" dentro del modal.
-function filaMaestro(nrc, nrcActual, mapaCupos, onclickAttr, extraHtml) {
+function filaMaestro(nrc, nrcActual, mapaCupos, onclickAttr, extraHtml, claseExtra) {
     const curso = ofertaAcademica[nrc];
     const esActual = nrc === nrcActual;
     const dias = formatearHorariosMaestro(curso.horarios);

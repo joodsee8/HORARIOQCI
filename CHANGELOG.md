@@ -4,6 +4,16 @@ Trabajo hecho solo en esta copia (`Horarioqci/`). No se tocó
 `~/workspace/user/files/Horarioqci-arcade.zip` ni
 `~/workspace/horarioqci/original-backup`.
 
+## Cambiar maestro muestra todos los grupos (2026-12-17)
+
+- Cambiar maestro y el Armador muestran todos los grupos con
+  horario: los que chocan salen en "Requieren reacomodar otra
+  materia" diciendo qué materia(s) se moverían y a qué grupo, aunque
+  el reemplazo esté vetado, fuera del horario deseado o sin cupo
+  (se avisa en la fila y el alumno decide). Solo quedan en "No
+  entran en esta opción" los que chocan y la materia afectada no
+  tiene ningún grupo alterno.
+
 ## Profes sin salón ni hora fuera de cambiar maestro (2026-12-16)
 
 - El selector de cambiar maestro en una opción generada, la lista de

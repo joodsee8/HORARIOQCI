@@ -1191,6 +1191,7 @@ details[open] > summary.semestre-summary::after { transform: rotate(90deg); }
     transition: background-color .1s steps(2);
 }
 .modal-fila.actual { background: var(--blue-lo); }
+.modal-fila.no-disponible { opacity: .55; cursor: default; }
 @media (hover: hover) { .modal-fila:hover { background: var(--panel-3); } }
 .modal-fila strong { font-size: 15px; }
 .modal-fila small { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); }
